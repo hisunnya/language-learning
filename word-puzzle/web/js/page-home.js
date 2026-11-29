@@ -60,13 +60,19 @@
 
   function bankItem(b, extra, withType) {
     var type = typeOf(b);
+    var sectionKeys = { a: 'bank_section_a', b: 'bank_section_b', unclassified: 'bank_section_unclassified' };
+    var entryKeys = { new_word: 'bank_entry_new_word', phrase: 'bank_entry_phrase', proper_name: 'bank_entry_proper_name', unclassified: 'bank_entry_unclassified' };
+    var labels = '';
+    [sectionKeys[b.text_section], entryKeys[b.entry_type]].forEach(function (key) {
+      if (key) labels += '<span class="pill gray">' + esc(t(key)) + '</span> ';
+    });
     var ops = type === 'match'
       ? '<a class="btn sm ghost" href="' + esc(API.path('/practice.html?bank=' + b.id)) + '">' + esc(t('bank_practice')) + '</a>' +
         '<a class="btn sm" href="' + esc(API.path('/play.html?bank=' + b.id)) + '">' + esc(t('home_play')) + '</a>'
       : '<a class="btn sm" href="' + esc(API.path(PAGES[type] + '?bank=' + b.id)) + '">' + esc(t('home_start')) + '</a>';
     return '<div class="item">' +
       '  <div class="main">' + (withType ? '<span class="pill type">' + esc(t('type_' + type)) + '</span> ' : '') +
-      '<b>' + esc(b.title) + '</b> <small>' + esc(extra || (type === 'match' ? counts(b) : itemCounts(b))) + '</small></div>' +
+      '<b>' + esc(b.title) + '</b> ' + labels + '<small>' + esc(extra || (type === 'match' ? counts(b) : itemCounts(b))) + '</small></div>' +
       '  <div class="ops">' + ops + '</div></div>';
   }
 

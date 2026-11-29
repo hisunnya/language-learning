@@ -277,6 +277,11 @@ class TestOverHttp(HttpCase):
         self.assertNotIn(bid, self.visible(kid))
         self.assertEqual(admin.json("POST", "/api/banks/tags", {"bank_ids": [bid], "add": "一班"})[0], 200)
         self.assertIn(bid, self.visible(kid))
+        shown = next(b for b in kid.json("GET", "/api/banks")[1]["banks"] if b["id"] == bid)
+        self.assertEqual((shown["text_section"], shown["entry_type"]), ("a", "new_word"))
+        self.assertEqual(kid.json("POST", "/api/recent", {"bank_id": bid})[0], 200)
+        recent = kid.json("GET", "/api/recent")[1]["recent"][0]["bank"]
+        self.assertEqual((recent["text_section"], recent["entry_type"]), ("a", "new_word"))
         played = kid.json("GET", "/api/banks/%d" % bid)[1]
         self.assertEqual({w["en"] for g in played["groups"] for w in g["words"]}, {"alpha"})
         self.assertEqual(admin.json("GET", "/api/materials/%d" % mid)[1]["summary"]["word_count"], 4)

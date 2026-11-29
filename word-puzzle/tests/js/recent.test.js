@@ -35,5 +35,57 @@ check('刚刚 / 分钟 / 小时 / 昨天 / 几天前',
   A(90000).key === 'home_agoYesterday' && A(3 * 86400).key === 'home_agoDays' && A(3 * 86400).n === 3);
 check('时间在「未来」（设备时钟被调过）按刚刚算', R.ago(now + 99999, now).key === 'home_agoNow');
 
-if (failures.length) { console.error('失败 ' + failures.length + ' 项：\n  ' + failures.join('\n  ')); process.exit(1); }
-console.log('最近玩过：' + passed + ' 项通过');
+async function checkHomeLabels() {
+  const els = {}, ready = [], events = {};
+  let language = 'zh-CN';
+  const el = (id) => els[id] || (els[id] = {
+    hidden: false, innerHTML: '', textContent: '', style: { setProperty() {} },
+    classList: { add() {}, remove() {}, toggle() {} }, addEventListener() {},
+    appendChild() {}, parentNode: { insertBefore() {} }
+  });
+  const classified = { id: 1, title: 'Unit 4', game_type: 'match', word_count: 51, unit_count: 1,
+    text_section: 'a', entry_type: 'new_word', created_at: '2026-11-29' };
+  const original = { id: 2, title: 'original', game_type: 'match', word_count: 111, unit_count: 1 };
+  const bookB = { id: 3, title: 'Text B phrases', game_type: 'match', text_section: 'b', entry_type: 'phrase' };
+  const context = {
+    document: {
+      documentElement: { getAttribute: () => language },
+      getElementById: el, querySelectorAll: () => [],
+      addEventListener: (name, fn) => { if (name === 'DOMContentLoaded') ready.push(fn); }
+    },
+    location: { hash: '#type=match' }, history: { replaceState() {} },
+    PortalHeader: {}, addEventListener: (name, fn) => { events[name] = fn; },
+    localStorage: store(), WPRecent: R,
+    AuthUI: { isAdmin: () => false, info: () => ({ user: { id: 7, role: 'student' } }), ready: Promise.resolve() },
+    API: {
+      esc: (value) => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'),
+      fmtTime: () => '', path: (value) => value,
+      get: (url) => {
+        if (url === '/api/banks') return Promise.resolve({ banks: [classified, original, bookB] });
+        if (url === '/api/recent?limit=4') return Promise.resolve({ recent: [{ bank: classified, last_at: Date.now() / 1000 }] });
+        if (url === '/api/meta') return Promise.resolve({});
+        if (url === '/api/awards') return Promise.resolve({ unseen: 0 });
+        throw new Error('Unexpected request: ' + url);
+      },
+      toast: (message) => { throw new Error(message); }
+    }
+  };
+  context.window = context;
+  vm.createContext(context);
+  ['i18n.js', 'i18n-lexica.js', 'page-home.js'].forEach((name) =>
+    vm.runInContext(fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'js', name), 'utf8'), context));
+  ready.forEach((fn) => fn());
+  await new Promise(setImmediate);
+  check('学生列表显示筛选后的课文和类型', /<b>Unit 4<\/b>.*Text A.*生词/.test(el('bankList').innerHTML));
+  check('最近玩过也保留 Text A 和生词标识', /Text A.*生词/.test(el('recentList').innerHTML));
+  check('旧混合题库不猜成 Text A，也不标为生词', /<b>original<\/b>\s*<small>/.test(el('bankList').innerHTML));
+  check('Text B 短语显示自己的分类', /<b>Text B phrases<\/b>.*Text B.*短语/.test(el('bankList').innerHTML));
+  language = 'en'; events['portal-lang-change']();
+  check('切换英文会重画列表和最近玩过的标识',
+    /Text A.*New words/.test(el('bankList').innerHTML) && /Text A.*New words/.test(el('recentList').innerHTML));
+}
+
+checkHomeLabels().then(() => {
+  if (failures.length) { console.error('失败 ' + failures.length + ' 项：\n  ' + failures.join('\n  ')); process.exit(1); }
+  console.log('最近玩过及学生题库标识：' + passed + ' 项通过');
+}).catch((error) => { console.error(error); process.exit(1); });
