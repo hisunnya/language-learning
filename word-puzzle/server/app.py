@@ -551,6 +551,20 @@ class Handler(BaseHTTPRequestHandler):
                 return
 
         m = re.fullmatch(r"/api/materials/(\d+)", path)
+        if m and method == "GET":
+            mid = int(m.group(1))
+            if not tenancy.material_visible(db, self._scope(), mid):
+                raise HttpError(404, "资料不存在")
+            try:
+                filters = materials.word_filters(query)
+                rows = db.material_words(mid)
+                selected = materials.filter_words(rows, filters)
+            except materials.ParseError as exc:
+                raise HttpError(400, str(exc)) from exc
+            self.send_json({"ok": True, "material": db.get_material(mid),
+                            "summary": materials.summary(selected), "total": len(rows),
+                            "preview": selected[:20]})
+            return
         if m and method == "DELETE":
             mid = int(m.group(1))
             if not tenancy.material_visible(db, self._scope(), mid):

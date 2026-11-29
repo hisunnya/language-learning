@@ -11,6 +11,7 @@
   单独一行且形如 ``Unit 3`` 的会当作单元标题。
 
 解析结果统一成 ``[{"unit": str, "en": str, "cn": str, "ipa": str, "pos": str}]``。
+有明确标注时另保留 ``text_section`` 和 ``entry_type``；这两项不沿用上一行，也不按词形推断。
 """
 from __future__ import annotations
 
@@ -31,16 +32,57 @@ CN_KEYS = ("cn", "zh", "chinese", "meaning", "translation", "trans", "释义",
 UNIT_KEYS = ("unit", "unit_name", "section", "chapter", "模块", "单元", "章节")
 IPA_KEYS = ("ipa", "phonetic", "pronunciation", "音标")
 POS_KEYS = ("pos", "partofspeech", "part_of_speech", "词性")
+TEXT_SECTION_KEYS = ("text_section", "text", "课文")
+ENTRY_TYPE_KEYS = ("entry_type", "词条类型")
+TEXT_SECTIONS = ("a", "b", "unclassified")
+ENTRY_TYPES = ("new_word", "phrase", "proper_name", "unclassified")
 
 
 class ParseError(Exception):
     """资料无法解析时抛出，message 直接展示给用户。"""
 
 
+def word_filters(payload: dict) -> dict[str, str]:
+    """空值表示全部；未分类是独立选项，不把旧资料猜成生词或 Text A。"""
+    out = {}
+    for key, choices in (("text_section", TEXT_SECTIONS), ("entry_type", ENTRY_TYPES)):
+        value = payload.get(key, "")
+        if not isinstance(value, str) or (value and value not in choices):
+            raise ParseError("课文或词条类型筛选值不合法")
+        out[key] = value
+    return out
+
+
+def filter_words(words: list[dict], filters: dict) -> list[dict]:
+    selected = word_filters(filters)
+    return [w for w in words if all(
+        not value or (w.get(key) or "unclassified") == value
+        for key, value in selected.items())]
+
+
+def _word_metadata(item: dict) -> dict[str, str]:
+    aliases = {
+        "text_section": {"a": "a", "text a": "a", "texta": "a", "b": "b", "text b": "b", "textb": "b"},
+        "entry_type": {"new_word": "new_word", "new words": "new_word", "newwords": "new_word",
+                       "生词": "new_word", "phrase": "phrase", "phrases and expressions": "phrase",
+                       "短语": "phrase", "proper_name": "proper_name", "proper names": "proper_name",
+                       "专有名词": "proper_name"},
+    }
+    out = {}
+    for key, keys in (("text_section", TEXT_SECTION_KEYS), ("entry_type", ENTRY_TYPE_KEYS)):
+        value = _pick(item, keys).lower()
+        if value in ("", "unclassified", "未分类"):
+            continue
+        if value not in aliases[key]:
+            raise ParseError("无法识别的%s：%s" % ("课文" if key == "text_section" else "词条类型", value))
+        out[key] = aliases[key][value]
+    return out
+
+
 def _pick(d: dict, keys: tuple[str, ...]) -> str:
     low = {str(k).strip().lower(): v for k, v in d.items()}
     for k in keys:
-        if k in low and str(low[k]).strip():
+        if k in low and low[k] is not None and str(low[k]).strip():
             return str(low[k]).strip()
     return ""
 
@@ -59,16 +101,19 @@ def _norm_words(raw: list[dict], default_unit: str = "Unit 1") -> list[dict]:
         cn = re.sub(r"\s+", " ", cn).strip()
         if not en or not cn:
             continue
-        key = (en.lower(), cn)
+        metadata = _word_metadata(item)
+        unit = _pick(item, UNIT_KEYS) or default_unit
+        key = (unit, metadata.get("text_section", ""), metadata.get("entry_type", ""), en.lower(), cn)
         if key in seen:
             continue
         seen.add(key)
         out.append({
-            "unit": _pick(item, UNIT_KEYS) or default_unit,
+            "unit": unit,
             "en": en,
             "cn": cn,
             "ipa": _pick(item, IPA_KEYS),
             "pos": _pick(item, POS_KEYS),
+            **metadata,
         })
     return out
 

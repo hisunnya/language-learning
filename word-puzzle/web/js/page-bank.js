@@ -26,6 +26,10 @@
   var highlight = {};            /* 刚生成的题库编号：在「当前题库」里高亮 */
   var notice = null;             /* 「当前题库」顶部的提示：{ ids, category } */
   var current = 'banks';
+  var materialPreview = null;
+  var previewRequest = 0;
+  var previewError = '';
+  var previewLoading = false;
 
   function esc(s) { return API.esc(s); }
   function t(key, params) { return WPI18N.t(key, params); }
@@ -88,6 +92,10 @@
     var canEdit = rel === 'owner', canDelete = rel !== 'system';
     var type = ['spell', 'order', 'verb'].indexOf(b.game_type) >= 0 ? b.game_type : 'match';
     if (type !== 'match') src += ' <span class="pill type">' + esc(t('type_' + type)) + '</span>';
+    var sectionKeys = { a: 'bank_section_a', b: 'bank_section_b', unclassified: 'bank_section_unclassified' };
+    var entryKeys = { new_word: 'bank_entry_new_word', phrase: 'bank_entry_phrase', proper_name: 'bank_entry_proper_name', unclassified: 'bank_entry_unclassified' };
+    if (b.text_section) src += ' <span class="pill gray">' + esc(t(sectionKeys[b.text_section])) + '</span>';
+    if (b.entry_type) src += ' <span class="pill gray">' + esc(t(entryKeys[b.entry_type])) + '</span>';
     var ops = type === 'match'
       ? '<a class="btn sm ghost" href="' + esc(API.path('/practice.html?bank=' + b.id)) + '">' + esc(t('bank_practice')) + '</a>' +
         '<a class="btn sm" href="' + esc(API.path('/play.html?bank=' + b.id)) + '">' + esc(t('bank_play')) + '</a>'
@@ -258,7 +266,30 @@
     $('materialFields').hidden = s === 'seed';
     var m = chosenMaterial();
     if (m && !$('bankTitle').value) $('bankTitle').value = m.name;
+    loadMaterialPreview();
     updateInfo();
+  }
+
+  function loadMaterialPreview() {
+    var m = chosenMaterial(), request = ++previewRequest;
+    materialPreview = null;
+    previewError = '';
+    previewLoading = !!m;
+    $('wordPreview').textContent = m ? t('bank_filterLoading') : '';
+    if (!m) { updateInfo(); return Promise.resolve(); }
+    return API.get('/api/materials/' + m.id + '?text_section=' + encodeURIComponent($('textSection').value) +
+      '&entry_type=' + encodeURIComponent($('entryType').value)).then(function (res) {
+      if (request !== previewRequest) return;
+      materialPreview = res;
+    }).catch(function (e) {
+      if (request !== previewRequest) return;
+      previewError = e.message;
+      API.toast(e.message);
+    }).finally(function () {
+      if (request !== previewRequest) return;
+      previewLoading = false;
+      updateInfo();
+    });
   }
 
   function renderMaterials() {
@@ -310,6 +341,7 @@
       }
       $('bankTitle').value = res.material.name;
       loadMaterials();
+      loadMaterialPreview();
       updateInfo();
       return uploaded;
     }).catch(function (e) {
@@ -335,6 +367,10 @@
       return sel && sel.summary().units ? '' : t('bank_noContent');
     }
     if (!chosenMaterial()) return t(s === 'upload' ? 'bank_needUpload' : 'bank_needMaterial');
+    if (previewLoading) return t('bank_filterLoading');
+    if (previewError) return previewError;
+    if (!materialPreview) return t('bank_filterUnavailable');
+    if (!materialPreview.summary.word_count) return t('bank_filterEmpty');
     if (!$('bankTitle').value.trim()) return t('bank_needTitle');
     return '';
   }
@@ -349,12 +385,20 @@
       box.textContent = s.units ? t('bank_range', { path: s.path, units: s.units, words: s.words, per: per,
                                                     levels: Math.ceil(s.words / per) }) +
         (split ? t('bank_willMake', { n: s.units }) : '') : t('bank_noContent');
-    } else if (m && m.word_count) {
-      box.textContent = t('bank_matRange', { name: m.name, units: m.unit_count, words: m.word_count, per: per,
-                                             levels: Math.ceil(m.word_count / per) }) +
-        (split ? t('bank_willMake', { n: m.unit_count }) : '');
+    } else if (m && materialPreview) {
+      var stats = materialPreview.summary;
+      box.textContent = t('bank_matRange', { name: m.name, units: stats.unit_count, words: stats.word_count, per: per,
+                                             levels: Math.ceil(stats.word_count / per) }) +
+        (split ? t('bank_willMake', { n: stats.unit_count }) : '');
     } else {
       box.textContent = '';
+    }
+    if (source() !== 'seed') {
+      $('wordPreview').textContent = previewLoading ? t('bank_filterLoading') : previewError ||
+        (materialPreview ? t('bank_filterPreview', {
+          n: materialPreview.summary.word_count, total: materialPreview.total,
+          words: materialPreview.preview.map(function (w) { return w.unit + ': ' + w.en; }).join(' · ')
+        }) : '');
     }
     var why = problem();
     $('btnMake').disabled = !!why;
@@ -372,6 +416,8 @@
         level1: $('lv1').value.trim() || DEFAULT_LEVEL1, level2: $('lv2').value.trim() || m.name,
         level3: $('lv3').value.trim() || DEFAULT_LEVEL3, level4: DEFAULT_LEVEL4, unit_mode: 'all'
       };
+      p.text_section = $('textSection').value;
+      p.entry_type = $('entryType').value;
     }
     p.pairs_per_level = pairsPerLevel();
     if ($('splitNew').checked) p.split_units = true;
@@ -389,6 +435,7 @@
     made.forEach(function (b) { highlight[b.id] = true; });
     notice = { ids: made.map(function (b) { return b.id; }), title: made[0].title, category: made[0].category || '',
                noTags: !(payload.tags || '').trim() };
+    $('newTags').value = '';
     return loadBanks().then(function () {
       showTab('banks');
       var row = document.querySelector('[data-bank-row="' + made[0].id + '"]');
@@ -436,6 +483,7 @@
       loaded.materials = true;
       renderMaterials();
       fillMaterialSelect();
+      if (source() === 'material') loadMaterialPreview();
       updateInfo();
     }).catch(function (e) { API.toast(e.message); });
   }
@@ -498,7 +546,10 @@
     sel.init().then(updateInfo).catch(function (e) { API.toast(e.message); });
 
     Array.prototype.forEach.call(document.querySelectorAll('input[name="source"]'), function (r) { r.onchange = onSourceChange; });
-    $('matSel').onchange = function () { var m = chosenMaterial(); if (m) $('bankTitle').value = m.name; updateInfo(); };
+    $('matSel').onchange = function () { var m = chosenMaterial(); if (m) $('bankTitle').value = m.name; loadMaterialPreview(); updateInfo(); };
+    ['textSection', 'entryType'].forEach(function (id) {
+      $(id).addEventListener('change', function () { loadMaterialPreview(); updateInfo(); });
+    });
     ['pairsPerLevel', 'splitNew', 'bankTitle'].forEach(function (id) {
       $(id).addEventListener(id === 'splitNew' ? 'change' : 'input', updateInfo);
     });

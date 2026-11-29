@@ -12,11 +12,11 @@ from . import xlsx
 
 WORDLIST = {
     "zh": {
-        "header": ["单元", "英文", "中文", "音标", "词性"],
-        "rows": [["Unit 1", "apple", "苹果", "/ˈæpəl/", "n."],
-                 ["", "take care of", "照顾；照看", "", "phr."],
-                 ["Unit 2", "eradicate", "根除；消灭", "", "v."],
-                 ["", "staple food", "主食", "", "phr."]],
+        "header": ["单元", "英文", "中文", "音标", "词性", "课文", "词条类型"],
+        "rows": [["Unit 1", "apple", "苹果", "/ˈæpəl/", "n.", "Text A", "生词"],
+                 ["", "take care of", "照顾；照看", "", "phr.", "Text A", "短语"],
+                 ["Unit 2", "eradicate", "根除；消灭", "", "v.", "Text B", "生词"],
+                 ["", "staple food", "主食", "", "phr.", "Text B", "生词"]],
         "notes_title": "填写说明",
         "notes": [
             "词表模板 · 填写说明",
@@ -26,14 +26,15 @@ WORDLIST = {
             "4. 不要改表头、不要合并单元格；第一行之后只写词，不写标题或说明。",
             "5. 示例行可以直接删掉或改成自己的内容。",
             "6. 保存成 Excel（.xlsx）或 CSV（UTF-8）后，在「题库工作台 → 新建题库 → 上传新词表」里上传。",
+            "7. 「课文」可填 Text A / Text B；「词条类型」可填 生词 / 短语 / 专有名词。不确定就留空（未分类），这两列不沿用上一行。分类按教材栏目，不按英文是否含空格猜测。",
         ],
     },
     "en": {
-        "header": ["unit", "english", "chinese", "ipa", "pos"],
-        "rows": [["Unit 1", "apple", "苹果", "/ˈæpəl/", "n."],
-                 ["", "take care of", "照顾；照看", "", "phr."],
-                 ["Unit 2", "eradicate", "根除；消灭", "", "v."],
-                 ["", "staple food", "主食", "", "phr."]],
+        "header": ["unit", "english", "chinese", "ipa", "pos", "text_section", "entry_type"],
+        "rows": [["Unit 1", "apple", "苹果", "/ˈæpəl/", "n.", "Text A", "new_word"],
+                 ["", "take care of", "照顾；照看", "", "phr.", "Text A", "phrase"],
+                 ["Unit 2", "eradicate", "根除；消灭", "", "v.", "Text B", "new_word"],
+                 ["", "staple food", "主食", "", "phr.", "Text B", "new_word"]],
         "notes_title": "Notes",
         "notes": [
             "Word list template · how to fill it in",
@@ -43,6 +44,7 @@ WORDLIST = {
             "4. Do not change the header or merge cells; below the first row write only words, no titles or notes.",
             "5. Delete the sample rows or overwrite them with your own.",
             "6. Save as Excel (.xlsx) or CSV (UTF-8) and upload it under Word banks → New word bank → Upload a new list.",
+            "7. Optional text_section: Text A / Text B. Optional entry_type: new_word / phrase / proper_name. Leave unknown values empty (unclassified); these columns do not inherit from the previous row. Use the textbook headings, not word spacing, to classify.",
         ],
     },
 }

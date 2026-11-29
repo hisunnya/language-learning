@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 在生产服务器上 git pull 后运行：sudo bash deploy-all-20261128_214052.sh
+# 在生产服务器上 git pull 后运行：sudo bash deploy-all-20261129_111831.sh
 #
 # 这个仓库是公开的：服务器地址、内网地址、公网网址这类私有信息一律不写进仓库，
 # 放在仓库根目录下不进 git 的 deploy.local.env（见 deploy.local.env.example），也可以用同名环境变量覆盖：
@@ -70,6 +70,8 @@ for path in \
   word-puzzle/tools/build_public_web.py \
   word-puzzle/tools/import_items.py \
   word-puzzle/tools/recalculate_scores.py \
+  word-puzzle/tools/classify_textbook.py \
+  word-puzzle/data/nhce4-book1-classification.json \
   word-puzzle/tools/asr_worker.py \
   word-puzzle/server/items.py \
   word-puzzle/server/scoring.py \
@@ -246,6 +248,8 @@ check_path /backends/
 check_path /backends/js/backends.js
 check_path /backends/css/backends.css
 check_path /word-puzzle/
+check_path /word-puzzle/bank.html
+check_path /word-puzzle/js/page-bank.js
 check_path /word-puzzle/css/app.css
 check_path /word-puzzle/spell.html
 check_path /word-puzzle/me.html

@@ -115,6 +115,27 @@
             <div class="field"><label for="lv2" data-module-zh="年级" data-module-en="Grade">年级</label><input type="text" id="lv2" maxlength="20" placeholder="如：大学英语"></div>
             <div class="field"><label for="lv3" data-module-zh="册别" data-module-en="Volume">册别</label><input type="text" id="lv3" maxlength="20" placeholder="如：读写教程 第一册"></div>
           </div>
+          <div class="row" style="margin-top:10px">
+            <div class="field"><label for="textSection" data-module-zh="课文" data-module-en="Text section">课文</label>
+              <select id="textSection">
+                <option value="" data-module-zh="全部课文" data-module-en="All sections">全部课文</option>
+                <option value="a" data-module-zh="Text A" data-module-en="Text A">Text A</option>
+                <option value="b" data-module-zh="Text B" data-module-en="Text B">Text B</option>
+                <option value="unclassified" data-module-zh="未分类" data-module-en="Unclassified">未分类</option>
+              </select>
+            </div>
+            <div class="field"><label for="entryType" data-module-zh="词条类型" data-module-en="Entry type">词条类型</label>
+              <select id="entryType">
+                <option value="" data-module-zh="全部类型" data-module-en="All types">全部类型</option>
+                <option value="new_word" data-module-zh="生词 · New words" data-module-en="New words">生词 · New words</option>
+                <option value="phrase" data-module-zh="短语 · Phrases and expressions" data-module-en="Phrases and expressions">短语 · Phrases and expressions</option>
+                <option value="proper_name" data-module-zh="专有名词 · Proper names" data-module-en="Proper names">专有名词 · Proper names</option>
+                <option value="unclassified" data-module-zh="未分类" data-module-en="Unclassified">未分类</option>
+              </select>
+            </div>
+          </div>
+          <p class="hint" data-module-zh="两项可以组合筛选；留空表示全部。没有标记的旧词条属于「未分类」，不会猜成 Text A 或生词。可用新版 Excel / CSV 模板填写这两列。" data-module-en="Combine both filters, or leave them on All. Unmarked entries remain Unclassified; they are not guessed to be Text A or new words. Use the updated Excel / CSV template to supply these columns.">两项可以组合筛选；留空表示全部。没有标记的旧词条属于「未分类」，不会猜成 Text A 或生词。可用新版 Excel / CSV 模板填写这两列。</p>
+          <div class="hint" id="wordPreview" role="status"></div>
         </div>
 
         <div class="row" style="margin-top:12px">
@@ -185,14 +206,14 @@
 
 <div class="toast" id="toast"></div>
 <script src="/word-puzzle/js/i18n.js?v=2fe864c4"></script>
-<script src="/word-puzzle/js/i18n-lexica.js?v=d39b0ffc"></script>
+<script src="/word-puzzle/js/i18n-lexica.js?v=38076f81"></script>
 <script src="/word-puzzle/js/api.js?v=dc50c220"></script>
 <script src="/word-puzzle/js/auth-ui.js?v=6f45b08e"></script>
 <script src="/word-puzzle/js/tracker.js?v=72afc496"></script>
 <script src="/word-puzzle/js/selector.js?v=fecb162a"></script>
 <script src="/word-puzzle/js/release-presets.js?v=0573d144"></script>
 <script src="/word-puzzle/js/bank-panels.js?v=3fe39a82"></script>
-<script src="/word-puzzle/js/page-bank.js?v=b2dc136e"></script>
+<script src="/word-puzzle/js/page-bank.js?v=cda92147"></script>
 <script src="/shared/module-header.js?v=0b00f0ec"></script>
 <script src="/shared/site-footer.js?v=9d9c1f36"></script>
 </body>

@@ -25,6 +25,32 @@ sys.path.insert(0, str(ROOT))
 from server import docx, ipa, materials, pdf, tts, wordlist   # noqa: E402
 
 
+class TestVocabularyMetadata(unittest.TestCase):
+    def test_import_preserves_same_word_in_different_units_and_sections(self):
+        rows = materials.parse_json('[{"unit":"Unit 1","en":"apple","cn":"苹果","text_section":"Text A","entry_type":"生词"},'
+                                    '{"unit":"Unit 1","en":"apple","cn":"苹果","text_section":"Text B","entry_type":"new_word"},'
+                                    '{"unit":"Unit 2","en":"apple","cn":"苹果"},'
+                                    '{"unit":"Unit 2","en":"apple","cn":"苹果"}]')
+        self.assertEqual(len(rows), 3)
+        self.assertEqual([r.get("text_section", "") for r in rows], ["a", "b", ""])
+        self.assertNotIn("entry_type", rows[-1])
+
+    def test_optional_csv_columns_are_explicit_not_inherited_or_guessed(self):
+        rows = materials.parse_csv("单元,英文,中文,课文,词条类型\nUnit 1,grass roots,基层,Text A,生词\n"
+                                   ",New York,纽约,Text B,专有名词\n,go on,继续,,\n")
+        self.assertEqual(rows[0]["entry_type"], "new_word")
+        self.assertEqual(rows[1]["entry_type"], "proper_name")
+        self.assertEqual(rows[2]["unit"], "Unit 1")
+        self.assertNotIn("text_section", rows[2])
+        self.assertEqual(materials.filter_words(rows, {"entry_type": "unclassified"}), [rows[2]])
+        self.assertEqual(materials.filter_words(rows, {"text_section": "a", "entry_type": "new_word"}), [rows[0]])
+        with self.assertRaises(materials.ParseError):
+            materials.parse_csv("en,cn,text_section\napple,苹果,Text C\n")
+        for value in (["a"], None, "A", "not-a-filter"):
+            with self.assertRaises(materials.ParseError):
+                materials.word_filters({"text_section": value})
+
+
 # ---------------------------------------------------------------- 音标
 
 class TestIPA(unittest.TestCase):

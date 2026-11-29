@@ -26,6 +26,8 @@ class TestWordListTemplate(unittest.TestCase):
                     ("Unit 2", "eradicate", "根除；消灭"), ("Unit 2", "staple food", "主食")], (lang, fmt))
                 self.assertEqual(words[0]["ipa"], "/ˈæpəl/")
                 self.assertEqual(words[1]["pos"], "phr.")
+                self.assertEqual([(w["text_section"], w["entry_type"]) for w in words],
+                                 [("a", "new_word"), ("a", "phrase"), ("b", "new_word"), ("b", "new_word")])
 
     def test_the_excel_file_has_a_notes_sheet_that_is_not_read_as_words(self):
         _name, data, _ctype = templates.build("wordlist", "xlsx", "zh")

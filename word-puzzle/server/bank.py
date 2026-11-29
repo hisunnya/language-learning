@@ -29,6 +29,7 @@ from typing import Any
 
 from . import hierarchy
 from . import items as items_mod
+from . import materials
 from .db import Database
 from .hierarchy import CURRICULUM_OBJ
 
@@ -97,9 +98,7 @@ def _collect_units(payload: dict, db: Database) -> list[dict]:
         rows = db.material_words(int(mid))
         buckets: dict[str, list[dict]] = {}
         for r in rows:
-            buckets.setdefault(r["unit"], []).append({
-                "en": r["en"], "cn": r["cn"], "ipa": r["ipa"], "pos": r["pos"],
-            })
+            buckets.setdefault(r["unit"], []).append(r)
         return [{"name": u, "label": u, "volume": material["name"], "words": ws}
                 for u, ws in buckets.items()]
 
@@ -138,8 +137,22 @@ def build_words(units: list[dict]) -> list[dict]:
                 "cn": w["cn"],
                 "ipa": w.get("ipa", ""),
                 "pos": w.get("pos", ""),
+                **{k: w[k] for k in ("text_section", "entry_type") if w.get(k)},
             })
     return out
+
+
+def _selected_units(db: Database, payload: dict, mode: str) -> list[dict]:
+    try:
+        filters = materials.word_filters(payload)
+        if payload.get("source", "seed") != "material" and any(filters.values()):
+            raise BankError("课文和词条类型筛选只适用于上传的资料")
+        units = apply_unit_mode(_collect_units(payload, db), mode,
+                                payload.get("unit_from", 0), payload.get("unit_to", 0))
+        return [dict(u, words=words) for u in units
+                if (words := materials.filter_words(u["words"], filters))]
+    except materials.ParseError as exc:
+        raise BankError(str(exc)) from exc
 
 
 def _unique_take(candidates: list[dict], max_pairs: int) -> tuple[list[dict], list[dict]]:
@@ -281,9 +294,7 @@ def create_bank(db: Database, payload: dict, owner_id: int | None = None) -> dic
     if mode not in UNIT_MODE_LABELS:
         raise BankError("单元模式不合法")
 
-    units = _collect_units(payload, db)
-    units = apply_unit_mode(units, mode,
-                            payload.get("unit_from", 0), payload.get("unit_to", 0))
+    units = _selected_units(db, payload, mode)
     words = build_words(units)
     if not words:
         raise BankError("选中的范围内没有单词，换个范围试试")
@@ -307,6 +318,7 @@ def create_bank(db: Database, payload: dict, owner_id: int | None = None) -> dic
         "unit_to": int(payload.get("unit_to") or 0),
         "pairs_per_level": resolve_pairs_per_level(payload),
         "owner_id": owner_id,
+        **materials.word_filters(payload),
     }
     bid = db.insert_bank(meta, words)
     bank = db.get_bank(bid)
@@ -327,8 +339,7 @@ def create_bank_per_unit(db: Database, payload: dict, owner_id: int | None = Non
     mode = str(payload.get("unit_mode") or "all")
     if mode not in UNIT_MODE_LABELS:
         raise BankError("单元模式不合法")
-    units = apply_unit_mode(_collect_units(payload, db), mode,
-                            payload.get("unit_from", 0), payload.get("unit_to", 0))
+    units = _selected_units(db, payload, mode)
     if not units:
         raise BankError("选中的范围内没有单词，换个范围试试")
     book = str(payload.get("title") or "").strip() or "-".join(
@@ -348,6 +359,7 @@ def create_bank_per_unit(db: Database, payload: dict, owner_id: int | None = Non
             "unit_mode": "all", "unit_from": 0, "unit_to": 0,
             "pairs_per_level": resolve_pairs_per_level(payload),
             "owner_id": owner_id, "seq": index,
+            **materials.word_filters(payload),
         }, words)
         created.append(db.get_bank(bid))
     if not created:

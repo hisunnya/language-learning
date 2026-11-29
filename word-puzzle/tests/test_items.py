@@ -648,7 +648,7 @@ class TestStartupKeepsHistoricalScores(unittest.TestCase):
             db = Database(path)
             self.assertEqual([r["score"] for r in db.query("SELECT score FROM scores ORDER BY id")],
                              [1000, 125, 0, 200, 105])
-            self.assertEqual(db.one("PRAGMA user_version")[0], 4)
+            self.assertEqual(db.one("PRAGMA user_version")[0], 5)
             db.close()
             db = Database(path)
             self.assertEqual([r["score"] for r in db.query("SELECT score FROM scores ORDER BY id")],

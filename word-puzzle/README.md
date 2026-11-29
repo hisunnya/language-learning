@@ -125,6 +125,54 @@ python3 -m server.app --host 0.0.0.0 --port 8000
 字段别名都认：`en / eng / english / word`、`cn / zh / chinese / meaning / translation`、
 `unit / section / chapter`、`ipa / phonetic`、`pos / partOfSpeech`。
 
+### 按课文和词条类型生成
+
+资料词条还可以带两项可选标记（新版 Excel / CSV 模板已包含）：
+
+| 字段 | 可填值 | 用途 |
+| --- | --- | --- |
+| `text_section` / 课文 | `Text A` / `Text B`（JSON 也可用 `a` / `b`） | 区分同一单元的两篇课文 |
+| `entry_type` / 词条类型 | 生词 / 短语 / 专有名词，或 `new_word` / `phrase` / `proper_name` | 对应教材的 New words / Phrases and expressions / Proper names 栏目 |
+
+这两列逐行填写，不沿用上一行；留空是**未分类**，不猜成 Text A 或生词。
+分类以教材栏目为准：例如 `grass roots` 虽有空格，也可能属于 New words。
+没有这两列的旧文件照常导入；不同单元或不同课文中的同一词条保留各自归属。
+Word / PDF 的普通抽取不承诺自动识别课文栏目；需要在表格中标注或经原书核对后回填。
+
+老师在「新建题库」选用上传资料后，可以组合选择课文和类型，例如 **Text A + 生词**。
+页面先显示筛选后的单元数、词条数及前 20 条预览，再生成一个整套题库，或按单元拆分。
+选择「全部」包含未分类；单独筛选「未分类」可查找待整理词条。
+无结果或预览失败时不能生成，不会悄悄退回全部词汇。
+生成的是独立快照，不改原资料、旧题库或成绩；不继承旧题库标签，默认不开放，
+老师仍通过现有标签机制决定哪些学生可以看到，也可在生成时明确填写标签。
+
+接口：教师权限的 `GET /api/materials/{id}?text_section=a&entry_type=new_word`
+返回筛选后的 `summary`、原资料 `total`、最多 20 条 `preview`；
+`POST /api/banks` 使用相同的 `text_section` / `entry_type`（省略或空串 = 全部），
+`unclassified` = 未分类。单元范围先按原资料划定，再应用这两项筛选，避免空单元令范围错位。
+接口继续使用统一的资料可见范围，不允许读取其他老师的私有资料。
+
+#### 已有新视野第一册的分类回填
+
+`data/nhce4-book1-classification.json` 记录第四版第一册六个单元的原书栏目边界、PDF 页码、
+原词序 SHA-256。它不包含整份教材词表，不根据大小写、词性或空格猜测分类。
+当前核对的 701 条已有词汇中，Text A 生词为 **256 条**：
+Unit 1—6 分别为 **42 / 38 / 43 / 51 / 44 / 38**。
+New words 栏目中的派生词也保留为生词；短语、专名分别标记。
+
+部署新版后，用服务账号在正确数据库上先预览，再备份、显式应用（资料编号以实际列表为准）：
+
+```bash
+python3 tools/classify_textbook.py --db <数据库路径> --material <资料编号>
+python3 tools/classify_textbook.py --db <数据库路径> --material <资料编号> \
+  --apply --backup <尚不存在的备份路径>
+```
+
+预览只读，不触发 schema 迁移；应用前使用 SQLite 一致性备份。
+单元、词序指纹、关联题库词条和现有分类必须全部匹配，否则报错而非猜测覆盖。
+只补原资料及其关联配对题库词条的两项标记，不改词条内容、顺序、题库编号、开放标签或历史成绩；
+重复运行不会重复插入。回填不会自动新建或开放题库，也不会在服务启动时自动执行。
+
 ### Word / PDF 的几个注意点
 
 | 情况 | 怎么办 |

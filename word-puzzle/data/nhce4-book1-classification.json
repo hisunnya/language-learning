@@ -1,0 +1,11 @@
+{
+  "description": "新视野大学英语第四版读写教程第一册；按原书栏目核对，只存分类边界和词序指纹，不复制教材正文。每组数量依次为 A 生词、A 短语、A 专名、B 生词、B 短语、B 专名。",
+  "units": [
+    {"unit": "Unit 1 Fresh start", "sha256": "232a52513a903d3577fb887c8661043283f1e70efb97d7d1c33ada635f85c3c1", "counts": [42, 10, 1, 39, 18, 1], "pdf_pages": {"a": [22, 24], "b": [35, 37]}},
+    {"unit": "Unit 2 Loving parents, loving children", "sha256": "a097e6f1d633b30e54de5602ac0b9d58ee76c66d374b721ba6408febffb21108", "counts": [38, 10, 0, 46, 7, 6], "pdf_pages": {"a": [48, 50], "b": [61, 63]}},
+    {"unit": "Unit 3 Heroes of our time", "sha256": "92ca15c929eda1b9085297cbc571977f3a2ecea9354bb91d30a47475021c6e29", "counts": [43, 11, 4, 44, 14, 10], "pdf_pages": {"a": [74, 76], "b": [86, 89]}},
+    {"unit": "Unit 4 Social media matters", "sha256": "fbca10e8067f927145b899c6b9a5da349c76f0e90c61df8645c4b292772a25bd", "counts": [51, 13, 3, 48, 10, 0], "pdf_pages": {"a": [100, 102], "b": [113, 115]}},
+    {"unit": "Unit 5 Friendship across border and gender", "sha256": "ac490567d1de3730fd690837129a366100bcc76337434aee069fddff3e06dfd2", "counts": [44, 9, 8, 51, 10, 3], "pdf_pages": {"a": [126, 128], "b": [139, 141]}},
+    {"unit": "Unit 6 Winning is not everything", "sha256": "cb671d6244b5204c7089fa4d6b916579a92954e00e98c8f0340a32851064bf97", "counts": [38, 13, 3, 43, 9, 1], "pdf_pages": {"a": [152, 154], "b": [165, 167]}}
+  ]
+}

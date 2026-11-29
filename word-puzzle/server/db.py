@@ -513,6 +513,14 @@ class Database:
         # v4 只增加新局状态和成绩版本字段，不在启动时改写历史成绩。
         if self.one("PRAGMA user_version")[0] < 4:
             self.execute("PRAGMA user_version = 4")
+        with self._tx() as conn:
+            for table in ("material_words", "bank_words", "banks"):
+                columns = {r["name"] for r in conn.execute("PRAGMA table_info(%s)" % table)}
+                for column in ("text_section", "entry_type"):
+                    if column not in columns:
+                        conn.execute("ALTER TABLE %s ADD COLUMN %s TEXT NOT NULL DEFAULT ''" % (table, column))
+            if conn.execute("PRAGMA user_version").fetchone()[0] < 5:
+                conn.execute("PRAGMA user_version = 5")
 
     def default_teacher_id(self) -> int:
         """第一位（编号最小的）没被删除的超级管理员；没有就是 0（家庭版、或者还没建管理员）。
@@ -573,10 +581,10 @@ class Database:
             )
             mid = cur.lastrowid
             conn.executemany(
-                "INSERT INTO material_words(material_id, unit, en, cn, ipa, pos, ord) "
-                "VALUES (?,?,?,?,?,?,?)",
+                "INSERT INTO material_words(material_id, unit, en, cn, ipa, pos, ord, text_section, entry_type) "
+                "VALUES (?,?,?,?,?,?,?,?,?)",
                 [(mid, w["unit"], w["en"], w["cn"], w.get("ipa", ""),
-                  w.get("pos", ""), i) for i, w in enumerate(words)],
+                  w.get("pos", ""), i, w.get("text_section", ""), w.get("entry_type", "")) for i, w in enumerate(words)],
             )
         return mid
 
@@ -590,7 +598,7 @@ class Database:
 
     def material_words(self, mid: int) -> list[dict]:
         rows = self.query(
-            "SELECT unit, en, cn, ipa, pos FROM material_words "
+            "SELECT unit, en, cn, ipa, pos, text_section, entry_type FROM material_words "
             "WHERE material_id=? ORDER BY ord", (mid,))
         return [dict(r) for r in rows]
 
@@ -610,22 +618,22 @@ class Database:
             cur = conn.execute(
                 "INSERT INTO banks(title, level1, level2, level3, level4, source, "
                 "material_id, unit_mode, unit_from, unit_to, pairs_per_level, "
-                "word_count, unit_count, created_at, owner_id, seq, game_type) "
-                "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                "word_count, unit_count, created_at, owner_id, seq, game_type, text_section, entry_type) "
+                "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (meta["title"], meta["level1"], meta["level2"], meta["level3"],
                  meta["level4"], meta["source"], meta.get("material_id"),
                  meta.get("unit_mode", "all"), meta.get("unit_from", 0),
                  meta.get("unit_to", 0),
                  int(meta.get("pairs_per_level") or 9), len(words),
                  len({w["unit"] for w in words}), ts, meta.get("owner_id"), int(meta.get("seq") or 0),
-                 meta.get("game_type") or "match"),
+                 meta.get("game_type") or "match", meta.get("text_section", ""), meta.get("entry_type", "")),
             )
             bid = cur.lastrowid
             conn.executemany(
-                "INSERT INTO bank_words(bank_id, unit, en, cn, ipa, pos, ord) "
-                "VALUES (?,?,?,?,?,?,?)",
+                "INSERT INTO bank_words(bank_id, unit, en, cn, ipa, pos, ord, text_section, entry_type) "
+                "VALUES (?,?,?,?,?,?,?,?,?)",
                 [(bid, w["unit"], w["en"], w["cn"], w.get("ipa", ""),
-                  w.get("pos", ""), i) for i, w in enumerate(words)],
+                  w.get("pos", ""), i, w.get("text_section", ""), w.get("entry_type", "")) for i, w in enumerate(words)],
             )
         return bid
 
@@ -765,7 +773,7 @@ class Database:
 
     def bank_words(self, bid: int) -> list[dict]:
         rows = self.query(
-            "SELECT unit, en, cn, ipa, pos FROM bank_words WHERE bank_id=? ORDER BY ord",
+            "SELECT unit, en, cn, ipa, pos, text_section, entry_type FROM bank_words WHERE bank_id=? ORDER BY ord",
             (bid,))
         return [dict(r) for r in rows]
 

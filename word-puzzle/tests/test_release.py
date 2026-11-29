@@ -6,12 +6,16 @@
 from __future__ import annotations
 
 import re
+import hashlib
+from contextlib import closing
+import json
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -137,6 +141,78 @@ class TestSplitByUnit(unittest.TestCase):
         self.assertGreaterEqual(len(banks), 3)
         self.assertEqual([b["seq"] for b in banks], list(range(1, len(banks) + 1)))
 
+    def test_combined_filters_preserve_provenance_and_do_not_shift_unit_ranges(self):
+        rows = [{"unit": unit, "en": word, "cn": word + "义", "text_section": section, "entry_type": kind}
+                for unit, word, section, kind in [
+                    ("Unit 1", "one", "b", "phrase"), ("Unit 2", "two", "a", "new_word"),
+                    ("Unit 2", "three", "b", "new_word"), ("Unit 3", "four", "a", "proper_name")]]
+        mid = self.db.insert_material("filtered", "f.json", "json", 0, "", rows)
+        spec = self.spec(material_id=mid, text_section="a", entry_type="new_word")
+        made = bank_mod.create_bank_per_unit(self.db, spec)
+        self.assertEqual([(b["word_count"], b["level4"], b["text_section"], b["entry_type"]) for b in made],
+                         [(1, "Unit 2", "a", "new_word")])
+        self.assertEqual(self.db.bank_words(made[0]["id"])[0]["text_section"], "a")
+        self.assertEqual(self.db.bank_tags(made[0]["id"]), [])
+        single = bank_mod.create_bank(self.db, spec)
+        self.assertEqual(single["word_count"], 1)
+        with self.assertRaises(bank_mod.BankError):
+            bank_mod.create_bank(self.db, dict(spec, unit_mode="range", unit_from=1, unit_to=1))
+        with self.assertRaises(bank_mod.BankError):
+            bank_mod.create_bank_per_unit(self.db, dict(spec, text_section=["a"]))
+        self.assertEqual(len(self.db.material_words(mid)), 4)
+
+
+class TestTextbookClassification(unittest.TestCase):
+    def test_preview_fingerprint_backup_apply_and_idempotency(self):
+        from tools import classify_textbook
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "app.db"
+            db = Database(path)
+            rows = [{"unit": "Unit 1", "en": en, "cn": "释义" + en} for en in ("one", "two", "three")]
+            mid = db.insert_material("book", "book.csv", "csv", 0, "", rows)
+            bid = bank_mod.create_bank(db, {"source": "material", "material_id": mid})["id"]
+            db.insert_score({"bank_id": bid, "score": 123, "game_type": "match"})
+            scores = [dict(r) for r in db.query("SELECT * FROM scores")]
+            for table in ("material_words", "bank_words", "banks"):
+                for column in ("text_section", "entry_type"):
+                    db.execute("ALTER TABLE %s DROP COLUMN %s" % (table, column))
+            db.execute("PRAGMA user_version=4")
+            original = self.db_content(db, bid)
+            db.close()
+            manifest = Path(tmp) / "manifest.json"
+            digest = hashlib.sha256(b'["one","two","three"]').hexdigest()
+            manifest.write_text(json.dumps({"units": [{"unit": "Unit 1", "sha256": digest,
+                                                     "counts": [1, 1, 0, 1, 0, 0]}]}), encoding="utf-8")
+            with mock.patch.object(classify_textbook, "MANIFEST", manifest):
+                before = path.read_bytes()
+                report = classify_textbook.classify(path, mid)
+                self.assertFalse(report["applied"])
+                self.assertEqual(path.read_bytes(), before)
+                backup = Path(tmp) / "before.db"
+                report = classify_textbook.classify(path, mid, backup)
+                self.assertTrue(report["applied"])
+                db = Database(path)
+                self.assertEqual([(r["text_section"], r["entry_type"]) for r in db.material_words(mid)],
+                                 [("a", "new_word"), ("a", "phrase"), ("b", "new_word")])
+                self.assertEqual(self.db_content(db, bid), original)
+                self.assertEqual([dict(r) for r in db.query("SELECT * FROM scores")], scores)
+                self.assertEqual(classify_textbook.classify(path, mid)["changes"], {})
+                db.execute("UPDATE material_words SET en='changed' WHERE material_id=? AND ord=0", (mid,))
+                with self.assertRaisesRegex(ValueError, "指纹"):
+                    classify_textbook.classify(path, mid)
+                db.close()
+                with closing(classify_textbook.open_readonly(backup)) as conn:
+                    self.assertEqual(conn.execute("PRAGMA user_version").fetchone()[0], 4)
+                    self.assertNotIn("text_section", {r["name"] for r in conn.execute("PRAGMA table_info(material_words)")})
+                old = Database(backup)
+                self.assertTrue(all(not r["text_section"] for r in old.material_words(mid)))
+                old.close()
+
+    @staticmethod
+    def db_content(db, bid):
+        return [dict(r, text_section="", entry_type="") for r in
+                db.query("SELECT * FROM bank_words WHERE bank_id=? ORDER BY ord", (bid,))]
+
 
 class TestOverHttp(HttpCase):
     counter = 0
@@ -172,6 +248,40 @@ class TestOverHttp(HttpCase):
 
     def visible(self, client):
         return {b["id"] for b in client.json("GET", "/api/banks")[1]["banks"]}
+
+    def test_preview_matches_generation_and_requires_explicit_release(self):
+        admin, kid = self.admin(), self.student()
+        raw = ("unit,en,cn,text_section,entry_type\nUnit 1,alpha,甲,a,new_word\n"
+               "Unit 1,beta,乙,b,new_word\nUnit 1,gamma,丙,a,phrase\nUnit 2,delta,丁,,\n").encode()
+        body, headers = multipart({}, {"file": ("classified.csv", raw)})
+        mid = admin.json("POST", "/api/materials", raw=body, headers=headers)[1]["material"]["id"]
+        path = "/api/materials/%d?text_section=a&entry_type=new_word" % mid
+        status, preview = admin.json("GET", path)
+        self.assertEqual(status, 200)
+        self.assertEqual((preview["total"], preview["summary"]["word_count"], preview["summary"]["unit_count"]), (4, 1, 1))
+        self.assertEqual([w["en"] for w in preview["preview"]], ["alpha"])
+        self.assertEqual(kid.json("GET", path)[0], 403)
+        self.assertEqual(Client(self.port).json("GET", path)[0], 401)
+        self.svc.create_user("T_FILTER_OTHER", "另一位老师", password="Teach3r!pw",
+                             role="teacher", must_change=False)
+        other = self.login("T_FILTER_OTHER", "Teach3r!pw")
+        self.assertEqual(other.json("GET", path)[0], 404)
+        self.assertEqual(admin.json("GET", "/api/materials/999999")[0], 404)
+        self.assertEqual(admin.json("GET", "/api/materials/%d?entry_type=wrong" % mid)[0], 400)
+        status, res = admin.json("POST", "/api/banks", {
+            "source": "material", "material_id": mid, "text_section": "a", "entry_type": "new_word",
+            "title": "A 生词", "split_units": True})
+        self.assertEqual(status, 201)
+        bid = res["bank"]["id"]
+        self.assertEqual((res["bank"]["word_count"], res["bank"]["tags"]), (1, []))
+        self.assertNotIn(bid, self.visible(kid))
+        self.assertEqual(admin.json("POST", "/api/banks/tags", {"bank_ids": [bid], "add": "一班"})[0], 200)
+        self.assertIn(bid, self.visible(kid))
+        played = kid.json("GET", "/api/banks/%d" % bid)[1]
+        self.assertEqual({w["en"] for g in played["groups"] for w in g["words"]}, {"alpha"})
+        self.assertEqual(admin.json("GET", "/api/materials/%d" % mid)[1]["summary"]["word_count"], 4)
+        unknown = admin.json("GET", "/api/materials/%d?text_section=unclassified&entry_type=unclassified" % mid)[1]
+        self.assertEqual([w["en"] for w in unknown["preview"]], ["delta"])
 
     def test_splitting_returns_the_units_with_category_and_tags_and_stays_closed(self):
         admin, kid = self.admin(), self.student()
