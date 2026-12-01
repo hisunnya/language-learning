@@ -110,11 +110,13 @@ const chooseGame = (p, which) => {
   check('默认玩法是中英配对', p.page.currentGameType() === 'match');
   check('中英配对：来源还是词表那三选一', p.page.source() === 'seed');
   check('中英配对：能生成', p.page.problem() === '');
+  check('中英配对：每关词数和按单元拆分照常显示', p.el('matchExtra').hidden === false);
 
   chooseGame(p, 'spell');
   check('选了单词大比拼：玩法记住了', p.page.currentGameType() === 'spell');
   check('新题型：来源区换成上传 Word 题目文件', p.el('srcItems').hidden === false && p.el('srcUpload').hidden === true);
   check('新题型：定义区换成题库名称和单元', p.el('itemFields').hidden === false && p.el('materialFields').hidden === true);
+  check('新题型：每关词数和按单元拆分不显示（由玩法决定）', p.el('matchExtra').hidden === true);
   check('新题型：还没上传题目文件时不让生成', p.page.problem() === 'bank_itemsNoFile');
 
   chooseGame(p, 'match');

@@ -188,17 +188,19 @@
           <p class="hint" data-module-zh="每关题数由玩法决定，不用设置。" data-module-en="Questions per level are fixed by the game, nothing to set.">每关题数由玩法决定，不用设置。</p>
         </div>
 
-        <div class="row" style="margin-top:12px">
-          <div class="field" style="flex:0 0 200px">
-            <label for="pairsPerLevel" data-module-zh="每关词数" data-module-en="Words per level">每关词数</label>
-            <input type="number" id="pairsPerLevel" min="4" max="40" step="1" value="9">
-            <div class="hint" data-module-zh="一关最多多少个词；词多的单元会拆成多关（默认 9，手机竖屏一屏正好放下）" data-module-en="The most words in one level; units with more words are split into several levels (default 9: fits one phone screen)">一关最多多少个词；词多的单元会拆成多关（默认 9，手机竖屏一屏正好放下）</div>
+        <div id="matchExtra">
+          <div class="row" style="margin-top:12px">
+            <div class="field" style="flex:0 0 200px">
+              <label for="pairsPerLevel" data-module-zh="每关词数" data-module-en="Words per level">每关词数</label>
+              <input type="number" id="pairsPerLevel" min="4" max="40" step="1" value="9">
+              <div class="hint" data-module-zh="一关最多多少个词；词多的单元会拆成多关（默认 9，手机竖屏一屏正好放下）" data-module-en="The most words in one level; units with more words are split into several levels (default 9: fits one phone screen)">一关最多多少个词；词多的单元会拆成多关（默认 9，手机竖屏一屏正好放下）</div>
+            </div>
           </div>
+          <label class="hint" style="display:block;margin:10px 0">
+            <input type="checkbox" id="splitNew">
+            <span data-module-zh="按单元拆成多个题库（一个单元一个题库，之后可以批量开放给学生）" data-module-en="Split into one word bank per unit (you can then release them to students in bulk)">按单元拆成多个题库（一个单元一个题库，之后可以批量开放给学生）</span>
+          </label>
         </div>
-        <label class="hint" style="display:block;margin:10px 0">
-          <input type="checkbox" id="splitNew">
-          <span data-module-zh="按单元拆成多个题库（一个单元一个题库，之后可以批量开放给学生）" data-module-en="Split into one word bank per unit (you can then release them to students in bulk)">按单元拆成多个题库（一个单元一个题库，之后可以批量开放给学生）</span>
-        </label>
         <div class="msg info" id="selInfo" role="status"></div>
       </div>
     </div>
@@ -263,7 +265,7 @@
 <script src="/word-puzzle/js/selector.js?v=fecb162a"></script>
 <script src="/word-puzzle/js/release-presets.js?v=0573d144"></script>
 <script src="/word-puzzle/js/bank-panels.js?v=3fe39a82"></script>
-<script src="/word-puzzle/js/page-bank.js?v=e4626792"></script>
+<script src="/word-puzzle/js/page-bank.js?v=5aed605a"></script>
 <script src="/shared/module-header.js?v=0b00f0ec"></script>
 <script src="/shared/site-footer.js?v=9d9c1f36"></script>
 </body>

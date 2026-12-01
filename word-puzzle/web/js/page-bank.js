@@ -347,6 +347,8 @@
     $('seedFields').hidden = items || s !== 'seed';
     $('materialFields').hidden = items || s === 'seed';
     $('itemFields').hidden = !items;
+    /* 每关词数和按单元拆分只对词表题库有意义：新题型的每关题数由玩法定死，一个文件就是一个题库 */
+    $('matchExtra').hidden = items;
     var m = chosenMaterial();
     if (m && !$('bankTitle').value) $('bankTitle').value = m.name;
     loadMaterialPreview();
