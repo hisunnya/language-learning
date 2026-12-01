@@ -119,6 +119,7 @@ const chooseGame = (p, which) => {
   check('新题型：定义区换成题库名称和单元', p.el('itemFields').hidden === false && p.el('materialFields').hidden === true);
   check('新题型：每关词数和按单元拆分不显示（由玩法决定）', p.el('matchExtra').hidden === true);
   check('新题型：词表来源那三个选项收起来', p.el('sourceBox').hidden === true);
+  check('新题型：Step 2 的说明换成「题目来自 Word 文件」', p.el('srcIntroItems').hidden === false && p.el('srcIntroList').hidden === true);
   check('新题型：还没上传题目文件时不让生成', p.page.problem() === 'bank_itemsNoFile');
 
   chooseGame(p, 'match');

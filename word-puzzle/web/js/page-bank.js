@@ -336,6 +336,8 @@
     var items = ITEM_TYPES.indexOf(gameType) >= 0;      /* 新题型：题目来自 Word 文件 */
     /* 新题型的题目来自 Word 文件，词表那三个来源对它们没有意义，整组收起来 */
     $('sourceBox').hidden = items;
+    $('srcIntroList').hidden = items;
+    $('srcIntroItems').hidden = !items;
     $('srcUpload').hidden = items || s !== 'upload';
     $('srcMaterial').hidden = items || s !== 'material';
     $('srcItems').hidden = !items;
