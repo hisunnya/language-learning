@@ -122,6 +122,12 @@ class TestStructure(unittest.TestCase):
         self.assertIn(".choice-panel .src-box", css)
         self.assertIn(".choice-head", css)
 
+    def test_hiding_a_choice_really_hides_it(self):
+        """.choice 和 .source-choice 自己定了 display，会盖掉 hidden 属性：样式里要有 [hidden] 兜底。"""
+        css = (WEB / "css" / "auth.css").read_text(encoding="utf-8")
+        self.assertRegex(css, r"\.choice\[hidden\]")
+        self.assertRegex(css, r"\.source-choice\[hidden\]")
+
     def test_the_word_list_sources_are_hidden_for_the_new_game_types(self):
         """新题型的题目来自 Word 文件，词表那三个来源对它们没有意义。"""
         self.assertIn("id=\"sourceBox\"", HTML)
