@@ -131,14 +131,19 @@ const chooseGame = (p, which) => {
     { id: 1, title: '配对题库', game_type: 'match', category: '', word_count: 20, unit_count: 1, pairs_per_level: 9 },
     { id: 2, title: '拼写题库', game_type: 'spell', category: '', word_count: 5, unit_count: 1 },
     { id: 3, title: '排排坐题库', game_type: 'order', category: '', word_count: 2, unit_count: 1 },
+    { id: 4, title: '上传的题库', game_type: 'spell', category: '', word_count: 3, unit_count: 1, source: 'import' },
   ];
   p = makePage({ banks: BANKS });
   await flush();
   p.el('bankList').innerHTML = '';
   p.page.renderBanks();
   const rows = p.el('bankList').innerHTML;
-  check('每行都标出题型（配对也标）', (rows.match(/pill type/g) || []).length === 3);
+  check('每行都标出题型（配对也标）', (rows.match(/pill type/g) || []).length === 4);
   check('题型筛选条列出四种玩法', (p.el('typeFilter').innerHTML.match(/data-type="/g) || []).length === 5);
+  /* 假 DOM 里 WPI18N.t 直接回显 key，所以看 key */
+  const importRow = rows.slice(rows.indexOf('上传的题库'));
+  check('老师上传的题库标成「上传题目」', importRow.indexOf('bank_srcItems') >= 0);
+  check('内置题库还是标「内置词库」', rows.indexOf('home_srcSeed') >= 0);
 
   p.el('typeFilter').events.click({ target: { closest: () => ({ getAttribute: () => 'spell' }) } });
   const filtered = p.el('bankList').innerHTML;

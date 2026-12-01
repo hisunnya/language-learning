@@ -115,6 +115,7 @@
 
   function bankItem(b) {
     var src = b.source === 'material' ? '<span class="pill gray">' + esc(t('home_srcMaterial')) + '</span>'
+                : b.source === 'import' ? '<span class="pill gray">' + esc(t('bank_srcItems')) + '</span>'
                                       : '<span class="pill">' + esc(t('home_srcSeed')) + '</span>';
     var tagPart = '';
     if (tagsEnabled()) {
