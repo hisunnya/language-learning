@@ -160,6 +160,10 @@ html.role-student .student-only { display: block; }
 .choice:has(input:checked) { border-color: var(--blue); background: var(--blue-l); }
 .choice small { display: block; margin: 2px 0 0 24px; color: var(--ink2); font-weight: 400; }
 .src-box { margin-top: 10px; padding: 12px; border: 1px dashed var(--line); border-radius: 12px; }
+/* 选项框里带内容（上传文件、选词表）：内容跟选项在同一个框里，中间只用一条虚线分开 */
+.choice-panel { cursor: default; }
+.choice-head { display: block; cursor: pointer; }
+.choice-panel .src-box { margin: 10px 0 0; padding: 12px 0 0; border: none; border-top: 1px dashed var(--line); border-radius: 0; }
 .mat-manage { margin-top: 10px; }
 .mat-manage summary { cursor: pointer; color: var(--ink2); font-size: 13px; }
 .item.flash { animation: bankflash 2.4s ease-out; box-shadow: inset 4px 0 0 var(--green); }

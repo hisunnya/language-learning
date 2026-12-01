@@ -5,7 +5,7 @@
      当前题库 —— 看、分类、标签、批量开放、删除；按题型筛选；
      游戏试玩 —— 先选题型再选题库，试玩一下（不影响学生成绩）；
      新建题库 —— 四步：Step 1 选玩法 → Step 2 题目从哪来 → Step 3 定义题库 → Step 4 开放给谁（可以稍后再设）；
-     离线测试 —— 把已有题库导出成单个 HTML 文件，只导出，不新建题库。
+     下载离线版 —— 把已有题库导出成单个 HTML 文件，只导出，不新建题库。
    「词表文件」是上传后保存的原始词表；「题库」是按单元和关卡切好、可以玩的内容。
    玩法（game_type）：match 中英配对（题目来自词表）/ spell 单词大比拼 / order 翻译排排坐 /
    verb 动词猎手（题目来自老师写的 Word 文件）。每个题库只属于一种玩法。
@@ -136,7 +136,6 @@
       ops += (canEdit ? '<button class="btn sm ghost" data-cat="' + b.id + '">' + esc(t('home_catBtn')) + '</button>' : '') +
              '<button class="btn sm ghost" data-tags="' + b.id + '">' + esc(t('home_tagsBtn')) + '</button>';
     }
-    ops += '<button class="btn sm ghost" data-offline="' + b.id + '">' + esc(t('bank_toOffline')) + '</button>';
     if (canDelete) {
       ops += '<button class="btn sm danger" data-del="' + b.id + '" data-rel="' + rel + '">' +
              esc(t(rel === 'shared' ? 'bank_removeShared' : 'bank_delete')) + '</button>';
@@ -196,7 +195,6 @@
       if (el.dataset.cat) { BankPanels.editField('category', parseInt(el.dataset.cat, 10)); return; }
       if (el.dataset.tags) { BankPanels.editField('tags', parseInt(el.dataset.tags, 10)); return; }
       if (el.dataset.release) { BankPanels.editRelease(el.dataset.release); return; }
-      if (el.dataset.offline) { goOffline(parseInt(el.dataset.offline, 10)); return; }
       if (el.dataset.del) {
         if (!confirm(t(el.dataset.rel === 'shared' ? 'bank_confirmRemoveShared' : 'bank_confirmDelBank'))) return;
         API.del('/api/banks/' + el.dataset.del).then(function (res) {
@@ -262,7 +260,7 @@
     });
   }
 
-  /* ---------------- 离线测试 ---------------- */
+  /* ---------------- 下载离线版 ---------------- */
 
   function fillOfflineSelect() {
     var box = $('offBank');
@@ -272,11 +270,6 @@
     $('btnOfflineMake').disabled = !banks.length;
   }
 
-  function goOffline(id) {
-    fillOfflineSelect();
-    $('offBank').value = String(id);
-    showTab('offline');
-  }
 
   function renderFiles() {
     var box = $('fileList');
@@ -341,6 +334,8 @@
   function onSourceChange() {
     var s = source();
     var items = ITEM_TYPES.indexOf(gameType) >= 0;      /* 新题型：题目来自 Word 文件 */
+    /* 新题型的题目来自 Word 文件，词表那三个来源对它们没有意义，整组收起来 */
+    $('sourceBox').hidden = items;
     $('srcUpload').hidden = items || s !== 'upload';
     $('srcMaterial').hidden = items || s !== 'material';
     $('srcItems').hidden = !items;

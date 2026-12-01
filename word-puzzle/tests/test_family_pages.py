@@ -200,9 +200,9 @@ check('en', A.t('signOut') === 'Sign out');
 check('vars', A.t('importDone', { created: 3, updated: 1, skipped: 2 }) === 'Created 3, updated 1, skipped 2');
 check('missing key', A.t('no_such_key') === 'no_such_key');
 // 服务端错误按 code 翻译
-check('code en', A.errorText({ code: 'invalid_credentials' }).startsWith('Wrong student number'));
+check('code en', A.errorText({ code: 'invalid_credentials' }).startsWith('Wrong user name'));
 lang.value = 'zh-CN';
-check('code zh', A.errorText({ code: 'invalid_credentials' }).startsWith('学号或密码不对'));
+check('code zh', A.errorText({ code: 'invalid_credentials' }).startsWith('用户或密码不对'));
 check('unknown code falls back to message', A.errorText({ code: 'zzz', message: '原文' }) === '原文');
 check('network', A.errorText({ network: true }) === A.t('err_network'));
 check('empty', A.errorText(null) === A.t('err_generic'));

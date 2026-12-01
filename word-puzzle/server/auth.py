@@ -36,7 +36,7 @@ COMMON_PASSWORDS = {
     "11111111", "00000000", "88888888", "iloveyou", "abc12345", "abcd1234", "admin123",
 }
 STUDENT_NO_RE = re.compile(r"[A-Za-z0-9_.-]{1,32}")
-MESSAGE_BAD_LOGIN = "学号或密码不对（连续错 5 次会临时锁定 15 分钟）"
+MESSAGE_BAD_LOGIN = "用户或密码不对（连续错 5 次会临时锁定 15 分钟）"
 
 
 class AuthError(Exception):

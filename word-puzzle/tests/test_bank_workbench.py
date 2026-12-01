@@ -17,7 +17,7 @@ CODE = (WEB / "js" / "page-bank.js").read_text(encoding="utf-8")
 class TestStructure(unittest.TestCase):
     def test_four_tabs_with_matching_panels_and_aria(self):
         for name, label in (("Banks", "当前题库"), ("Trial", "游戏试玩"),
-                            ("New", "新建题库"), ("Offline", "离线测试")):
+                            ("New", "新建题库"), ("Offline", "下载离线版")):
             self.assertRegex(HTML, r'<button type="button" class="tab[^"]*" role="tab" id="tab%s"[^>]*aria-controls="panel%s"' % (name, name))
             self.assertRegex(HTML, r'<section id="panel%s" role="tabpanel" aria-labelledby="tab%s"' % (name, name))
             self.assertIn(label, HTML)
@@ -100,6 +100,41 @@ class TestStructure(unittest.TestCase):
         self.assertIn('id="itemTitle"', HTML)
         self.assertRegex(CODE, r"function onGameTypeChange\(\)")
         self.assertIn("API.upload('/api/item-banks', fd)", CODE)
+
+    def test_the_offline_export_is_only_in_its_own_tab(self):
+        """题库行上不再有「离线页」按钮：导出在「下载离线版」专栏里选题库，别的地方只有一个入口。"""
+        self.assertNotIn("data-offline", CODE, "题库行上不该再有导出按钮")
+        self.assertNotIn("bank_toOffline", CODE + (WEB / "js" / "i18n-lexica.js").read_text(encoding="utf-8"))
+        self.assertIn('id="offBank"', HTML)
+        self.assertIn('id="btnOfflineMake"', HTML)
+        self.assertIn("function fillOfflineSelect()", CODE)
+
+    def test_the_upload_panel_sits_inside_its_own_option(self):
+        """「上传新词表」的内容和这个选项在同一个框里：文件选择、模板下载都跟着选项走。"""
+        upload = HTML.index('name="source" value="upload"')
+        panel = HTML.index('id="srcUpload"')
+        material = HTML.index('name="source" value="material"')
+        self.assertLess(upload, panel, "上传面板要跟着「上传新词表」这个选项")
+        self.assertLess(panel, material, "上传面板不能在下一个选项后面")
+        self.assertIn('class="choice choice-panel"', HTML)
+        self.assertIn('class="choice-head"', HTML)
+        css = (WEB / "css" / "auth.css").read_text(encoding="utf-8")
+        self.assertIn(".choice-panel .src-box", css)
+        self.assertIn(".choice-head", css)
+
+    def test_the_word_list_sources_are_hidden_for_the_new_game_types(self):
+        """新题型的题目来自 Word 文件，词表那三个来源对它们没有意义。"""
+        self.assertIn("id=\"sourceBox\"", HTML)
+        self.assertIn("$('sourceBox').hidden = items;", CODE)
+
+    def test_the_login_message_says_user_not_student_number(self):
+        """学生用学号、老师用工号，登录框上写的是「用户名」，报错也要说「用户」。"""
+        auth = (ROOT / "server" / "auth.py").read_text(encoding="utf-8")
+        self.assertIn("用户或密码不对", auth)
+        self.assertNotIn("学号或密码不对", auth)
+        ui = (WEB / "js" / "auth-ui.js").read_text(encoding="utf-8")
+        self.assertIn("用户或密码不对", ui)
+        self.assertNotIn("学号或密码不对", ui)
 
     def test_the_extracted_panels_are_loaded_by_the_workbench_only(self):
         self.assertIn("js/bank-panels.js", HTML)
