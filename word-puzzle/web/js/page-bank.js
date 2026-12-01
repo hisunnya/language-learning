@@ -1,17 +1,22 @@
 /* ============================================================
    page-bank.js —— 题库工作台
    ------------------------------------------------------------
-   三个标签页（网址 #banks #new #offline 可以收藏和直接打开）：
-     当前题库 —— 看、分类、标签、批量开放、删除、玩；
-     新建题库 —— 三步：Step 1 词表从哪来 → Step 2 定义题库 → Step 3 开放给谁（可以稍后再设）；
+   四个标签页（网址 #banks #trial #new #offline 可以收藏和直接打开）：
+     当前题库 —— 看、分类、标签、批量开放、删除；按题型筛选；
+     游戏试玩 —— 先选题型再选题库，试玩一下（不影响学生成绩）；
+     新建题库 —— 四步：Step 1 选玩法 → Step 2 题目从哪来 → Step 3 定义题库 → Step 4 开放给谁（可以稍后再设）；
      离线测试 —— 把已有题库导出成单个 HTML 文件，只导出，不新建题库。
    「词表文件」是上传后保存的原始词表；「题库」是按单元和关卡切好、可以玩的内容。
+   玩法（game_type）：match 中英配对（题目来自词表）/ spell 单词大比拼 / order 翻译排排坐 /
+   verb 动词猎手（题目来自老师写的 Word 文件）。每个题库只属于一种玩法。
    ============================================================ */
 (function () {
   'use strict';
 
-  var TABS = ['banks', 'new', 'offline'];
-  var SUFFIX = { banks: 'Banks', 'new': 'New', offline: 'Offline' };
+  var TABS = ['banks', 'trial', 'new', 'offline'];
+  var SUFFIX = { banks: 'Banks', trial: 'Trial', 'new': 'New', offline: 'Offline' };
+  var TYPES = ['match', 'spell', 'order', 'verb'];       /* 四种玩法，顺序和首页一致 */
+  var ITEM_TYPES = ['spell', 'order', 'verb'];             /* 题目来自 Word 文件的三种 */
   var DEFAULT_LEVEL1 = '我的词表';      /* 上传的词表没写学段 / 年级 / 册别时存进去的默认名（是数据，不翻译） */
   var DEFAULT_LEVEL3 = '全部';
   var DEFAULT_LEVEL4 = '全部单元';
@@ -26,6 +31,11 @@
   var highlight = {};            /* 刚生成的题库编号：在「当前题库」里高亮 */
   var notice = null;             /* 「当前题库」顶部的提示：{ ids, category } */
   var current = 'banks';
+  var gameType = 'match';          /* 新建题库时选的玩法 */
+  var typeFilter = '';             /* 当前题库列表的题型筛选：'' = 全部 */
+  var trialType = 'match';         /* 游戏试玩里选的玩法 */
+  var itemsFile = null;            /* 老师上传的 Word 题目文件 */
+  var itemsChecked = null;         /* 检查结果：{count, problems, title} */
   var materialPreview = null;
   var previewRequest = 0;
   var previewError = '';
@@ -35,6 +45,28 @@
   function t(key, params) { return WPI18N.t(key, params); }
   function $(id) { return document.getElementById(id); }
   function tagsEnabled() { return !!(AuthUI.info() && AuthUI.info().enabled); }
+
+  /* ---------------- 玩法 ---------------- */
+
+  function typeOf(bank) { return TYPES.indexOf(bank.game_type) >= 0 ? bank.game_type : 'match'; }
+  function typeName(type) { return t('type_' + type); }
+
+  /* 题型筛选条：全部 + 四种玩法，后面跟各有多少个题库 */
+  function renderTypeFilter() {
+    var box = $('typeFilter');
+    if (!box) return;
+    var counts = {};
+    TYPES.forEach(function (type) { counts[type] = 0; });
+    banks.forEach(function (b) { counts[typeOf(b)] += 1; });
+    var html = '<button type="button" class="chip' + (typeFilter === '' ? ' on' : '') + '" data-type="" aria-pressed="' +
+      (typeFilter === '') + '">' + esc(t('bank_typeAll')) + '</button>';
+    TYPES.forEach(function (type) {
+      var on = typeFilter === type;
+      html += '<button type="button" class="chip' + (on ? ' on' : '') + '" data-type="' + type + '" aria-pressed="' + on + '">' +
+        esc(typeName(type)) + ' <span class="pill gray">' + counts[type] + '</span></button>';
+    });
+    box.innerHTML = html;
+  }
 
   /* ---------------- 标签页 ---------------- */
 
@@ -59,6 +91,7 @@
       try { history.replaceState(null, '', '#' + name); } catch (e) { location.hash = '#' + name; }
     }
     if (name === 'banks' && loaded.banks) renderBanks();
+    if (name === 'trial' && loaded.banks) renderTrial();
     if (name === 'offline') { fillOfflineSelect(); loadFiles(); }
     if (name === 'new') updateInfo();
   }
@@ -66,6 +99,7 @@
   /* ---------------- 当前题库 ---------------- */
 
   function matchesFilter(b) {
+    if (typeFilter && typeOf(b) !== typeFilter) return false;
     var q = $('bankFilter').value.trim().toLowerCase();
     if ($('onlyClosed').checked && tagsEnabled() && (b.tags || []).length) return false;
     if (!q) return true;
@@ -90,16 +124,13 @@
     var rel = b.relation || 'owner';
     if (rel === 'shared') src += ' <span class="pill good">' + esc(t('bank_relShared')) + '</span>';
     var canEdit = rel === 'owner', canDelete = rel !== 'system';
-    var type = ['spell', 'order', 'verb'].indexOf(b.game_type) >= 0 ? b.game_type : 'match';
-    if (type !== 'match') src += ' <span class="pill type">' + esc(t('type_' + type)) + '</span>';
+    var type = typeOf(b);
+    src += ' <span class="pill type">' + esc(typeName(type)) + '</span>';
     var sectionKeys = { a: 'bank_section_a', b: 'bank_section_b', unclassified: 'bank_section_unclassified' };
     var entryKeys = { new_word: 'bank_entry_new_word', phrase: 'bank_entry_phrase', proper_name: 'bank_entry_proper_name', unclassified: 'bank_entry_unclassified' };
     if (b.text_section) src += ' <span class="pill gray">' + esc(t(sectionKeys[b.text_section])) + '</span>';
     if (b.entry_type) src += ' <span class="pill gray">' + esc(t(entryKeys[b.entry_type])) + '</span>';
-    var ops = type === 'match'
-      ? '<a class="btn sm ghost" href="' + esc(API.path('/practice.html?bank=' + b.id)) + '">' + esc(t('bank_practice')) + '</a>' +
-        '<a class="btn sm" href="' + esc(API.path('/play.html?bank=' + b.id)) + '">' + esc(t('bank_play')) + '</a>'
-      : '<a class="btn sm" href="' + esc(API.path('/' + type + '.html?bank=' + b.id)) + '">' + esc(t('home_start')) + '</a>';
+    var ops = '';
     if (tagsEnabled()) {
       ops += (canEdit ? '<button class="btn sm ghost" data-cat="' + b.id + '">' + esc(t('home_catBtn')) + '</button>' : '') +
              '<button class="btn sm ghost" data-tags="' + b.id + '">' + esc(t('home_tagsBtn')) + '</button>';
@@ -138,6 +169,7 @@
     pill.hidden = !banks.length;
     pill.textContent = banks.length;
     renderNotice();
+    renderTypeFilter();
     if (!banks.length) {
       box.innerHTML = '<div class="empty">' + esc(t('bank_bankEmpty')) +
         '<br><button class="btn gold" type="button" data-go-new style="margin-top:10px">' + esc(t('bank_emptyCta')) + '</button></div>';
@@ -180,6 +212,53 @@
     });
     $('bankFilter').addEventListener('input', renderBanks);
     $('onlyClosed').addEventListener('change', renderBanks);
+    $('typeFilter').addEventListener('click', function (ev) {
+      var el = ev.target.closest('[data-type]');
+      if (!el) return;
+      typeFilter = el.getAttribute('data-type');
+      renderBanks();
+    });
+  }
+
+  /* ---------------- 游戏试玩 ---------------- */
+
+  /* 四种玩法各一张卡片，下面列出这种玩法的题库：点「开始试玩」进游戏，点「读音练习」听发音。
+     只有中英配对有读音练习（别的玩法的题库没有词表）。 */
+  function renderTrial() {
+    var cards = $('trialTypes');
+    var list = $('trialList');
+    var typeCounts = {};
+    TYPES.forEach(function (type) { typeCounts[type] = 0; });
+    banks.forEach(function (b) { typeCounts[typeOf(b)] += 1; });
+    cards.innerHTML = TYPES.map(function (type) {
+      var on = type === trialType;
+      return '<button type="button" class="trial-card t-' + type + (on ? ' on' : '') + '" data-type="' + type +
+        '" aria-pressed="' + on + '"><b>' + esc(typeName(type)) + '</b><small>' + esc(t('type_' + type + 'Desc')) + '</small>' +
+        '<span class="tc-foot"><span class="pill gray">' + esc(t('type_count', { n: typeCounts[type] })) + '</span></span></button>';
+    }).join('');
+
+    var shown = banks.filter(function (b) { return typeOf(b) === trialType; });
+    if (!shown.length) { list.innerHTML = '<div class="empty">' + esc(t('bank_trialEmpty')) + '</div>'; return; }
+    list.innerHTML = shown.map(function (b) {
+      var type = typeOf(b);
+      var ops = type === 'match'
+        ? '<a class="btn sm ghost" href="' + esc(API.path('/practice.html?bank=' + b.id)) + '">' + esc(t('bank_practice')) + '</a>' +
+          '<a class="btn sm" href="' + esc(API.path('/play.html?bank=' + b.id)) + '">' + esc(t('bank_trialStart')) + '</a>'
+        : '<a class="btn sm" href="' + esc(API.path('/' + type + '.html?bank=' + b.id)) + '">' + esc(t('bank_trialStart')) + '</a>';
+      return '<div class="item"><div class="main"><span class="pill type">' + esc(typeName(type)) + '</span> ' +
+        '<b>' + esc(b.title) + '</b>' +
+        '<small>' + esc(type === 'match' ? counts(b) : t('home_itemCounts', { n: b.word_count, time: API.fmtTime(b.created_at) })) + '</small></div>' +
+        '<div class="ops">' + ops + '</div></div>';
+    }).join('');
+  }
+
+  function bindTrial() {
+    $('trialTypes').addEventListener('click', function (ev) {
+      var el = ev.target.closest('[data-type]');
+      if (!el) return;
+      trialType = el.getAttribute('data-type');
+      renderTrial();
+    });
   }
 
   /* ---------------- 离线测试 ---------------- */
@@ -260,14 +339,62 @@
 
   function onSourceChange() {
     var s = source();
-    $('srcUpload').hidden = s !== 'upload';
-    $('srcMaterial').hidden = s !== 'material';
-    $('seedFields').hidden = s !== 'seed';
-    $('materialFields').hidden = s === 'seed';
+    var items = ITEM_TYPES.indexOf(gameType) >= 0;      /* 新题型：题目来自 Word 文件 */
+    $('srcUpload').hidden = items || s !== 'upload';
+    $('srcMaterial').hidden = items || s !== 'material';
+    $('srcItems').hidden = !items;
+    $('seedFields').hidden = items || s !== 'seed';
+    $('materialFields').hidden = items || s === 'seed';
+    $('itemFields').hidden = !items;
     var m = chosenMaterial();
     if (m && !$('bankTitle').value) $('bankTitle').value = m.name;
     loadMaterialPreview();
     updateInfo();
+  }
+
+  /* 玩法变了：换掉来源区，换掉定义区，之前的 Word 文件也不再作数 */
+  function onGameTypeChange() {
+    var r = document.querySelector('input[name="gameType"]:checked');
+    gameType = r && TYPES.indexOf(r.value) >= 0 ? r.value : 'match';
+    itemsFile = null;
+    itemsChecked = null;
+    var msg = $('itemsMsg');
+    msg.className = 'msg';
+    msg.textContent = '';
+    onSourceChange();
+  }
+
+  /* 上传 Word 题目文件：先让服务器检查一遍（dry_run），有问题就列出来，不写库 */
+  function uploadItems(file) {
+    if (!file) return Promise.resolve(null);
+    var fd = new FormData();
+    fd.append('file', file, file.name);
+    fd.append('game_type', gameType);
+    fd.append('dry_run', '1');
+    var msg = $('itemsMsg');
+    msg.className = 'msg on info';
+    msg.textContent = t('bank_itemsChecking');
+    return API.upload('/api/item-banks', fd).then(function (res) {
+      itemsFile = file;
+      itemsChecked = { count: res.items || 0, problems: res.problems || [], title: res.title || '' };
+      if (itemsChecked.problems.length) {
+        msg.className = 'msg on err';
+        msg.textContent = t('bank_itemsProblems') + '\n' + itemsChecked.problems.join('\n');
+      } else {
+        msg.className = 'msg on ok';
+        msg.textContent = t('bank_itemsOk', { n: itemsChecked.count });
+        if (!$('itemTitle').value && itemsChecked.title) $('itemTitle').value = itemsChecked.title;
+      }
+      updateInfo();
+      return itemsChecked;
+    }).catch(function (e) {
+      itemsFile = null;
+      itemsChecked = null;
+      msg.className = 'msg on err';
+      msg.textContent = e.message;
+      updateInfo();
+      return null;
+    });
   }
 
   function loadMaterialPreview() {
@@ -362,6 +489,12 @@
 
   /* 现在这些设置能不能生成；不能就返回原因（给「生成题库」旁边的提示用） */
   function problem() {
+    if (ITEM_TYPES.indexOf(gameType) >= 0) {
+      if (!itemsFile) return t('bank_itemsNoFile');
+      if (itemsChecked && itemsChecked.problems.length) return t('bank_itemsProblems');
+      if (!$('itemTitle').value.trim()) return t('bank_needTitle');
+      return '';
+    }
     var s = source();
     if (s === 'seed') {
       return sel && sel.summary().units ? '' : t('bank_noContent');
@@ -376,9 +509,17 @@
   }
 
   function updateInfo() {
+    var box = $('selInfo');
+    if (ITEM_TYPES.indexOf(gameType) >= 0) {
+      box.textContent = '';
+      $('wordPreview').textContent = '';
+      var why = problem();
+      $('btnMake').disabled = !!why;
+      $('makeHint').textContent = why;
+      return;
+    }
     if (!sel) return;
     var per = pairsPerLevel(), split = $('splitNew').checked;
-    var box = $('selInfo');
     var m = chosenMaterial();
     if (source() === 'seed') {
       var s = sel.summary();
@@ -403,6 +544,18 @@
     var why = problem();
     $('btnMake').disabled = !!why;
     $('makeHint').textContent = why;
+  }
+
+  /* 新题型（题目来自 Word 文件）的表单字段：单独一套，不和词表那套混 */
+  function buildItemPayload() {
+    return {
+      game_type: gameType,
+      title: $('itemTitle').value.trim(),
+      level1: $('itemLv1').value.trim(), level2: $('itemLv2').value.trim(),
+      level3: $('itemLv3').value.trim(), level4: $('itemUnit').value.trim(),
+      category: $('newCategory').value.trim(),
+      tags: tagsEnabled() ? $('newTags').value.trim() : ''
+    };
   }
 
   function buildPayload() {
@@ -446,11 +599,33 @@
   function make() {
     var why = problem();
     if (why) { $('makeHint').textContent = why; return; }
-    var payload = buildPayload();
     var btn = $('btnMake'), msg = $('makeMsg');
     btn.disabled = true;
     msg.className = 'msg';
+    if (ITEM_TYPES.indexOf(gameType) >= 0) return makeItems();
+    var payload = buildPayload();
     API.post('/api/banks', payload).then(function (res) { return afterMade(res, payload); })
+      .catch(function (e) {
+        msg.className = 'msg on err';
+        msg.textContent = e.message;
+      }).finally(function () { updateInfo(); });
+  }
+
+  /* 新题型：把 Word 题目文件和元数据一起发给服务器，服务器检查后建库 */
+  function makeItems() {
+    var payload = buildItemPayload();
+    var fd = new FormData();
+    fd.append('file', itemsFile, itemsFile.name);
+    fd.append('game_type', payload.game_type);
+    fd.append('title', payload.title);
+    fd.append('level1', payload.level1);
+    fd.append('level2', payload.level2);
+    fd.append('level3', payload.level3);
+    fd.append('level4', payload.level4);
+    if (payload.category) fd.append('category', payload.category);
+    if (payload.tags) fd.append('tags', payload.tags);
+    var msg = $('makeMsg');
+    return API.upload('/api/item-banks', fd).then(function (res) { return afterMade(res, payload); })
       .catch(function (e) {
         msg.className = 'msg on err';
         msg.textContent = e.message;
@@ -494,6 +669,7 @@
       loaded.banks = true;
       BankPanels.set(banks, loadBanks);
       renderBanks();
+      if (current === 'trial') renderTrial();
       if (current === 'offline') fillOfflineSelect();
     }).catch(function (e) { API.toast(e.message); });
   }
@@ -520,6 +696,7 @@
   WPI18N.onChange(function () {
     if (loaded.materials) { renderMaterials(); fillMaterialSelect(); }
     if (loaded.banks) renderBanks();
+    if (loaded.banks) renderTrial();
     if (loaded.files) renderFiles();
     updateInfo();
   });
@@ -541,18 +718,26 @@
     window.addEventListener('hashchange', function () { var n = tabFromHash(); if (n !== current) showTab(n, false); });
 
     bindBankList();
+    bindTrial();
 
     sel = new Selector('#levelBox', { onChange: updateInfo });
     sel.init().then(updateInfo).catch(function (e) { API.toast(e.message); });
 
     Array.prototype.forEach.call(document.querySelectorAll('input[name="source"]'), function (r) { r.onchange = onSourceChange; });
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="gameType"]'), function (r) { r.onchange = onGameTypeChange; });
     $('matSel').onchange = function () { var m = chosenMaterial(); if (m) $('bankTitle').value = m.name; loadMaterialPreview(); updateInfo(); };
     ['textSection', 'entryType'].forEach(function (id) {
       $(id).addEventListener('change', function () { loadMaterialPreview(); updateInfo(); });
     });
-    ['pairsPerLevel', 'splitNew', 'bankTitle'].forEach(function (id) {
+    ['pairsPerLevel', 'splitNew', 'bankTitle', 'itemTitle', 'itemUnit', 'itemLv1', 'itemLv2', 'itemLv3'].forEach(function (id) {
       $(id).addEventListener(id === 'splitNew' ? 'change' : 'input', updateInfo);
     });
+    $('btnItemsPick').onclick = function () { $('itemsInput').click(); };
+    $('itemsInput').onchange = function () {
+      var f = this.files && this.files[0];
+      this.value = '';
+      uploadItems(f);
+    };
     $('btnPick').onclick = function () { $('fileInput').dataset.mode = 'pick'; $('fileInput').click(); };
     $('btnQuick').onclick = function () { $('fileInput').dataset.mode = 'quick'; $('fileInput').click(); };
     $('fileInput').onchange = function () {
@@ -585,5 +770,8 @@
   });
 
   /* 给行为测试用（tests/js/bank_workbench.test.js）；页面本身不用 */
-  window.WPBankWorkbench = { buildPayload: buildPayload, problem: problem, tabFromHash: tabFromHash, source: source };
+  window.WPBankWorkbench = { buildPayload: buildPayload, problem: problem, tabFromHash: tabFromHash,
+                              source: source, currentGameType: function () { return gameType; },
+                              onGameTypeChange: onGameTypeChange,
+                              renderBanks: renderBanks, renderTrial: renderTrial };
 })();

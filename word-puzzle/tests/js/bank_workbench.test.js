@@ -11,18 +11,29 @@ function makePage(opts) {
   const els = {};
   const el = (id) => (els[id] = els[id] || { id, value: '', checked: false, hidden: false, disabled: false, textContent: '', innerHTML: '', dataset: {}, classList: { toggle() {}, add() {}, remove() {} }, setAttribute() {}, events: {}, addEventListener(n, f) { this.events[n] = f; }, querySelectorAll() { return []; }, focus() {}, style: {} });
   const radios = { seed: { value: 'seed', checked: true }, upload: { value: 'upload', checked: false }, material: { value: 'material', checked: false } };
+  const gameRadios = { match: { value: 'match', checked: true }, spell: { value: 'spell', checked: false },
+                       order: { value: 'order', checked: false }, verb: { value: 'verb', checked: false } };
   let hash = opts.hash || '';
   const sandbox = {
-    document: { getElementById: el, querySelector: (q) => (q.indexOf('source') >= 0 ? Object.values(radios).filter((r) => r.checked)[0] : null), querySelectorAll: (q) => q.indexOf('source') >= 0 ? Object.values(radios) : [], addEventListener: (n, f) => { if (n === 'DOMContentLoaded') sandbox.__ready = f; } },
+    document: { getElementById: el,
+      querySelector: (q) => q.indexOf('gameType') >= 0 ? Object.values(gameRadios).filter((r) => r.checked)[0]
+        : q.indexOf('source') >= 0 ? Object.values(radios).filter((r) => r.checked)[0] : null,
+      querySelectorAll: (q) => q.indexOf('gameType') >= 0 ? Object.values(gameRadios)
+        : q.indexOf('source') >= 0 ? Object.values(radios) : [],
+      addEventListener: (n, f) => { if (n === 'DOMContentLoaded') sandbox.__ready = f; } },
     location: { get hash() { return hash; }, set hash(v) { hash = v; } },
     history: { replaceState: () => {} }, confirm: () => true, window: null,
     API: { esc: (s) => String(s), get: (url) => {
       if (url.startsWith('/api/materials/')) return opts.preview(url);
-      return Promise.resolve({ banks: [], materials: opts.materials || [], files: [], tags: [] });
-    }, post: () => Promise.resolve({}), del: () => Promise.resolve({}), toast() {}, path: (p) => p, fmtTime: () => '', templateLinks() {} },
+      return Promise.resolve({ banks: opts.banks || [], materials: opts.materials || [], files: [], tags: [] });
+    }, post: () => Promise.resolve({}), del: () => Promise.resolve({}), toast() {}, path: (p) => p, fmtTime: () => 'now', templateLinks() {} },
     WPI18N: { t: (k, params) => k === 'bank_filterPreview' ? params.n + '/' + params.total : k, onChange() {} },
     AuthUI: { info: () => ({ enabled: opts.accounts !== false }), isAdmin: () => true, ready: Promise.resolve() },
-    BankPanels: { set() {}, tagPills: () => '', groupByCategory: () => [] },
+    BankPanels: { set() {}, tagPills: () => '', groupByCategory: (list) => {
+      const groups = {};
+      list.forEach((b) => { const n = b.category || ''; (groups[n] = groups[n] || []).push(b); });
+      return Object.keys(groups).map((n) => ({ name: n, banks: groups[n] }));
+    } },
     Selector: function () { this.init = () => Promise.resolve(); this.get = () => ({ level1: '初中', level2: '九年级', level3: 'all', level4: 'all', custom: {}, unit_mode: 'all', unit_from: 1, unit_to: 14 }); this.summary = () => ({ path: 'x', units: opts.seedUnits === undefined ? 14 : opts.seedUnits, words: 400 }); },
     FormData: function () { this.append = () => {}; },
     addEventListener() {}, Promise, RegExp, parseInt, String, JSON, Math, Object, Array, setTimeout,
@@ -31,9 +42,14 @@ function makePage(opts) {
   vm.createContext(sandbox);
   vm.runInContext(code, sandbox);
   sandbox.__ready();
-  return { els, el, radios, page: sandbox.WPBankWorkbench, setHash: (h) => { hash = h; } };
+  return { els, el, radios, gameRadios, page: sandbox.WPBankWorkbench, setHash: (h) => { hash = h; } };
 }
 const choose = (p, which) => { Object.keys(p.radios).forEach((k) => { p.radios[k].checked = k === which; }); };
+/* 切玩法：单选组是假 DOM 里的 gameRadios，改完触发 onchange（页面里就是这么绑的） */
+const chooseGame = (p, which) => {
+  Object.keys(p.gameRadios).forEach((k) => { p.gameRadios[k].checked = k === which; });
+  p.page.onGameTypeChange();
+};
 
 (async () => {
   // 网址里的标签页
@@ -88,6 +104,58 @@ const choose = (p, which) => { Object.keys(p.radios).forEach((k) => { p.radios[k
   check('筛选无结果时不能生成', p.page.problem() === 'bank_filterEmpty');
   p.el('entryType').events.change(); pending[3].reject(new Error('preview unavailable')); await flush();
   check('预览失败明确显示错误，不退回全词表继续生成', p.page.problem() === 'preview unavailable');
+
+  // 题型：先选玩法，玩法决定题目从哪来
+  p = makePage();
+  check('默认玩法是中英配对', p.page.currentGameType() === 'match');
+  check('中英配对：来源还是词表那三选一', p.page.source() === 'seed');
+  check('中英配对：能生成', p.page.problem() === '');
+
+  chooseGame(p, 'spell');
+  check('选了单词大比拼：玩法记住了', p.page.currentGameType() === 'spell');
+  check('新题型：来源区换成上传 Word 题目文件', p.el('srcItems').hidden === false && p.el('srcUpload').hidden === true);
+  check('新题型：定义区换成题库名称和单元', p.el('itemFields').hidden === false && p.el('materialFields').hidden === true);
+  check('新题型：还没上传题目文件时不让生成', p.page.problem() === 'bank_itemsNoFile');
+
+  chooseGame(p, 'match');
+  check('换回中英配对：又走词表那套', p.el('srcItems').hidden === true && p.el('seedFields').hidden === false);
+  check('换回中英配对：定义区也换回来', p.el('itemFields').hidden === true && p.el('seedFields').hidden === false);
+
+  // 试玩标签页
+  p = makePage();
+  p.setHash('#trial');
+  check('#trial 直接打开「游戏试玩」', p.page.tabFromHash() === 'trial');
+
+  // 列表：每行标出题型，筛选条按题型过滤
+  const BANKS = [
+    { id: 1, title: '配对题库', game_type: 'match', category: '', word_count: 20, unit_count: 1, pairs_per_level: 9 },
+    { id: 2, title: '拼写题库', game_type: 'spell', category: '', word_count: 5, unit_count: 1 },
+    { id: 3, title: '排排坐题库', game_type: 'order', category: '', word_count: 2, unit_count: 1 },
+  ];
+  p = makePage({ banks: BANKS });
+  await flush();
+  p.el('bankList').innerHTML = '';
+  p.page.renderBanks();
+  const rows = p.el('bankList').innerHTML;
+  check('每行都标出题型（配对也标）', (rows.match(/pill type/g) || []).length === 3);
+  check('题型筛选条列出四种玩法', (p.el('typeFilter').innerHTML.match(/data-type="/g) || []).length === 5);
+
+  p.el('typeFilter').events.click({ target: { closest: () => ({ getAttribute: () => 'spell' }) } });
+  const filtered = p.el('bankList').innerHTML;
+  check('按题型筛选后只剩这一种题型', filtered.indexOf('拼写题库') >= 0 && filtered.indexOf('排排坐题库') < 0 && filtered.indexOf('配对题库') < 0);
+
+  // 试玩：先选玩法再选题库，读音练习只有配对有
+  p = makePage({ banks: BANKS });
+  await flush();
+  p.el('trialList').innerHTML = '';
+  p.page.renderTrial();
+  check('试玩页画了四张玩法卡片', (p.el('trialTypes').innerHTML.match(/trial-card/g) || []).length === 4);
+  const trialMatch = p.el('trialList').innerHTML;
+  check('配对题库有读音练习和开始试玩', trialMatch.indexOf('/practice.html?bank=1') >= 0 && trialMatch.indexOf('/play.html?bank=1') >= 0);
+  check('读音练习排在开始试玩前面', trialMatch.indexOf('/practice.html?bank=1') < trialMatch.indexOf('/play.html?bank=1'));
+  p.el('trialTypes').events.click({ target: { closest: () => ({ getAttribute: () => 'spell' }) } });
+  const trialSpell = p.el('trialList').innerHTML;
+  check('拼写题库只有开始试玩（没有读音练习）', trialSpell.indexOf('/spell.html?bank=2') >= 0 && trialSpell.indexOf('/practice.html?bank=') < 0);
 
   console.log(failures.length ? 'FAIL\n' + failures.join('\n') : '题库工作台行为：' + passed + ' 项通过');
   process.exit(failures.length ? 1 : 0);

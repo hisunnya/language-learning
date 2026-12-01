@@ -38,6 +38,7 @@ from server import asr, recordings as rec_mod  # noqa: E402
 from server import awards as awards_mod  # noqa: E402
 from server import templates as templates_mod  # noqa: E402
 from server import accesslog, hierarchy, leaderboard, modules, policy, tenancy, ipa, materials, offline, pdf, roster, scorebook, scoring, tts  # noqa: E402
+from server import docx as docx_mod  # noqa: E402
 from server.db import Database, TagError, normalize_category, normalize_tags  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -589,6 +590,13 @@ class Handler(BaseHTTPRequestHandler):
             return
 
         # ---- 题库 ----
+        if path == "/api/item-banks" and method == "POST":
+            # 新题型（单词大比拼 / 排排坐 / 动词猎手）：老师上传自己写的 Word 题目文件，
+            # 服务器按 server/items.py 的规则解析，建成一个属于这位老师的题库。
+            self._need_staff()
+            self._upload_item_bank()
+            return
+
         if path == "/api/banks":
             if method == "GET":
                 self.send_json({"ok": True, "banks": tenancy.list_banks(db, self._scope())})
@@ -1614,6 +1622,70 @@ class Handler(BaseHTTPRequestHandler):
         info = materials.summary(words)
         self.send_json({"ok": True, "material": self.db.get_material(mid),
                         "summary": info}, status=201)
+
+    def _upload_item_bank(self) -> None:
+        """老师上传新题型的 Word 题目文件，建成一个属于他自己的题库。
+
+        表单字段：file（Word 文件）、game_type（spell / order / verb）、title、level1..level4、
+        category、tags。题目按 server/items.py 的规则解析；有问题就把问题列出来，不写库。
+        """
+        ctype = self.headers.get("Content-Type", "")
+        body = self.read_body()
+        if "multipart/form-data" not in ctype:
+            raise HttpError(400, "请用 multipart/form-data 上传文件")
+        fields = parse_multipart(body, ctype)
+        f = fields.get("file")
+        if not f or not f["data"]:
+            raise HttpError(400, "没有收到文件")
+
+        def text(name: str, default: str = "") -> str:
+            raw = (fields.get(name) or {}).get("data", b"")
+            return raw.decode("utf-8", "replace").strip() or default
+
+        game_type = text("game_type")
+        if game_type not in items_mod.ITEM_TYPES:
+            raise HttpError(400, "游戏类型只能是单词大比拼、翻译排排坐或动词猎手", "bad_game_type")
+        try:
+            docx_mod.doc_magic_check(f["data"])
+            found, problems, doc_title = items_mod.parse(game_type, f["data"])
+        except (items_mod.ItemError, docx_mod.DocxError) as exc:
+            raise HttpError(400, str(exc), "bad_item_file") from exc
+        if text("dry_run") == "1":
+            # 只看识别结果，不建库：老师先确认题目没问题再生成。
+            self.send_json({"ok": True, "dry_run": True, "items": len(found),
+                            "problems": problems, "title": doc_title or ""})
+            return
+        if problems:
+            # 资料有问题就不建库：把每一条问题都告诉老师，他改好 Word 再传。
+            raise HttpError(400, "题目文件有问题：\n" + "\n".join(problems), "item_problems")
+        if not found:
+            raise HttpError(400, "这个文件里没有题目", "item_empty")
+
+        title = text("title") or doc_title or Path(f["filename"] or "").stem
+        meta = {
+            "title": title,
+            "level1": text("level1"), "level2": text("level2"),
+            "level3": text("level3"), "level4": text("level4"),
+            "source": "import", "owner_id": self._uid(),
+            "game_type": game_type, "pairs_per_level": items_mod.PER_LEVEL[game_type],
+        }
+        try:
+            bid = self.db.insert_item_bank(meta, found)
+        except Exception as exc:
+            raise HttpError(400, "题目入库失败：%s" % exc, "item_save_failed") from exc
+        scope = self._scope()
+        meta_fields: dict = {}
+        if text("category"):
+            meta_fields["category"] = text("category")
+        if text("tags"):
+            meta_fields["tags"] = text("tags")
+        category, tags = self._tags_meta(meta_fields)
+        if category is not None or tags is not None:
+            self.db.set_bank_meta(bid, category, tags, teacher_id=scope.tag_teacher)
+        tenancy.audit(self.db, self._uid(), "bank.import", "bank", bid,
+                      title=title, game_type=game_type, items=len(found))
+        self.send_json({"ok": True, "bank": self.db.list_banks_by_id(bid, tag_teacher=scope.tag_teacher),
+                        "problems": [], "items": len(found)}, status=201)
 
     def _make_offline(self, bid: int, kind: str = "game") -> None:
         db = self.db

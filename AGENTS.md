@@ -647,8 +647,12 @@ the sentence). Items of the new types live in `bank_items` (JSON, format in `ser
 teachers' Word files: brackets = answer; one fragment per line, yellow = key phrase kept highlighted, green line =
 reference answer, which the joined fragments must equal), and `verb` (动词猎手, drag the correct verb from the
 bank of choices into each answer box). Items of the new types live in `bank_items` (JSON, format in
-`server/items.py`, parsed from teachers' Word files). `tools/import_items.py` imports a .docx (teachers' upload
-page comes later). Students pick the game type first on the home page. The pure rules are in
+`server/items.py`, parsed from teachers' Word files). `tools/import_items.py` imports a .docx in bulk on the
+server; teachers upload their own from the workbench instead — the workbench's "new word bank" asks for the
+game type first, and for `spell` / `order` / `verb` it uploads the .docx to `POST /api/item-banks`
+(multipart: `file` + `game_type` + `title` + `level1..4` + `category` + `tags`; `dry_run=1` checks the file
+without writing it). The server parses with `server/items.py` and refuses the file when it has problems, so a
+word bank with broken questions never reaches students. Students pick the game type first on the home page. The pure rules are in
 `web/js/item-core.js` (node test `tests/js/item_core.test.js`); `spell-ui.js`, `order-ui.js`, and `verb-ui.js` run
 both on the site and in the offline single-file page. Level names are built in the page
 (`WPItemCore.levelName`, i18n keys `ig_level` / `ig_levelPart`) from

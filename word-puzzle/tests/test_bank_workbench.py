@@ -15,25 +15,26 @@ CODE = (WEB / "js" / "page-bank.js").read_text(encoding="utf-8")
 
 
 class TestStructure(unittest.TestCase):
-    def test_three_tabs_with_matching_panels_and_aria(self):
-        for name, label in (("Banks", "当前题库"), ("New", "新建题库"), ("Offline", "离线测试")):
+    def test_four_tabs_with_matching_panels_and_aria(self):
+        for name, label in (("Banks", "当前题库"), ("Trial", "游戏试玩"),
+                            ("New", "新建题库"), ("Offline", "离线测试")):
             self.assertRegex(HTML, r'<button type="button" class="tab[^"]*" role="tab" id="tab%s"[^>]*aria-controls="panel%s"' % (name, name))
             self.assertRegex(HTML, r'<section id="panel%s" role="tabpanel" aria-labelledby="tab%s"' % (name, name))
             self.assertIn(label, HTML)
         self.assertEqual(HTML.count('role="tablist"'), 1)
-        self.assertEqual(len(re.findall(r'role="tabpanel"', HTML)), 3)
+        self.assertEqual(len(re.findall(r'role="tabpanel"', HTML)), 4)
         self.assertEqual(len(re.findall(r'aria-selected="true"', HTML)), 1, "一开始只有一个标签页选中")
 
     def test_the_tab_is_in_the_url_so_it_can_be_bookmarked_and_the_back_key_works(self):
         for needle in ("tabFromHash", "replaceState", "'hashchange'", "ArrowRight"):
             self.assertIn(needle, CODE)
 
-    def test_new_bank_has_three_steps_in_order_each_with_a_band_and_a_bilingual_label(self):
-        order = [HTML.index('data-step="%d"' % n) for n in (1, 2, 3)]
+    def test_new_bank_has_four_steps_in_order_each_with_a_band_and_a_bilingual_label(self):
+        order = [HTML.index('data-step="%d"' % n) for n in (1, 2, 3, 4)]
         self.assertEqual(order, sorted(order))
-        for n in (1, 2, 3):
+        for n in (1, 2, 3, 4):
             self.assertRegex(HTML, r'<span class="step-no" data-module-zh="Step %d" data-module-en="Step %d">Step %d</span>' % (n, n, n))
-        self.assertIn('class="step optional" data-step="3"', HTML, "第 3 步（开放给谁）是可选的")
+        self.assertIn('class="step optional" data-step="4"', HTML, "第 4 步（开放给谁）是可选的")
         css = (WEB / "css" / "auth.css").read_text(encoding="utf-8")
         for needle in (".step-band", ".step-no", ".step.optional", ".item.flash"):
             self.assertIn(needle, css)
@@ -66,6 +67,39 @@ class TestStructure(unittest.TestCase):
         self.assertIn('href="/word-puzzle/bank.html#banks"', index)
         for gone in ("selector.js", "release-presets.js"):
             self.assertNotIn(gone, index)
+
+    def test_the_bank_list_can_be_filtered_by_game_type(self):
+        """题库多了以后要能按玩法筛：筛选条在列表上面，点一下就只留这种玩法的题库。"""
+        self.assertIn('id="typeFilter"', HTML)
+        self.assertRegex(CODE, r"function renderTypeFilter\(\)")
+        self.assertIn("typeFilter = el.getAttribute('data-type')", CODE)
+        self.assertIn("if (typeFilter && typeOf(b) !== typeFilter) return false;", CODE)
+
+    def test_every_bank_row_shows_which_game_it_is(self):
+        """每一行都要标出题型，否则老师分不清哪个是配对、哪个是拼写。"""
+        self.assertIn("src += ' <span class=\"pill type\">' + esc(typeName(type)) + '</span>';", CODE)
+        self.assertNotIn("if (type !== 'match') src +=", CODE, "中英配对也要标出来")
+
+    def test_the_trial_tab_picks_a_game_type_first_then_a_word_bank(self):
+        """试玩单独一个标签页：先选玩法，再选题库；读音练习只有中英配对有。"""
+        self.assertIn('id="panelTrial"', HTML)
+        self.assertIn('id="trialTypes"', HTML)
+        self.assertIn('id="trialList"', HTML)
+        self.assertIn("function renderTrial()", CODE)
+        self.assertIn("var shown = banks.filter(function (b) { return typeOf(b) === trialType; });", CODE)
+        self.assertIn("t('bank_trialStart')", CODE)
+        self.assertIn("t('bank_practice')", CODE)
+
+    def test_the_new_bank_wizard_asks_for_the_game_first(self):
+        """新建题库第一步就是选玩法；新题型的题目来自 Word 文件，词表那套不适用。"""
+        self.assertIn('name="gameType"', HTML)
+        for game in ("match", "spell", "order", "verb"):
+            self.assertIn('name="gameType" value="%s"' % game, HTML)
+        self.assertIn('id="srcItems"', HTML)
+        self.assertIn('id="itemsInput"', HTML)
+        self.assertIn('id="itemTitle"', HTML)
+        self.assertRegex(CODE, r"function onGameTypeChange\(\)")
+        self.assertIn("API.upload('/api/item-banks', fd)", CODE)
 
     def test_the_extracted_panels_are_loaded_by_the_workbench_only(self):
         self.assertIn("js/bank-panels.js", HTML)

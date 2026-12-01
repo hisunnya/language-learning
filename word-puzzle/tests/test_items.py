@@ -263,6 +263,77 @@ class ItemsCase(HttpCase):
         return status, result
 
 
+class TestTeacherItemUpload(ItemsCase):
+    """老师自己上传 Word 题目文件，建成属于他的题库（题库工作台的「新建题库」用）。"""
+
+    def upload(self, c, fields, data, filename="questions.docx"):
+        body, headers = multipart(fields, {"file": (filename, data)})
+        return c.json("POST", "/api/item-banks", raw=body, headers=headers)
+
+    def test_a_teacher_uploads_a_word_file_and_gets_a_bank_of_that_type(self):
+        c = self.admin()
+        status, res = self.upload(c, {
+            "game_type": "spell", "title": "U3 拼", "level1": "大学", "level2": "大一",
+            "level3": "上册", "level4": "Unit 3", "category": "新视野", "tags": "一班",
+        }, SPELL_DOC)
+        self.assertEqual(status, 201, res)
+        bank = res["bank"]
+        self.assertEqual((bank["title"], bank["game_type"], bank["word_count"], bank["category"]),
+                         ("U3 拼", "spell", 5, "新视野"))
+        self.assertEqual(bank["owner_id"], self.admin_user["id"], "题库归上传的老师")
+        self.assertEqual(bank["tags"], ["一班"], "标签按上传的老师记")
+        import json
+        row = self.db.one("SELECT action, detail FROM audit_log ORDER BY id DESC LIMIT 1")
+        self.assertEqual(row["action"], "bank.import")
+        self.assertEqual(json.loads(row["detail"])["game_type"], "spell")
+        rows = self.db.bank_items(bank["id"])
+        self.assertEqual(len(rows), 5)
+        self.assertEqual(rows[0]["answer"], "domestic")
+
+    def test_the_same_file_works_for_the_other_two_games(self):
+        c = self.admin()
+        status, res = self.upload(c, {"game_type": "order", "title": "U3 排"}, ORDER_DOC)
+        self.assertEqual(status, 201, res)
+        self.assertEqual(res["bank"]["game_type"], "order")
+        self.assertEqual(res["bank"]["title"], "U3 排")
+        self.assertEqual(self.db.bank_items(res["bank"]["id"])[0]["cn"], "为了改善你的身体状况，你应该每天坚持运动。")
+
+    def test_a_file_with_problems_is_refused_and_nothing_is_written(self):
+        c = self.admin()
+        bad = docx(["1. 中文", "Hello", "world.", [("Hello there world.", "green")]])
+        before = self.db.one("SELECT COUNT(*) c FROM banks")["c"]
+        status, res = self.upload(c, {"game_type": "order", "title": "坏的"}, bad)
+        self.assertEqual(status, 400, res)
+        self.assertIn("不一样", res["error"])
+        self.assertEqual(self.db.one("SELECT COUNT(*) c FROM banks")["c"], before, "有问题就不建库")
+
+    def test_dry_run_only_checks_the_file(self):
+        c = self.admin()
+        before = self.db.one("SELECT COUNT(*) c FROM banks")["c"]
+        status, res = self.upload(c, {"game_type": "spell", "dry_run": "1"}, SPELL_DOC)
+        self.assertEqual(status, 200, res)
+        self.assertEqual((res["items"], res["problems"]), (5, []))
+        self.assertEqual(res["title"], "Unit3-单词大比“拼”")
+        self.assertEqual(self.db.one("SELECT COUNT(*) c FROM banks")["c"], before, "试检查不写库")
+
+    def test_a_file_that_is_not_a_word_file_is_refused(self):
+        c = self.admin()
+        status, res = self.upload(c, {"game_type": "spell"}, b"not a docx at all")
+        self.assertEqual(status, 400, res)
+        self.assertIn("docx", res["error"])
+
+    def test_an_unknown_game_type_is_refused(self):
+        c = self.admin()
+        status, res = self.upload(c, {"game_type": "match"}, SPELL_DOC)
+        self.assertEqual(status, 400, res)
+        self.assertEqual(res["code"], "bad_game_type")
+
+    def test_a_student_cannot_upload(self):
+        _, c = self.student()
+        status, res = self.upload(c, {"game_type": "spell"}, SPELL_DOC)
+        self.assertEqual(status, 403, res)
+
+
 class TestItemBanksOverHttp(ItemsCase):
     def test_banks_carry_their_type_and_items_come_in_levels(self):
         _, c = self.student()
