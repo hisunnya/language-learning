@@ -129,7 +129,7 @@ echo "$WP_PUBLIC_URL"          # 应该是 https://lexica.你的tailnet名.ts.ne
 
 ## 五、把代码放进容器并安装（宿主机 + 容器内）
 
-容器里没有仓库时，从宿主机上的检出目录（`/root/language-learning`）推进去。容器提供整站（根路径是词境主页，加上四个模块和要登录的 /word-puzzle/），所以这几个目录都要带上（平时 `deploy-all` 会自动做这一步）：
+容器里没有仓库时，从宿主机上的检出目录（`/root/language-learning`）推进去。容器提供整站（根路径是词境主页，加上六个模块和要登录的 /word-puzzle/），所以这几个目录都要带上（平时 `deploy-all` 会自动做这一步）：
 
 ```bash
 : "${CTID:?先设置容器编号，例如 CTID=120}"

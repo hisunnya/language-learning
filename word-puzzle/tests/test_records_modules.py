@@ -32,10 +32,10 @@ class TestPolicy(unittest.TestCase):
 
 class TestRegistry(unittest.TestCase):
     def test_every_registered_subject_is_enabled(self):
-        """五个模块都往 /api/records 上报，所以都必须是「已启用」——
+        """这些模块都往 /api/records 上报，所以都必须是「已启用」——
         没启用的学科 POST 会被挡成 bad_subject（见下面的 test_validation）。"""
         enabled = modules.enabled_ids()
-        self.assertTrue({"lexica", "topics", "ham", "chemistry", "physics"} <= enabled)
+        self.assertTrue({"lexica", "topics", "ham", "chemistry", "physics", "math"} <= enabled)
         self.assertEqual(enabled, {m["id"] for m in modules.listing()})
         for m in modules.listing():
             self.assertTrue(m["zh"] and m["en"] and m["path"].startswith("/") and m["path"].endswith("/"), m)

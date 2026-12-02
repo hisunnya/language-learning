@@ -133,6 +133,7 @@
     renderTopicList();
     renderLab(topic);
     updateStats();
+    maybeReport();
   }
 
   /* ---------- 右侧实验台 ---------- */
@@ -410,6 +411,18 @@
   function updateStats() {
     $('topicCount').textContent = data.topics.length;
     $('seenCount').textContent = Object.keys(seen).length;
+  }
+
+  /* 把浏览小结报给总后台（发送由 /shared/module-progress.js 负责）。
+   * 没登录就不报：这个模块不要求登录，报不上去也不该影响学习。 */
+  function practiceSummary() {
+    return { topics: data.topics.length, explored: Object.keys(seen).length, stage: state.stage };
+  }
+
+  function maybeReport() {
+    if (!window.WPModule) return;
+    window.WPModule.setSummary(practiceSummary);
+    window.WPModule.reportNow();
   }
 
   function setStage(stage) {

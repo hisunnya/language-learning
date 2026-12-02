@@ -9,7 +9,7 @@
 # 做的事：
 #   1. 建系统用户 wpfamily，代码放 /srv/word-puzzle-family，数据库放 /var/lib/word-puzzle-family
 #   2. 装 systemd 服务（WP_AUTH=1，后端只监听 127.0.0.1）
-#   3. 装 nginx 配置：整站（主页、五个模块、公开版 /words/、要登录的 /word-puzzle/），只监听 127.0.0.1:8081，
+#   3. 装 nginx 配置：整站（主页、六个模块、公开版 /words/、要登录的 /word-puzzle/），只监听 127.0.0.1:8081，
 #      由 Tailscale Funnel 或云服务器的公网 nginx 转进来；可选再开一个内网入口（WP_LAN_ADDR）
 #   4. 装管理命令 wp-family-admin（创建管理员、导入名单、重置密码）
 #   5. 自检：未登录访问接口必须被拒绝
@@ -366,7 +366,7 @@ for _ in 1 2 3 4 5 6 7 8 9 10; do
   sleep 1
 done
 [[ "$home_body" == *词境* ]] || die "根路径不是词境主页"
-echo "    OK 主页、隐私说明和五个模块都能打开"
+echo "    OK 主页、隐私说明和六个模块都能打开"
 # 公开版：不登录能拿到题库，而且只有初中、高中；管理页、管理接口、离线页都打不开
 pub="$(curl --noproxy '*' -fsS --max-time 5 "http://127.0.0.1:$NGINX_PORT/words/api/banks")" || die "公开版 /words/api/banks 打不开"
 python3 -c 'import json,sys; b=json.load(sys.stdin)["banks"]; sys.exit(0 if b and all(x["level1"] in ("初中","高中") for x in b) else 1)' <<<"$pub" \

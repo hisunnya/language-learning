@@ -1501,7 +1501,7 @@ class Handler(BaseHTTPRequestHandler):
         raise HttpError(405, "不支持的方法")
 
     def handle_backoffice(self, query: dict) -> None:
-        """总后台：一次请求拿到五个模块的登记、各自的成绩条数、名下学生和最近的记录。
+        """总后台：一次请求拿到七个模块的登记、各自的成绩条数、名下学生和最近的记录。
 
         「谁能看到谁」由 server/tenancy.py 决定（老师只看自己名下的学生），
         这里不再另写过滤条件——和 /api/records 用的是同一套范围。
