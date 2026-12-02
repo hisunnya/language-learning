@@ -106,6 +106,16 @@ class TestKnowledgeData(unittest.TestCase):
         for key in ("kx", "ax²", "k/x", "x^α", "a^x", "log"):
             self.assertIn(key, formulas, "缺少 %s 相关的知识点" % key)
 
+    def test_geometry_topics_are_covered(self):
+        """圆、三角形、动点、取范围这些专题都要有学习示例。"""
+        families = {t["family"] for t in DATA["topics"]}
+        for key in ("pythagoras", "circleChord", "circleAngle", "circleLine",
+                    "tangent", "movingPoint", "movingRange", "movingCircle"):
+            self.assertIn(key, families, "缺少 %s 的演示" % key)
+        titles = " ".join(t["title"]["zh"] for t in DATA["topics"])
+        for key in ("动点", "取值范围"):
+            self.assertIn(key, titles, "缺少讲「%s」的知识点" % key)
+
     def test_extra_facts_are_bilingual_too(self):
         for topic in DATA["topics"]:
             for i, fact in enumerate(topic.get("extraFacts", [])):
@@ -152,6 +162,31 @@ class TestBilingualPage(unittest.TestCase):
     def test_load_failure_message_is_bilingual(self):
         self.assertIn("loadFailed", UI)
         self.assertNotIn("textContent = error.message", UI)
+
+
+class TestSliders(unittest.TestCase):
+    """滑块：步进要细，默认值必须落在步进格上（否则浏览器会把它吸附到别的位置）。"""
+
+    def _params(self):
+        for name, spec in re.findall(r"FAMILIES\.(\w+)\s*=\s*\{(.*?)\n  \};", CORE, re.S):
+            for key, lo, hi, step, value, unit in re.findall(
+                    r"\{ key: '(\w+)', min: (-?[\d.]+), max: (-?[\d.]+), step: ([\d.]+), value: (-?[\d.]+)"
+                    r"(?:, unit: '(\w+)')?", spec):
+                yield name, key, float(lo), float(hi), float(step), float(value), unit
+
+    def test_no_slider_uses_a_coarse_step(self):
+        """代数参数的步进要细（拖起来才顺滑）；角度按度走，1° 已经够细了。"""
+        for name, key, lo, hi, step, value, unit in self._params():
+            limit = 1.0 if unit == "deg" else 0.1
+            self.assertLessEqual(step, limit, "%s 的 %s 步进太粗（%s）" % (name, key, step))
+
+    def test_every_default_sits_on_its_step_grid(self):
+        for name, key, lo, hi, step, value, unit in self._params():
+            offset = (value - lo) / step
+            self.assertAlmostEqual(offset, round(offset), places=6,
+                                   msg="%s 的 %s 默认值 %s 不在步进格上" % (name, key, value))
+            self.assertGreaterEqual(value, lo, name)
+            self.assertLessEqual(value, hi, name)
 
 
 class TestPalettes(unittest.TestCase):

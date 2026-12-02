@@ -52,7 +52,7 @@
       line: cssVar('--math-line'),
       surface: cssVar('--math-surface'),
       accent: cssVar('--math-accent'),
-      curves: [cssVar('--math-c1'), cssVar('--math-c2'), cssVar('--math-c3')],
+      curves: [cssVar('--math-c1'), cssVar('--math-c2'), cssVar('--math-c3'), cssVar('--math-c4')],
       band: cssVar('--math-band')
     };
   }
@@ -251,8 +251,26 @@
     var plotH = height - pad.top - pad.bottom;
     var colors = palette();
 
+    /* 几何图形要「一个单位一样长」，不然圆会被拉成椭圆：
+       view.square 为真时，把范围按像素比例撑开，让 x、y 的单位长度相等。 */
+    if (view.square) {
+      var unitX = plotW / (view.xMax - view.xMin);
+      var unitY = plotH / (view.yMax - view.yMin);
+      if (unitX > unitY) {
+        var spanY = plotH / unitX;
+        var midY = (view.yMin + view.yMax) / 2;
+        view = { xMin: view.xMin, xMax: view.xMax, yMin: midY - spanY / 2, yMax: midY + spanY / 2 };
+      } else if (unitY > unitX) {
+        var spanX = plotW / unitY;
+        var midX = (view.xMin + view.xMax) / 2;
+        view = { xMin: midX - spanX / 2, xMax: midX + spanX / 2, yMin: view.yMin, yMax: view.yMax };
+      }
+    }
+
     function sx(x) { return pad.left + (x - view.xMin) / (view.xMax - view.xMin) * plotW; }
     function sy(y) { return pad.top + (view.yMax - y) / (view.yMax - view.yMin) * plotH; }
+    /* 一个单位在屏幕上的长度（几何图形按它画半径，保证圆是圆的） */
+    function unit() { return Math.min(plotW / (view.xMax - view.xMin), plotH / (view.yMax - view.yMin)); }
 
     ctx.clearRect(0, 0, width, height);
     ctx.fillStyle = colors.surface;
@@ -336,6 +354,41 @@
       ctx.restore();
     });
 
+    /* 几何图形：线段、多边形、圆、弧（函数图象之外的形状） */
+    var shapeColors = { c1: 0, c2: 1, c3: 2, c4: 3 };
+    (scene.shapes || []).forEach(function (shape) {
+      var stroke = colors.curves[shapeColors[shape.color] || 0];
+      ctx.save();
+      ctx.strokeStyle = stroke;
+      ctx.fillStyle = stroke;
+      ctx.lineWidth = shape.width || 2.2;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      if (shape.dashed) ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      if (shape.type === 'circle' || shape.type === 'arc') {
+        var u = unit();
+        ctx.arc(sx(shape.center[0]), sy(shape.center[1]), shape.radius * u,
+                shape.a0 === undefined ? 0 : shape.a0,
+                shape.a1 === undefined ? Math.PI * 2 : shape.a1,
+                shape.counterclockwise ? true : false);
+        if (shape.type === 'arc') { ctx.stroke(); ctx.restore(); return; }
+        if (shape.fill) { ctx.globalAlpha = 0.08; ctx.fill(); ctx.globalAlpha = 1; }
+        ctx.stroke();
+      } else {
+        var pts = shape.points || [];
+        pts.forEach(function (point, index) {
+          var px = sx(point[0]);
+          var py = sy(point[1]);
+          if (index === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        });
+        if (shape.closed) ctx.closePath();
+        if (shape.fill) { ctx.globalAlpha = 0.10; ctx.fill(); ctx.globalAlpha = 1; }
+        ctx.stroke();
+      }
+      ctx.restore();
+    });
+
     /* 曲线 */
     (scene.curves || []).forEach(function (curve) {
       var stroke = colors.curves[{ c1: 0, c2: 1, c3: 2 }[curve.color] || 0];
@@ -362,13 +415,38 @@
       var px = sx(marker.x);
       var py = sy(marker.y);
       ctx.save();
-      ctx.fillStyle = colors.accent;
+      ctx.fillStyle = marker.color ? colors.curves[shapeColors[marker.color] || 0] : colors.accent;
       ctx.strokeStyle = colors.surface;
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(px, py, 5, 0, Math.PI * 2);
+      ctx.arc(px, py, marker.r || 5, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
+      ctx.restore();
+    });
+
+    /* 点的名字（A、B、O、P…）：画在点旁边，字清楚最重要 */
+    (scene.labels || []).forEach(function (label) {
+      var px = sx(label.x);
+      var py = sy(label.y);
+      ctx.save();
+      ctx.font = (label.bold ? '600 ' : '') + '13px -apple-system, "PingFang SC", sans-serif';
+      ctx.textAlign = label.align || 'left';
+      ctx.textBaseline = label.baseline || 'bottom';
+      var dx = label.dx === undefined ? 6 : label.dx;
+      var dy = label.dy === undefined ? 4 : label.dy;
+      var text = pick(label.label);
+      var tw = ctx.measureText(text).width;
+      var tx = px + dx;
+      if (ctx.textAlign === 'center') tx = px + dx - tw / 2;
+      if (ctx.textAlign === 'right') tx = px + dx - tw;
+      /* 垫一层底色，线条穿过时字也认得出 */
+      ctx.fillStyle = colors.surface;
+      ctx.globalAlpha = 0.85;
+      ctx.fillRect(tx - 2, py + dy - 12, tw + 4, 14);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = label.color ? colors.curves[shapeColors[label.color] || 0] : colors.ink;
+      ctx.fillText(text, tx, py + dy);
       ctx.restore();
     });
 

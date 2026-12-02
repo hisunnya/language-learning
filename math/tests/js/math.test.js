@@ -36,7 +36,10 @@ for (const topic of DATA.topics) {
   const values = Object.assign(Core.defaults(topic.family), topic.values || {});
   const scene = Core.scene(topic.family, values);
   assert.ok(scene, `${topic.id} 算不出场景`);
-  assert.ok(Array.isArray(scene.curves) && scene.curves.length, `${topic.id} 没有曲线`);
+  // 函数画曲线（curves），几何画图形（shapes），至少要有一样
+  const hasCurves = Array.isArray(scene.curves) && scene.curves.length;
+  const hasShapes = Array.isArray(scene.shapes) && scene.shapes.length;
+  assert.ok(hasCurves || hasShapes, `${topic.id} 既没有曲线也没有图形`);
   assert.ok(Array.isArray(scene.facts) && scene.facts.length, `${topic.id} 没有观察结论`);
 
   // 结论必须双语
@@ -57,6 +60,19 @@ for (const topic of DATA.topics) {
   // 关键点落在可画范围内
   for (const marker of scene.markers || []) {
     assert.ok(Number.isFinite(marker.x) && Number.isFinite(marker.y), `${topic.id} 关键点非法`);
+  }
+
+  // 几何图形的点必须有限，名字要双语
+  for (const shape of scene.shapes || []) {
+    for (const point of shape.points || []) {
+      assert.ok(Number.isFinite(point[0]) && Number.isFinite(point[1]), `${topic.id} 图形有非法点`);
+    }
+    if (shape.type === 'circle' || shape.type === 'arc') {
+      assert.ok(Number.isFinite(shape.radius) && shape.radius > 0, `${topic.id} 半径非法`);
+    }
+  }
+  for (const label of scene.labels || []) {
+    assert.ok(label.label && label.label.zh && label.label.en, `${topic.id} 点的名字缺一种语言`);
   }
 }
 
@@ -240,6 +256,69 @@ for (const topic of DATA.topics) {
   const roots = Core.rootsInRange((x) => x * x - 4, -5, 5, 400);
   assert.strictEqual(roots.length, 2);
   roots.forEach((r) => assert.ok(Math.abs(Math.abs(r) - 2) < 1e-6, `根不对：${r}`));
+}
+
+// ---------- 几何：勾股定理、垂径定理、圆周角、动点范围 ----------
+{
+  const factsOf = (family, values) => Object.fromEntries(
+    Core.scene(family, values).facts.map((f) => [f.label.zh, f.value.zh]));
+
+  // 勾股定理：3-4-5
+  const pyth = factsOf('pythagoras', { a: 3, b: 4 });
+  assert.strictEqual(pyth['斜边 c'], '5');   // 勾股定理：3² + 4² = 5²
+  assert.strictEqual(pyth['面积'], '6');
+
+  // 垂径定理：r=5, d=3 → 弦长 8（半弦 4）
+  const chordFacts = factsOf('circleChord', { r: 5, d: 3 });
+  assert.ok(chordFacts['弦长 AB'].endsWith('8'), chordFacts['弦长 AB']);
+  assert.strictEqual(chordFacts['半弦'], '4');
+
+  // 圆周角 = 圆心角的一半
+  const angleFacts = factsOf('circleAngle', { r: 3, alpha: 80 });
+  assert.strictEqual(angleFacts['圆心角 ∠AOB'], '80°');
+  assert.strictEqual(angleFacts['圆周角 ∠ACB'], '40°');
+
+  // 直线与圆：d < r 相交、d = r 相切、d > r 相离
+  assert.ok(factsOf('circleLine', { r: 3, d: 1.5 })['位置关系'].includes('相交'));
+  assert.ok(factsOf('circleLine', { r: 3, d: 3 })['位置关系'].includes('相切'));
+  assert.ok(factsOf('circleLine', { r: 3, d: 5 })['位置关系'].includes('相离'));
+
+  // 切线长：OP=5, r=3 → PT=4
+  assert.ok(factsOf('tangent', { r: 3, d: 5 })['切线长 PT'].endsWith('4'));
+
+  // 动点范围：PC 的范围是 [BC, AC]
+  const rangeFacts = factsOf('movingRange', { w: 6, h: 4, t: 2 });
+  assert.strictEqual(rangeFacts['PC 的取值范围'], '4 ≤ PC ≤ 7.21');   // BC=4，AC=√(6²+4²)
+
+  // 动点：△ABP 面积是定值 ½·AB·AD
+  const mp = factsOf('movingPoint', { w: 6, h: 4, t: 2 });
+  assert.ok(mp['S△ADP'].endsWith('4'), mp['S△ADP']);
+  assert.ok(mp['S△BCP'].endsWith('8'), mp['S△BCP']);
+  assert.ok(mp['S△ABP（定值！）'].startsWith('12'), mp['S△ABP（定值！）']);
+  // P 动一动，△ABP 的面积不能变
+  const moved = factsOf('movingPoint', { w: 6, h: 4, t: 5 });
+  assert.ok(moved['S△ABP（定值！）'].startsWith('12'), moved['S△ABP（定值！）']);
+
+  // 圆上动点：∠ACB 恒为 90°，AC² + BC² = AB²
+  const mc = factsOf('movingCircle', { r: 3, theta: 60 });
+  assert.ok(mc['∠ACB'].includes('90°'));
+  assert.ok(mc['勾股验证'].includes('36'), mc['勾股验证']);
+
+  // 等腰三角形：面积、顶角随高变化
+  const iso = factsOf('isosceles', { w: 2, h: 5 });
+  assert.strictEqual(iso['腰'], '5.39');
+  assert.strictEqual(iso['底'], '4');
+
+  // 椭圆：a² = b² + c²，e = c/a
+  const ell = factsOf('ellipse', { a: 5, b: 3 });
+  assert.strictEqual(ell['焦点'], '(±4, 0)');
+  assert.ok(ell['离心率 e'].startsWith('0.8'), ell['离心率 e']);
+
+  // 抛物线：焦点 (p/2, 0)
+  assert.ok(factsOf('parabola', { p: 4 })['焦点'].includes('(2, 0)'));
+
+  // 直线与圆：d = |b|/√(1+k²)
+  assert.ok(factsOf('chord', { r: 4, k: 0.5, b: 2 })['圆心到直线的距离'].includes('1.79'));
 }
 
 console.log('math 行为测试通过（' + DATA.topics.length + ' 个知识点）');

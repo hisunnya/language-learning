@@ -758,6 +758,386 @@
       "extraFacts": [
         { "label": { "zh": "翻倍时间", "en": "Doubling time" }, "value": { "zh": "t = log₂ a", "en": "t = log₂ a" } }
       ]
+    },
+    {
+      "id": "g-triangle",
+      "stage": "junior",
+      "chapter": { "zh": "八年级上册 · 三角形", "en": "Grade 8 · Triangles" },
+      "title": { "zh": "三角形的内角和与外角", "en": "Angles of a triangle" },
+      "formula": { "zh": "∠A + ∠B + ∠C = 180°", "en": "∠A + ∠B + ∠C = 180°" },
+      "family": "triangle",
+      "sliders": ["A", "B"],
+      "values": { "A": 50, "B": 60 },
+      "summary": {
+        "zh": "三角形的三个内角和是 180°；一个外角等于与它不相邻的两个内角之和。",
+        "en": "The three angles of a triangle add up to 180°; an exterior angle equals the sum of the two opposite interior angles."
+      },
+      "keyPoints": [
+        { "zh": "内角和 180° 是三角形最重要的性质", "en": "the sum of 180° is the key property of every triangle" },
+        { "zh": "外角等于不相邻两个内角之和，所以外角总比任一内角大", "en": "an exterior angle equals the sum of the two opposite interior angles, so it is larger than either of them" },
+        { "zh": "任意两边之和大于第三边", "en": "any two sides add up to more than the third" }
+      ]
+    },
+    {
+      "id": "g-pythagoras",
+      "stage": "junior",
+      "chapter": { "zh": "八年级下册 · 勾股定理", "en": "Grade 8 · Pythagoras" },
+      "title": { "zh": "勾股定理", "en": "The Pythagorean theorem" },
+      "formula": { "zh": "a² + b² = c²", "en": "a² + b² = c²" },
+      "family": "pythagoras",
+      "sliders": ["a", "b"],
+      "values": { "a": 3, "b": 4 },
+      "summary": {
+        "zh": "在直角三角形中，两条直角边的平方和等于斜边的平方；它是几何里最常用的计算工具。",
+        "en": "In a right triangle the squares of the two legs add up to the square of the hypotenuse; it is the most-used calculation tool in geometry."
+      },
+      "keyPoints": [
+        { "zh": "斜边 c 永远是直角所对的边", "en": "the hypotenuse is always the side opposite the right angle" },
+        { "zh": "知道两条直角边就能求斜边，知道斜边和一条直角边就能求另一条", "en": "two legs give the hypotenuse; the hypotenuse and one leg give the other" },
+        { "zh": "直角三角形两锐角互余，勾股定理常和它一起用", "en": "the two acute angles are complementary, and Pythagoras is usually used together with that" }
+      ]
+    },
+    {
+      "id": "g-trig-ratio",
+      "stage": "junior",
+      "chapter": { "zh": "九年级下册 · 锐角三角函数", "en": "Grade 9 · Trigonometric ratios" },
+      "title": { "zh": "锐角三角函数的定义（单位圆）", "en": "What sin, cos and tan mean" },
+      "formula": { "zh": "sin θ = 对边/斜边，cos θ = 邻边/斜边，tan θ = 对边/邻边", "en": "sin θ = opposite/hypotenuse, cos θ = adjacent/hypotenuse, tan θ = opposite/adjacent" },
+      "family": "trigRatio",
+      "sliders": ["theta"],
+      "values": { "theta": 30 },
+      "summary": {
+        "zh": "在单位圆上，θ 的终点的纵坐标就是 sin θ，横坐标就是 cos θ；这是所有三角函数的出发点。",
+        "en": "On the unit circle the ordinate of the point at angle θ is sin θ and its abscissa is cos θ; this is where all trigonometry starts."
+      },
+      "keyPoints": [
+        { "zh": "sin²θ + cos²θ = 1 恒成立", "en": "sin²θ + cos²θ = 1 always holds" },
+        { "zh": "tan θ = sin θ / cos θ", "en": "tan θ = sin θ / cos θ" },
+        { "zh": "30°、45°、60° 的三角函数值要背熟", "en": "memorise the values at 30°, 45° and 60°" }
+      ]
+    },
+    {
+      "id": "g-trig-solve",
+      "stage": "junior",
+      "chapter": { "zh": "九年级下册 · 解直角三角形", "en": "Grade 9 · Solving right triangles" },
+      "title": { "zh": "解直角三角形", "en": "Solving a right triangle" },
+      "formula": { "zh": "已知一角一边 → 用 sin/cos 求另一边 → 再求角", "en": "known angle and side → use sin/cos → find the last angle" },
+      "family": "trigSolve",
+      "sliders": ["theta", "h"],
+      "values": { "theta": 37, "h": 6 },
+      "summary": {
+        "zh": "直角三角形只要知道一个锐角和一条边，就能把整个三角形求出来。",
+        "en": "Once you know one acute angle and one side, a right triangle is fully determined."
+      },
+      "keyPoints": [
+        { "zh": "已知斜边用 sin 或 cos，已知对边用 sin，已知邻边用 cos", "en": "with the hypotenuse use sin or cos, with the opposite side sin, with the adjacent side cos" },
+        { "zh": "最后用「两锐角互余」求剩下的角", "en": "the last angle comes from the two acute angles being complementary" },
+        { "zh": "实际问题里先画图、标出直角和已知量", "en": "in real problems draw the figure first and mark the right angle and the knowns" }
+      ]
+    },
+    {
+      "id": "g-isosceles",
+      "stage": "junior",
+      "chapter": { "zh": "八年级上册 · 等腰三角形", "en": "Grade 8 · Isosceles triangles" },
+      "title": { "zh": "等腰三角形的性质", "en": "Properties of an isosceles triangle" },
+      "formula": { "zh": "等边对等角，三线合一", "en": "equal sides face equal angles; the three lines coincide" },
+      "family": "isosceles",
+      "sliders": ["w", "h"],
+      "values": { "w": 2, "h": 5 },
+      "summary": {
+        "zh": "等腰三角形顶角平分线、底边上的中线、底边上的高是同一条线，所以它同时是中线和角平分线。",
+        "en": "In an isosceles triangle the apex bisector, the median and the altitude are one and the same line, so it is both a median and a bisector."
+      },
+      "keyPoints": [
+        { "zh": "等边对等角：底角相等", "en": "equal sides face equal angles: the base angles are equal" },
+        { "zh": "三线合一", "en": "the three lines coincide" },
+        { "zh": "顶角 = 180° − 2×底角", "en": "apex angle = 180° − 2 × base angle" }
+      ]
+    },
+    {
+      "id": "g-rotation",
+      "stage": "junior",
+      "chapter": { "zh": "九年级上册 · 旋转", "en": "Grade 9 · Rotations" },
+      "title": { "zh": "旋转的性质", "en": "Properties of a rotation" },
+      "formula": { "zh": "绕点 O 旋转 θ，OA = OA′", "en": "rotating by θ about O keeps OA = OA′" },
+      "family": "rotation",
+      "sliders": ["theta", "r"],
+      "values": { "theta": 60, "r": 4 },
+      "summary": {
+        "zh": "旋转是绕一个点按一定方向转过一定角度；点到旋转中心的距离不变，对应线段相等、对应角相等。",
+        "en": "A rotation turns a figure about a point through a fixed angle; distances to the centre and matching lengths and angles are preserved."
+      },
+      "keyPoints": [
+        { "zh": "旋转三要素：中心、方向、角度", "en": "a rotation has three ingredients: centre, direction and angle" },
+        { "zh": "旋转前后的图形全等", "en": "the figure before and after the rotation is congruent" },
+        { "zh": "对应线段相等、对应角相等", "en": "matching segments are equal and matching angles are equal" }
+      ]
+    },
+    {
+      "id": "g-similar",
+      "stage": "junior",
+      "chapter": { "zh": "九年级下册 · 相似三角形", "en": "Grade 9 · Similar triangles" },
+      "title": { "zh": "相似三角形与位似", "en": "Similar triangles and homothety" },
+      "formula": { "zh": "对应角相等，对应边成比例", "en": "equal angles, proportional sides" },
+      "family": "similar",
+      "sliders": ["k"],
+      "values": { "k": 1.5 },
+      "summary": {
+        "zh": "形状相同、大小不同的两个三角形相似；把一个图形按比例放缩得到的叫位似图形。",
+        "en": "Triangles with the same shape but different size are similar; scaling one about a point gives a homothetic figure."
+      },
+      "keyPoints": [
+        { "zh": "相似比 k 是对应边之比", "en": "the scale factor k is the ratio of matching sides" },
+        { "zh": "面积之比等于相似比的平方", "en": "the ratio of areas is the square of the scale factor" },
+        { "zh": "相似常用来证明比例线段和计算长度", "en": "similarity is used to prove proportional segments and to compute lengths" }
+      ]
+    },
+    {
+      "id": "g-circle-chord",
+      "stage": "junior",
+      "chapter": { "zh": "九年级上册 · 圆的基本性质", "en": "Grade 9 · Basic circle theorems" },
+      "title": { "zh": "垂径定理（圆的基本性质）", "en": "The perpendicular-bisector theorem" },
+      "formula": { "zh": "AB = 2√(r² − d²)", "en": "AB = 2√(r² − d²)" },
+      "family": "circleChord",
+      "sliders": ["r", "d"],
+      "values": { "r": 4, "d": 2 },
+      "summary": {
+        "zh": "垂直于弦的直径平分这条弦，并且平分弦所对的弧；由此可以算出弦长。",
+        "en": "A diameter perpendicular to a chord bisects the chord and the arcs it cuts off, which is how chord lengths are found."
+      },
+      "keyPoints": [
+        { "zh": "连圆心作弦的垂线，垂线段平分弦", "en": "join the centre to the chord: the perpendicular bisects it" },
+        { "zh": "弦长 = 2√(r² − d²)，d 是圆心到弦的距离", "en": "chord = 2√(r² − d²), where d is the distance from the centre to the chord" },
+        { "zh": "同圆中等弦对等弧，等弧对等弦", "en": "equal chords cut off equal arcs in the same circle" }
+      ]
+    },
+    {
+      "id": "g-circle-angle",
+      "stage": "junior",
+      "chapter": { "zh": "九年级上册 · 圆周角定理", "en": "Grade 9 · The inscribed-angle theorem" },
+      "title": { "zh": "圆周角定理", "en": "The inscribed-angle theorem" },
+      "formula": { "zh": "∠ACB = ½∠AOB", "en": "∠ACB = ½∠AOB" },
+      "family": "circleAngle",
+      "sliders": ["r", "alpha"],
+      "values": { "r": 3.5, "alpha": 90 },
+      "summary": {
+        "zh": "同弧所对的圆周角等于该弧所对圆心角的一半；直径所对的圆周角是直角。",
+        "en": "An inscribed angle is half the central angle on the same arc; the angle in a semicircle is a right angle."
+      },
+      "keyPoints": [
+        { "zh": "同弧所对的圆周角相等", "en": "angles standing on the same arc are equal" },
+        { "zh": "圆周角的度数等于它所对弧的度数的一半", "en": "an inscribed angle is half the measure of its arc" },
+        { "zh": "直径所对的圆周角是 90°", "en": "the angle in a semicircle is 90°" }
+      ]
+    },
+    {
+      "id": "g-circle-line",
+      "stage": "junior",
+      "chapter": { "zh": "九年级上册 · 直线与圆的位置关系", "en": "Grade 9 · Lines and circles" },
+      "title": { "zh": "直线与圆的三种位置关系", "en": "Three ways a line can meet a circle" },
+      "formula": { "zh": "d < r 相交，d = r 相切，d > r 相离", "en": "d < r secant, d = r tangent, d > r disjoint" },
+      "family": "circleLine",
+      "sliders": ["r", "d"],
+      "values": { "r": 3, "d": 1.5 },
+      "summary": {
+        "zh": "把圆心到直线的距离 d 和半径 r 比一比，就知道直线和圆是相交、相切还是相离。",
+        "en": "Compare the distance d from the centre to the line with the radius r to see whether the line is a secant, a tangent or disjoint."
+      },
+      "keyPoints": [
+        { "zh": "d < r 相交（两个公共点）", "en": "d < r: secant, two common points" },
+        { "zh": "d = r 相切（一个公共点，切线垂直半径）", "en": "d = r: tangent, one common point, and perpendicular to the radius" },
+        { "zh": "d > r 相离（没有公共点）", "en": "d > r: disjoint, no common points" }
+      ]
+    },
+    {
+      "id": "g-tangent",
+      "stage": "junior",
+      "chapter": { "zh": "九年级上册 · 圆的切线", "en": "Grade 9 · Tangents to a circle" },
+      "title": { "zh": "切线长与勾股定理", "en": "Tangent length and Pythagoras" },
+      "formula": { "zh": "PT = √(OP² − r²)", "en": "PT = √(OP² − r²)" },
+      "family": "tangent",
+      "sliders": ["r", "d"],
+      "values": { "r": 2, "d": 5 },
+      "summary": {
+        "zh": "从圆外一点引圆的两条切线，切线长相等，并且可以由直角三角形算出。",
+        "en": "The two tangents from a point outside a circle are equal, and their length follows from a right triangle."
+      },
+      "keyPoints": [
+        { "zh": "切线垂直于过切点的半径", "en": "a tangent is perpendicular to the radius at the point of contact" },
+        { "zh": "切线长 = √(OP² − r²)", "en": "the tangent length is √(OP² − r²)" },
+        { "zh": "圆外一点的两条切线段相等", "en": "the two tangents from an outside point have equal lengths" }
+      ]
+    },
+    {
+      "id": "g-moving-point",
+      "stage": "junior",
+      "chapter": { "zh": "中考专题 · 动点问题（一）", "en": "Middle-school exam topic · Moving points (1)" },
+      "title": { "zh": "矩形上的动点：面积怎么变", "en": "A moving point on a rectangle: how the area changes" },
+      "formula": { "zh": "S△ABP = ½·AB·AD（定值）", "en": "S△ABP = ½·AB·AD (constant)" },
+      "family": "movingPoint",
+      "sliders": ["w", "h", "t"],
+      "values": { "w": 6, "h": 4, "t": 2 },
+      "summary": {
+        "zh": "动点 P 在矩形底边上移动，三个小三角形的面积此消彼长，其中一个的面积始终不变——这是动点题的第一课。",
+        "en": "As P moves along the bottom of a rectangle the three areas trade off, and one of them never changes: the first lesson of a moving-point problem."
+      },
+      "keyPoints": [
+        { "zh": "先写出每个三角形的面积表达式，再找不变量", "en": "write the area of each triangle first, then look for what stays the same" },
+        { "zh": "S△ABP 是定值，和 P 的位置无关", "en": "the area of △ABP is constant, whatever P does" },
+        { "zh": "S△ADP 的取值范围：0 < S < ½·AB·AD", "en": "the range of S△ADP is 0 < S < ½·AB·AD" }
+      ]
+    },
+    {
+      "id": "g-moving-range",
+      "stage": "junior",
+      "chapter": { "zh": "中考专题 · 动点问题（二）", "en": "Middle-school exam topic · Moving points (2)" },
+      "title": { "zh": "动点 + 勾股定理：PC 的取值范围", "en": "Moving point plus Pythagoras: the range of PC" },
+      "formula": { "zh": "PC² = (AB − AP)² + BC²", "en": "PC² = (AB − AP)² + BC²" },
+      "family": "movingRange",
+      "sliders": ["w", "h", "t"],
+      "values": { "w": 6, "h": 4, "t": 3 },
+      "summary": {
+        "zh": "这是动点题里最常见的一类：线段上有一个动点，求另一条线段长度的取值范围，答案往往是二次函数的最值。",
+        "en": "This is the most common type: a point moves on a segment and you need the range of another length; the answer is usually the extremum of a quadratic."
+      },
+      "keyPoints": [
+        { "zh": "先写 PC²，再开方得 PC", "en": "write PC² first, then take the square root" },
+        { "zh": "把 PC² 看成 (AB − AP)² + BC²，就是开口向上的抛物线", "en": "PC² = (AB − AP)² + BC² is an upward parabola" },
+        { "zh": "最小值在顶点取得：PC 最短为 BC；最大值为 AC", "en": "the minimum sits at the vertex: the shortest PC is BC, the longest is AC" }
+      ]
+    },
+    {
+      "id": "g-moving-circle",
+      "stage": "junior",
+      "chapter": { "zh": "中考专题 · 动点问题（三）", "en": "Middle-school exam topic · Moving points (3)" },
+      "title": { "zh": "圆上的动点：周长的取值范围", "en": "A moving point on a circle: the range of the perimeter" },
+      "formula": { "zh": "AC² + BC² = AB²（∠ACB = 90°）", "en": "AC² + BC² = AB² (∠ACB = 90°)" },
+      "family": "movingCircle",
+      "sliders": ["r", "theta"],
+      "values": { "r": 3, "theta": 60 },
+      "summary": {
+        "zh": "动点 C 在以 AB 为直径的半圆上移动：角度定死，长度在变，周长就有了范围。",
+        "en": "As C moves on the semicircle with diameter AB the angle is fixed while the sides change, so the perimeter has a range."
+      },
+      "keyPoints": [
+        { "zh": "直径所对的圆周角是直角，所以 AC² + BC² = AB²", "en": "the angle in a semicircle is right, so AC² + BC² = AB²" },
+        { "zh": "周长最小是 4r，最大是 2r + 2r√2", "en": "the smallest perimeter is 4r and the largest is 2r + 2r√2" },
+        { "zh": "最值往往出现在动点到达某个特殊位置时", "en": "the extremes usually happen when the point reaches a special place" }
+      ]
+    },
+    {
+      "id": "g-arc-area",
+      "stage": "junior",
+      "chapter": { "zh": "中考专题 · 圆与三角形的综合", "en": "Middle-school exam topic · Circles and triangles together" },
+      "title": { "zh": "等腰三角形面积的最大值", "en": "The largest area of an isosceles triangle" },
+      "formula": { "zh": "S = ½r²·sin θ ≤ ½r²", "en": "S = ½r²·sin θ ≤ ½r²" },
+      "family": "arcArea",
+      "sliders": ["r", "theta"],
+      "values": { "r": 3, "theta": 60 },
+      "summary": {
+        "zh": "圆上的动点 P 与定点 A 连成等腰三角形，面积跟着角度变；用 sin θ 的最大值为 1 就得到答案。",
+        "en": "A moving point P on the circle forms an isosceles triangle with a fixed point; the area follows the angle, and sin θ ≤ 1 gives the answer."
+      },
+      "keyPoints": [
+        { "zh": "等腰三角形面积 = ½ 底 × 高 = ½r²·sin θ", "en": "the area is ½ base × height = ½r²·sin θ" },
+        { "zh": "sin θ ≤ 1，所以最大值是 ½r²，θ = 90° 时取到", "en": "since sin θ ≤ 1 the maximum is ½r², reached at θ = 90°" },
+        { "zh": "这类题常以「最大值是多少」的形式出现", "en": "these problems often ask for the maximum value" }
+      ]
+    },
+    {
+      "id": "s-chord",
+      "stage": "high",
+      "chapter": { "zh": "高中 · 直线与圆的方程", "en": "High school · Lines and circles" },
+      "title": { "zh": "直线与圆的交点和弦长", "en": "Intersections and chord length of a line and a circle" },
+      "formula": { "zh": "弦长 = 2√(r² − d²)，d = |b|/√(1+k²)", "en": "chord = 2√(r² − d²), with d = |b|/√(1+k²)" },
+      "family": "chord",
+      "sliders": ["r", "k", "b"],
+      "values": { "r": 4, "k": 0.5, "b": 2 },
+      "summary": {
+        "zh": "把直线方程和圆方程联立，消元得到二次方程；用圆心到直线的距离判断交点个数，用它求弦长最快。",
+        "en": "Eliminating one variable from the line and the circle gives a quadratic; the distance from the centre to the line tells you how many intersections there are and gives the chord length."
+      },
+      "keyPoints": [
+        { "zh": "圆心到直线的距离 d = |b|/√(1+k²)", "en": "the distance from the centre to the line is d = |b|/√(1+k²)" },
+        { "zh": "d < r 相交，弦长 2√(r² − d²)；d = r 相切；d > r 相离", "en": "d < r gives a chord of 2√(r² − d²); d = r is tangent; d > r is disjoint" },
+        { "zh": "弦中点是垂足，它到圆心的距离正好是 d", "en": "the midpoint of the chord is the foot of the perpendicular, at distance d from the centre" }
+      ]
+    },
+    {
+      "id": "s-ellipse",
+      "stage": "high",
+      "chapter": { "zh": "高中 · 圆锥曲线的方程", "en": "High school · Conic sections" },
+      "title": { "zh": "椭圆", "en": "The ellipse" },
+      "formula": { "zh": "x²/a² + y²/b² = 1（a > b > 0）", "en": "x²/a² + y²/b² = 1 (a > b > 0)" },
+      "family": "ellipse",
+      "sliders": ["a", "b"],
+      "values": { "a": 5, "b": 3 },
+      "summary": {
+        "zh": "到两个定点的距离之和是常数的点的轨迹；焦点在长轴上，离心率 e 决定它有多扁。",
+        "en": "The locus of points whose distances to two fixed points sum to a constant; the foci lie on the major axis and the eccentricity says how flat it is."
+      },
+      "keyPoints": [
+        { "zh": "a² = b² + c²，焦点在 (±c, 0)", "en": "a² = b² + c² and the foci are (±c, 0)" },
+        { "zh": "离心率 e = c/a，0 < e < 1", "en": "the eccentricity is e = c/a with 0 < e < 1" },
+        { "zh": "焦点定义：到两焦点的距离和为 2a", "en": "focus definition: the sum of the distances to the two foci is 2a" }
+      ]
+    },
+    {
+      "id": "s-hyperbola",
+      "stage": "high",
+      "chapter": { "zh": "高中 · 圆锥曲线的方程", "en": "High school · Conic sections" },
+      "title": { "zh": "双曲线", "en": "The hyperbola" },
+      "formula": { "zh": "x²/a² − y²/b² = 1（e > 1）", "en": "x²/a² − y²/b² = 1 (e > 1)" },
+      "family": "hyperbola",
+      "sliders": ["a", "b"],
+      "values": { "a": 2.5, "b": 2 },
+      "summary": {
+        "zh": "到两定点距离之差为常数的点的轨迹；它有两条分支、两条渐近线，离心率一定大于 1。",
+        "en": "The locus of points whose distances to two fixed points differ by a constant; it has two branches, two asymptotes, and its eccentricity is always above 1."
+      },
+      "keyPoints": [
+        { "zh": "c² = a² + b²，焦点 (±c, 0)", "en": "c² = a² + b² and the foci are (±c, 0)" },
+        { "zh": "渐近线 y = ±(b/a)x", "en": "the asymptotes are y = ±(b/a)x" },
+        { "zh": "顶点 (±a, 0)", "en": "the vertices are (±a, 0)" }
+      ]
+    },
+    {
+      "id": "s-parabola",
+      "stage": "high",
+      "chapter": { "zh": "高中 · 圆锥曲线的方程", "en": "High school · Conic sections" },
+      "title": { "zh": "抛物线", "en": "The parabola" },
+      "formula": { "zh": "y² = 2px（p > 0）", "en": "y² = 2px (p > 0)" },
+      "family": "parabola",
+      "sliders": ["p"],
+      "values": { "p": 2 },
+      "summary": {
+        "zh": "到定点和定直线距离相等的点的轨迹；焦点和准线的位置由参数 p 决定。",
+        "en": "The locus of points equidistant from a fixed point and a fixed line; the focus and the directrix are fixed by the parameter p."
+      },
+      "keyPoints": [
+        { "zh": "焦点 (p/2, 0)，准线 x = −p/2", "en": "the focus is (p/2, 0) and the directrix is x = −p/2" },
+        { "zh": "顶点 (0, 0)，对称轴是 x 轴", "en": "the vertex is (0, 0) and the axis of symmetry is the x-axis" },
+        { "zh": "焦点定义：到焦点与准线的距离相等", "en": "focus definition: equal distances to the focus and to the directrix" }
+      ]
+    },
+    {
+      "id": "s-area-rate",
+      "stage": "high",
+      "chapter": { "zh": "高中 · 导数与变化率", "en": "High school · Derivatives and rates of change" },
+      "title": { "zh": "导数：面积的变化率", "en": "Derivatives: the rate of change of an area" },
+      "formula": { "zh": "S(x) = x³/3，S′(x) = x² = f(x)", "en": "S(x) = x³/3 and S′(x) = x² = f(x)" },
+      "family": "areaRate",
+      "sliders": ["x"],
+      "values": { "x": 3 },
+      "summary": {
+        "zh": "把曲边梯形的面积看成函数，它的导数正好是曲线的纵坐标——导数就是变化率。",
+        "en": "Seen as a function, the area under a curve has a derivative equal to the curve itself: a derivative is a rate of change."
+      },
+      "keyPoints": [
+        { "zh": "导数就是切线斜率，也就是瞬时变化率", "en": "a derivative is the slope of the tangent, the instantaneous rate of change" },
+        { "zh": "面积函数求导，正好得到原来的曲线", "en": "differentiating the area function gives back the original curve" },
+        { "zh": "把实际问题写成函数，再用导数求最值", "en": "write the real problem as a function, then use the derivative to optimise" }
+      ]
     }
   ]
 }
