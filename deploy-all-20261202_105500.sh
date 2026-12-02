@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# 在生产服务器上 git pull 后运行：sudo bash deploy-all-20261201_215205.sh
+# 在生产服务器上 git pull 后运行：sudo bash deploy-all-20261202_105500.sh
 #
 # 这个仓库是公开的：服务器地址、内网地址、公网网址这类私有信息一律不写进仓库，
 # 放在仓库根目录下不进 git 的 deploy.local.env（见 deploy.local.env.example），也可以用同名环境变量覆盖：
 #   LINGUA_SERVER_NAME  这台机器的地址（必填）
 #   LEXICA_UPSTREAM     词境后端的 主机:端口（必填；写 none = 用本机后端 127.0.0.1:8765）
 #   LEXICA_CTID         学生版容器的编号（选填）。写了，这个脚本就连容器里的词境一起更新
-#                       （把仓库里的整站——词境、主页、五个模块——推进容器并重跑 family/install.sh）；不写就只更新宿主机。
+#                       （把仓库里的整站——词境、主页、六个模块——推进容器并重跑 family/install.sh）；不写就只更新宿主机。
 #   LEXICA_PUBLIC_URL   学生版的对外网址（写了 LEXICA_CTID 就必填），例如 Funnel 网址，不带斜杠
 set -euo pipefail
 
@@ -107,6 +107,11 @@ for path in \
   physics/index.html \
   physics/js/physics.js \
   physics/data/physics.json \
+  math/index.html \
+  math/js/math.js \
+  math/js/math-core.js \
+  math/css/math.css \
+  math/data/functions.json \
   nvidia-exam/index.html \
   nvidia-exam/css/style.css \
   nvidia-exam/js/app.js \
@@ -141,12 +146,12 @@ if [[ -n "$LEXICA_CTID" ]]; then
   say "更新学生版容器 $LEXICA_CTID 里的词境（代码来自当前仓库）"
   SRC_TGZ="$(mktemp /tmp/lexica-src.XXXXXX.tgz)"
   trap 'rm -f "$SRC_TGZ"' EXIT
-  # 整站：词境 + 主页 + 五个模块（容器的 nginx 在根路径提供主页）；测试、原始资料、工具脚本不进网站
+  # 整站：词境 + 主页 + 六个模块（容器的 nginx 在根路径提供主页）；测试、原始资料、工具脚本不进网站
   (cd "$REPO_DIR" && COPYFILE_DISABLE=1 tar czf "$SRC_TGZ" \
     --exclude='word-puzzle/var' --exclude='__pycache__' --exclude='.DS_Store' --exclude='*/tests' \
     --exclude='ham-exam/raw-files' --exclude='ham-exam/tools' \
     --exclude='nvidia-exam/raw-files' --exclude='nvidia-exam/tools' \
-    word-puzzle hub topic-app/topic-app ham-exam chemistry physics nvidia-exam backends)
+    word-puzzle hub topic-app/topic-app ham-exam chemistry physics math nvidia-exam backends)
   pct push "$LEXICA_CTID" "$SRC_TGZ" /root/lexica-src.tgz
   # 只替换无 git 的代码副本；旧副本保留，解包失败时不动当前目录。
   pct exec "$LEXICA_CTID" -- bash -s <<'CONTAINER_SWAP'
@@ -203,7 +208,7 @@ WP_SERVER_NAME="$SERVER_NAME" \
 WP_SKIP_NGINX=1 \
   bash "$REPO_DIR/word-puzzle/deploy/install.sh"
 
-say "部署主页（词境）、每日话题、无线电执照、化学探秘、物理探秘、NVIDIA 认证模拟考试和统一 nginx 入口"
+say "部署主页（词境）、每日话题、无线电执照、化学探秘、物理探秘、数学探微、NVIDIA 认证模拟考试和统一 nginx 入口"
 LINGUA_SERVER_NAME="$SERVER_NAME" LEXICA_UPSTREAM="$LEXICA_UPSTREAM" bash "$REPO_DIR/hub/deploy/install.sh"
 
 say "执行整站冒烟检查"
@@ -238,6 +243,11 @@ check_path /physics/
 check_path /physics/data/physics.json
 check_path /physics/js/physics-core.js
 check_path /physics/js/physics.js
+check_path /math/
+check_path /math/data/functions.json
+check_path /math/js/math-core.js
+check_path /math/js/math.js
+check_path /math/css/math.css
 check_path /nvidia-exam/
 check_path /nvidia-exam/data/bank.json
 check_path /nvidia-exam/data/bank.js
@@ -288,6 +298,7 @@ cat <<EOF
   无线电执照：http://$SERVER_NAME/ham/
   化学探秘：http://$SERVER_NAME/chemistry/
   物理探秘：http://$SERVER_NAME/physics/
+  数学探微：http://$SERVER_NAME/math/
   NVIDIA 认证模拟考试：http://$SERVER_NAME/nvidia-exam/
   总后台：http://$SERVER_NAME/backends/   （要老师账号，不放在主页上）
   词境学生版：http://$SERVER_NAME/word-puzzle/   （要登录，不放在主页上）

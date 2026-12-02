@@ -282,6 +282,7 @@ cd hub        && python3 -m unittest discover -s tests -v   # 样式规范用例
 cd word-puzzle && python3 tools/check_js.py                  # JS 语法体检
 cd chemistry  && python3 -m unittest discover -s tests -v   # 化学探秘
 cd physics    && python3 -m unittest discover -s tests -v   # 物理探秘
+cd math       && python3 -m unittest discover -s tests -v   # 数学探微
 cd nvidia-exam && python3 -m unittest discover -s tests -v # NVIDIA 认证模拟考试
 cd miniprogram && python3 -m unittest discover -s tests -v  # 小程序
 ```
@@ -294,12 +295,13 @@ cd miniprogram && python3 -m unittest discover -s tests -v  # 小程序
 language-learning/
 ├── AGENTS.md               # 本文件
 ├── README.md               # 仓库总说明（中文）
-├── hub/                    # 网站主页「词境 Lexica」（原「语林」）—— 六个模块的入口、隐私说明、全站页脚
+├── hub/                    # 网站主页「词境 Lexica」（原「语林」）—— 七个模块的入口、隐私说明、全站页脚
 ├── word-puzzle/            # 词境 Lexica —— 英语词汇游戏（网站版）
 ├── topic-app/              # 每日话题 Daily Topics —— 初中生家庭讨论
 ├── ham-exam/               # 无线电执照 Ham Exam —— 业余无线电模拟考试
 ├── chemistry/              # 化学探秘 Chem Quest —— 分龄化学练习
 ├── physics/                # 物理探秘 Phys Quest —— 分龄物理练习
+├── math/                   # 数学探微 Math Quest —— 函数可视化学习
 └── nvidia-exam/            # NVIDIA 认证模拟考试 —— NCA-AIIO 刷题
 ```
 
@@ -322,6 +324,7 @@ language-learning/
 | Radio exam | 无线电执照 | Ham Exam | `ham-exam/` |
 | Chemistry learning | 化学探秘 | Chem Quest | `chemistry/` |
 | Physics learning | 物理探秘 | Phys Quest | `physics/` |
+| Math learning | 数学探微 | Math Quest | `math/` |
 | NVIDIA certification exam | NVIDIA 认证模拟考试 | NVIDIA Exam | `nvidia-exam/` |
 | Vocabulary mini program | 词境 · 单词消消乐 | Lexica (WeChat) | `miniprogram/` |
 | Site / homepage (hub) | 词境 | Lexica | `hub/` |
@@ -343,19 +346,19 @@ titles, headers, README and the hub.
 |---|---|
 | `word-puzzle-family` (systemd) | the one Lexica backend (`word-puzzle/server`, Python stdlib, SQLite), `127.0.0.1:8766` |
 | nginx `127.0.0.1:8081` | the site entrance (`word-puzzle/deploy/family/nginx/word-puzzle-family.conf`) |
-| `/srv/word-puzzle-family` | backend code and the static trees (`web/`, `web-public/`, `hub/`, `topics/`, `ham/`, `chemistry/`, `physics/`, `nvidia-exam/`) |
+| `/srv/word-puzzle-family` | backend code and the static trees (`web/`, `web-public/`, `hub/`, `topics/`, `ham/`, `chemistry/`, `physics/`, `math/`, `nvidia-exam/`) |
 | `/var/lib/word-puzzle-family` | SQLite database (`app.db`, WAL), offline pages, recordings (`recordings/YYYYMM/*.mp3`), TTS cache — a **bind mount from the host**, so the container itself is stateless |
 | backup directory | daily at 03:00 Beijing time, `lexica-backup.timer` → `backup.py`: consistent database copies (30 kept) and a mirror of the recordings; also a bind mount, on another disk |
 | `/opt/word-puzzle-family/asr-venv` | separate venv with faster-whisper and the `base.en` model for speech recognition (offline at run time) |
 
 URL map of the one nginx entrance: `/` homepage (`hub/`), `/privacy.html`, `/topics/`, `/ham/`, `/chemistry/`,
-`/physics/`, `/nvidia-exam/` (static, no login), `/word-puzzle/` (Lexica, login required for everything), `/words/` (public Lexica,
+`/physics/`, `/math/`, `/nvidia-exam/` (static, no login), `/word-puzzle/` (Lexica, login required for everything), `/words/` (public Lexica,
 no login, see 9.2). Public access continues through Tailscale Funnel → `127.0.0.1:8081`; the host's port 80 forwards
 everything to the container too (`hub/deploy/site-proxy.conf`), so the LAN sees exactly the same site.
 
 **Deploying**: test first on the development VM (6.2.1), then deploy to PVE03 production (as root):
 `bash pre-deploy.sh` → `git pull` → `bash deploy-all-<timestamp>.sh`. With `LEXICA_CTID` and `LEXICA_PUBLIC_URL`
-in `deploy.local.env`, deploy-all packs `word-puzzle hub topic-app/topic-app ham-exam chemistry physics nvidia-exam` into a
+in `deploy.local.env`, deploy-all packs `word-puzzle hub topic-app/topic-app ham-exam chemistry physics math nvidia-exam` into a
 tarball, `pct push`es it into the container, unpacks it next to the old checkout, swaps it in and runs
 `word-puzzle/deploy/family/install.sh` there (dependencies, code sync, systemd units, nginx config, health check).
 It then updates the host's forwarding (`hub/deploy/install.sh`). The database is never touched by a deploy; schema
@@ -403,7 +406,7 @@ private and is not a public failover target until the owner explicitly changes t
 update:
 
 1. **Code**: pack the same tarball PVE03 receives (`word-puzzle hub topic-app/topic-app ham-exam
-   chemistry physics nvidia-exam backends`) and `scp` it to the cloud, then run `deploy/cloud/install.sh` there.
+   chemistry physics math nvidia-exam backends`) and `scp` it to the cloud, then run `deploy/cloud/install.sh` there.
    The cloud's own `deploy-all` script does not exist — the cloud is deployed from the workstation.
 2. **Data**: run `sync-from-home.sh rehearse --apply` to copy the production database to the cloud; the PVE03 service
    keeps running. This contains real student data and must remain private.

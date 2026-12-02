@@ -14,6 +14,7 @@
 * ``topic-app/topic-app/``   —— 每日话题
 * ``ham-exam/js/`` 和 ``ham-exam/data/`` —— 无线电执照
 * ``chemistry/js/`` 和 ``physics/js/`` —— 化学探秘、物理探秘
+* ``math/js/`` —— 数学探秘
 * ``miniprogram/``（入口、utils、pages）—— 微信小程序
 
 用法::
@@ -40,6 +41,7 @@ JS_DIRS = [
     REPO / "nvidia-exam" / "data",
     REPO / "chemistry" / "js",
     REPO / "physics" / "js",
+    REPO / "math" / "js",
     REPO / "miniprogram",
     REPO / "miniprogram" / "utils",
     REPO / "miniprogram" / "pages" / "index",

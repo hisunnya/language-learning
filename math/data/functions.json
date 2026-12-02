@@ -1,0 +1,763 @@
+{
+  "stages": [
+    { "id": "junior", "zh": "初中", "en": "Middle school" },
+    { "id": "high", "zh": "高中", "en": "High school" }
+  ],
+  "topics": [
+    {
+      "id": "j-concept",
+      "stage": "junior",
+      "chapter": { "zh": "八年级下册 · 变量与函数", "en": "Grade 8 · Variables and functions" },
+      "title": { "zh": "变量与函数", "en": "Variables and functions" },
+      "formula": { "zh": "y = kx + b", "en": "y = kx + b" },
+      "family": "table",
+      "sliders": ["k", "b"],
+      "values": { "k": 2, "b": 1 },
+      "summary": {
+        "zh": "在一个变化过程中，允许多取值的量叫自变量，依赖自变量而唯一确定的量叫因变量；因变量的值就是函数值。",
+        "en": "In a changing process, the quantity that may take many values is the independent variable; the quantity determined by it is the dependent variable. Its value is the function value."
+      },
+      "keyPoints": [
+        { "zh": "自变量、因变量、函数值是函数的三个基本要素", "en": "Independent variable, dependent variable and function value are the three basic elements" },
+        { "zh": "自变量取值要有实际意义（比如时间不能是负数）", "en": "The independent variable must make sense in context (time cannot be negative)" },
+        { "zh": "表格里每一行是一组「自变量→因变量」的对应", "en": "Each row of a table is one input-output pair" }
+      ],
+      "extraFacts": [
+        { "label": { "zh": "自变量", "en": "Independent variable" }, "value": { "zh": "x（横坐标）", "en": "x (the abscissa)" } },
+        { "label": { "zh": "因变量", "en": "Dependent variable" }, "value": { "zh": "y（纵坐标）", "en": "y (the ordinate)" } },
+        { "label": { "zh": "对应关系", "en": "Correspondence" }, "value": { "zh": "每个 x 只对应一个 y", "en": "each x gives exactly one y" } }
+      ]
+    },
+    {
+      "id": "j-represent",
+      "stage": "junior",
+      "chapter": { "zh": "八年级下册 · 变量的表示", "en": "Grade 8 · Representing functions" },
+      "title": { "zh": "函数的表示方法", "en": "Ways to represent a function" },
+      "formula": { "zh": "列表、图象、解析式", "en": "Table, graph and formula" },
+      "family": "table",
+      "sliders": ["k", "b"],
+      "values": { "k": 2, "b": 1 },
+      "summary": {
+        "zh": "同一个函数可以画成表格、画成图象、写成解析式，三种表示方式互相转化。",
+        "en": "The same function can be shown as a table, as a graph and as a formula; the three forms convert into each other."
+      },
+      "keyPoints": [
+        { "zh": "列表最精确，但看不出变化趋势", "en": "A table is exact but hides the trend" },
+        { "zh": "图象最直观，能看出增减和交点", "en": "A graph is visual: you see growth and intersections" },
+        { "zh": "解析式便于计算，也便于编程", "en": "The formula is best for computing and programming" }
+      ],
+      "extraFacts": [
+        { "label": { "zh": "表格中的点", "en": "Points in the table" }, "value": { "zh": "图上标出的圆点就是表里的数对", "en": "the marked dots are exactly the table rows" } },
+        { "label": { "zh": "描点法", "en": "Plotting method" }, "value": { "zh": "列表 → 描点 → 连线", "en": "table → plot the points → join them" } }
+      ]
+    },
+    {
+      "id": "j-coordinate",
+      "stage": "junior",
+      "chapter": { "zh": "八年级下册 · 平面直角坐标系", "en": "Grade 8 · The coordinate plane" },
+      "title": { "zh": "平面直角坐标系与函数图象", "en": "Coordinates and the graph of a function" },
+      "formula": { "zh": "点 (x, y)", "en": "A point (x, y)" },
+      "family": "table",
+      "sliders": ["k", "b"],
+      "values": { "k": 1.5, "b": -2 },
+      "summary": {
+        "zh": "在平面直角坐标系里，每一对有序数对 (x, y) 对应一个点；函数图象就是这些点的集合。",
+        "en": "In a coordinate plane every ordered pair (x, y) is one point; the graph of a function is the set of those points."
+      },
+      "keyPoints": [
+        { "zh": "横坐标为 x、纵坐标为 y，先横后纵", "en": "x first (across), then y (up)" },
+        { "zh": "四个象限由 x、y 的正负分成", "en": "The four quadrants are decided by the signs of x and y" },
+        { "zh": "函数图象上任意一点 (x, y) 都满足解析式", "en": "Every point (x, y) on the graph satisfies the formula" }
+      ],
+      "extraFacts": [
+        { "label": { "zh": "象限", "en": "Quadrants" }, "value": { "zh": "x>0, y>0 是第一象限，其余同理", "en": "x>0 and y>0 is quadrant I, and so on" } },
+        { "label": { "zh": "本例的象限分布", "en": "Quadrants in this example" }, "value": { "zh": "由 k、b 的符号决定，看图就能判断", "en": "decided by the signs of k and b — just read it off the graph" } }
+      ]
+    },
+    {
+      "id": "j-direct",
+      "stage": "junior",
+      "chapter": { "zh": "八年级下册 · 正比例函数", "en": "Grade 8 · Direct proportion" },
+      "title": { "zh": "正比例函数 y = kx", "en": "Direct proportion y = kx" },
+      "formula": { "zh": "y = kx（k ≠ 0）", "en": "y = kx (k ≠ 0)" },
+      "family": "linear",
+      "sliders": ["k"],
+      "values": { "k": 2, "b": 0 },
+      "summary": {
+        "zh": "两个量的比值一定时，它们成正比例；图象是过原点的一条直线。",
+        "en": "When the ratio of two quantities is constant they are directly proportional; the graph is a line through the origin."
+      },
+      "keyPoints": [
+        { "zh": "k 是比值（单价、速度等），必须不为 0", "en": "k is the ratio (unit price, speed…) and cannot be 0" },
+        { "zh": "k > 0 时图象过一、三象限，y 随 x 增大而增大", "en": "k > 0 puts the graph in quadrants I and III, and y grows with x" },
+        { "zh": "k < 0 时图象过二、四象限，y 随 x 增大而减小", "en": "k < 0 puts the graph in quadrants II and IV, and y falls as x grows" }
+      ]
+    },
+    {
+      "id": "j-linear",
+      "stage": "junior",
+      "chapter": { "zh": "八年级下册 · 一次函数", "en": "Grade 8 · Linear functions" },
+      "title": { "zh": "一次函数 y = kx + b", "en": "Linear function y = kx + b" },
+      "formula": { "zh": "y = kx + b（k ≠ 0）", "en": "y = kx + b (k ≠ 0)" },
+      "family": "linear",
+      "sliders": ["k", "b"],
+      "values": { "k": 2, "b": 1 },
+      "summary": {
+        "zh": "因变量是自变量的一次函数，图象是一条直线；k 决定倾斜方向，b 决定上下平移。",
+        "en": "A linear function has a straight-line graph: k sets the tilt, b shifts the line up or down."
+      },
+      "keyPoints": [
+        { "zh": "k 是斜率，表示 y 随 x 每增加 1 增加多少", "en": "k is the slope: how much y changes when x grows by 1" },
+        { "zh": "b 是纵截距，直线与 y 轴交点的纵坐标", "en": "b is the y-intercept: the ordinate where the line meets the y-axis" },
+        { "zh": "b = 0 时就是正比例函数", "en": "b = 0 makes it a direct proportion" }
+      ]
+    },
+    {
+      "id": "j-linear-prop",
+      "stage": "junior",
+      "chapter": { "zh": "八年级下册 · 一次函数的图象与性质", "en": "Grade 8 · Graphs of linear functions" },
+      "title": { "zh": "一次函数的图象与性质", "en": "Graph and properties of a line" },
+      "formula": { "zh": "y = kx + b", "en": "y = kx + b" },
+      "family": "linear",
+      "sliders": ["k", "b"],
+      "values": { "k": -1.5, "b": 3 },
+      "summary": {
+        "zh": "上下移动直线看 b 的正负，左右倾斜看 k 的正负；两个交点决定这条直线的位置。",
+        "en": "The sign of b moves the line up or down, the sign of k tilts it; the two intercepts pin the line down."
+      },
+      "keyPoints": [
+        { "zh": "与 y 轴交点 (0, b)，与 x 轴交点 (-b/k, 0)", "en": "y-intercept (0, b), x-intercept (-b/k, 0)" },
+        { "zh": "k > 0 向右上倾斜，k < 0 向右下倾斜", "en": "k > 0 tilts up to the right, k < 0 tilts down" },
+        { "zh": "两条直线平行当且仅当 k 相同", "en": "Two lines are parallel exactly when their k values match" }
+      ]
+    },
+    {
+      "id": "j-linear-eq",
+      "stage": "junior",
+      "chapter": { "zh": "八年级下册 · 一次函数与方程", "en": "Grade 8 · Lines and equations" },
+      "title": { "zh": "一次函数与一元一次方程", "en": "Linear functions and linear equations" },
+      "formula": { "zh": "kx + b = 0", "en": "kx + b = 0" },
+      "family": "linear",
+      "sliders": ["k", "b"],
+      "values": { "k": 2, "b": -6 },
+      "summary": {
+        "zh": "方程 kx + b = 0 的解，就是直线 y = kx + b 与 x 轴交点的横坐标。",
+        "en": "The solution of kx + b = 0 is the abscissa of the point where the line meets the x-axis."
+      },
+      "keyPoints": [
+        { "zh": "解方程 ↔ 找与 x 轴的交点", "en": "Solving the equation ↔ finding the x-intercept" },
+        { "zh": "k ≠ 0 时必有唯一解", "en": "With k ≠ 0 there is exactly one solution" },
+        { "zh": "kx + b > 0 的解集，就是直线在 x 轴上方的部分", "en": "The solution set of kx + b > 0 is the part of the line above the axis" }
+      ],
+      "extraFacts": [
+        { "label": { "zh": "方程的解", "en": "Solution" }, "value": { "zh": "x = -b/k，看图上的交点", "en": "x = -b/k — read it off the graph" } }
+      ]
+    },
+    {
+      "id": "j-inverse",
+      "stage": "junior",
+      "chapter": { "zh": "九年级下册 · 反比例函数", "en": "Grade 9 · Inverse proportion" },
+      "title": { "zh": "反比例函数 y = k/x", "en": "Inverse proportion y = k/x" },
+      "formula": { "zh": "y = k/x（k ≠ 0）", "en": "y = k/x (k ≠ 0)" },
+      "family": "inverse",
+      "sliders": ["k"],
+      "values": { "k": 2 },
+      "summary": {
+        "zh": "两个量的积一定时，它们成反比例；图象是双曲线，由两支组成，永远不会碰到坐标轴。",
+        "en": "When the product of two quantities is constant they are inversely proportional; the graph is a two-branch hyperbola that never touches the axes."
+      },
+      "keyPoints": [
+        { "zh": "k 是两量的积，k ≠ 0", "en": "k is the product of the two quantities, k ≠ 0" },
+        { "zh": "定义域 x ≠ 0，值域 y ≠ 0", "en": "Domain x ≠ 0, range y ≠ 0" },
+        { "zh": "每支上 y 都随 x 增大而减小", "en": "On each branch y decreases as x increases" }
+      ]
+    },
+    {
+      "id": "j-inverse-prop",
+      "stage": "junior",
+      "chapter": { "zh": "九年级下册 · 反比例函数的图象与性质", "en": "Grade 9 · Graphs of inverse proportions" },
+      "title": { "zh": "反比例函数的图象与性质", "en": "Graph and properties of a hyperbola" },
+      "formula": { "zh": "y = k/x", "en": "y = k/x" },
+      "family": "inverse",
+      "sliders": ["k"],
+      "values": { "k": -3 },
+      "summary": {
+        "zh": "k 的符号决定双曲线在哪几个象限；两支都关于原点对称，坐标轴是它的渐近线。",
+        "en": "The sign of k decides the quadrants; both branches are symmetric about the origin and the axes are the asymptotes."
+      },
+      "keyPoints": [
+        { "zh": "k > 0 在第一、三象限；k < 0 在第二、四象限", "en": "k > 0: quadrants I and III; k < 0: quadrants II and IV" },
+        { "zh": "双曲线关于原点对称", "en": "The hyperbola is symmetric about the origin" },
+        { "zh": "x → 0 时 |y| 变得很大，图象无限接近坐标轴", "en": "As x → 0, |y| grows: the curve hugs the axes" }
+      ]
+    },
+    {
+      "id": "j-linear-inverse",
+      "stage": "junior",
+      "chapter": { "zh": "九年级下册 · 一次函数与反比例函数的交点", "en": "Grade 9 · Where a line meets a hyperbola" },
+      "title": { "zh": "一次函数与反比例函数的交点", "en": "Intersections of a line and a hyperbola" },
+      "formula": { "zh": "kx + b = m/x", "en": "kx + b = m/x" },
+      "family": "compareLinearInverse",
+      "sliders": ["k", "b", "m"],
+      "values": { "k": 1, "b": 2, "m": 3 },
+      "summary": {
+        "zh": "两条曲线有几个交点，就对应方程组有几个解；判别式 Δ = b² + 4km 的符号决定交点个数。",
+        "en": "The number of intersections equals the number of solutions of the system; the sign of Δ = b² + 4km decides it."
+      },
+      "keyPoints": [
+        { "zh": "Δ > 0 有两个交点，Δ = 0 只有一个，Δ < 0 没有", "en": "Δ > 0: two points; Δ = 0: one; Δ < 0: none" },
+        { "zh": "两边同乘 x 要检查 x = 0 是不是根", "en": "After multiplying by x, check whether x = 0 is a root" },
+        { "zh": "这也是用图象法解二元一次方程组的方法", "en": "This is the graphical way to solve a system of two linear equations" }
+      ]
+    },
+    {
+      "id": "j-quadratic",
+      "stage": "junior",
+      "chapter": { "zh": "九年级上册 · 二次函数", "en": "Grade 9 · Quadratic functions" },
+      "title": { "zh": "二次函数 y = ax² + bx + c", "en": "Quadratic function y = ax² + bx + c" },
+      "formula": { "zh": "y = ax² + bx + c（a ≠ 0）", "en": "y = ax² + bx + c (a ≠ 0)" },
+      "family": "quadratic",
+      "sliders": ["a", "b", "c"],
+      "values": { "a": 1, "b": -2, "c": 0 },
+      "summary": {
+        "zh": "图象是一条抛物线；a 决定开口宽窄与方向，b、c 决定位置。",
+        "en": "The graph is a parabola; a sets its width and opening, b and c place it."
+      },
+      "keyPoints": [
+        { "zh": "a ≠ 0，否则退化成一次函数", "en": "a ≠ 0, otherwise it degenerates into a line" },
+        { "zh": "|a| 越大开口越窄", "en": "the larger |a| is, the narrower the parabola" },
+        { "zh": "c = f(0)，就是与 y 轴交点的纵坐标", "en": "c = f(0), the ordinate of the y-intercept" }
+      ]
+    },
+    {
+      "id": "j-quadratic-prop",
+      "stage": "junior",
+      "chapter": { "zh": "九年级上册 · 抛物线的顶点与对称轴", "en": "Grade 9 · Vertex and axis of a parabola" },
+      "title": { "zh": "二次函数的图象与性质", "en": "Graph and properties of a parabola" },
+      "formula": { "zh": "y = ax² + bx + c", "en": "y = ax² + bx + c" },
+      "family": "quadratic",
+      "sliders": ["a", "b", "c"],
+      "values": { "a": 1, "b": -4, "c": 3 },
+      "summary": {
+        "zh": "抛物线有唯一的对称轴，顶点是对称轴与图象的交点；最值就在顶点处取得。",
+        "en": "A parabola has one axis of symmetry; the vertex is where the axis meets the curve, and the extreme value is taken there."
+      },
+      "keyPoints": [
+        { "zh": "对称轴 x = -b/(2a)", "en": "Axis of symmetry x = -b/(2a)" },
+        { "zh": "顶点坐标 (-b/(2a), (4ac-b²)/(4a))", "en": "Vertex (-b/(2a), (4ac-b²)/(4a))" },
+        { "zh": "a > 0 有最小值，a < 0 有最大值", "en": "a > 0 gives a minimum, a < 0 a maximum" }
+      ]
+    },
+    {
+      "id": "j-quadratic-shift",
+      "stage": "junior",
+      "chapter": { "zh": "九年级上册 · 二次函数的图象变换", "en": "Grade 9 · Transforming a parabola" },
+      "title": { "zh": "二次函数的图象变换（顶点式）", "en": "Transforming a parabola (vertex form)" },
+      "formula": { "zh": "y = a(x - h)² + k", "en": "y = a(x - h)² + k" },
+      "family": "quadraticShift",
+      "sliders": ["a", "h", "k"],
+      "values": { "a": 1, "h": 2, "k": 1 },
+      "summary": {
+        "zh": "顶点式把平移写进了公式：向左平移 h 写成 (x + h)，向上平移 k 写成 + k。",
+        "en": "Vertex form writes the shift into the formula: shifting left by h gives (x + h), shifting up by k gives + k."
+      },
+      "keyPoints": [
+        { "zh": "顶点就是 (h, k)", "en": "The vertex is (h, k)" },
+        { "zh": "虚线是原来的 y = ax²，实线是平移后的图象", "en": "The dashed curve is the original y = ax², the solid one the shifted graph" },
+        { "zh": "a 只管开口和宽窄，h、k 管位置", "en": "a controls the opening and width, h and k the position" }
+      ]
+    },
+    {
+      "id": "j-quadratic-eq",
+      "stage": "junior",
+      "chapter": { "zh": "九年级上册 · 二次函数与方程、不等式", "en": "Grade 9 · Parabolas, equations and inequalities" },
+      "title": { "zh": "二次函数与一元二次方程、二次不等式", "en": "Parabolas with equations and inequalities" },
+      "formula": { "zh": "ax² + bx + c = 0", "en": "ax² + bx + c = 0" },
+      "family": "quadratic",
+      "sliders": ["a", "b", "c"],
+      "values": { "a": 1, "b": -2, "c": -3 },
+      "summary": {
+        "zh": "方程的根就是抛物线与 x 轴的交点；不等式的解集就是抛物线在 x 轴上方或下方的那一段。",
+        "en": "The roots of the equation are exactly the x-intercepts; the solution set of the inequality is the part of the curve above or below the axis."
+      },
+      "keyPoints": [
+        { "zh": "Δ = b² - 4ac 决定与 x 轴交点的个数", "en": "Δ = b² - 4ac decides how many x-intercepts there are" },
+        { "zh": "抛物线在两交点之间与 x 轴位置相反", "en": "Between the two roots the parabola lies on the other side of the axis" },
+        { "zh": "解不等式先画图，再把 x 轴上的部分圈出来", "en": "To solve an inequality: draw the graph, then shade the x-axis part" }
+      ],
+      "extraFacts": [
+        { "label": { "zh": "浅色区域", "en": "Shaded bands" }, "value": { "zh": "曲线在 x 轴上方（a>0 时）与下方的区间", "en": "the intervals where the curve is above / below the x-axis" } }
+      ]
+    },
+    {
+      "id": "j-quadratic-inverse",
+      "stage": "junior",
+      "chapter": { "zh": "九年级下册 · 二次函数与反比例函数综合", "en": "Grade 9 · Parabolas and hyperbolas together" },
+      "title": { "zh": "二次函数与反比例函数的综合", "en": "Parabolas and hyperbolas together" },
+      "formula": { "zh": "ax² + bx + c = m/x", "en": "ax² + bx + c = m/x" },
+      "family": "compareQuadInverse",
+      "sliders": ["a", "b", "c", "m"],
+      "values": { "a": 1, "b": 0, "c": -2, "m": 2 },
+      "summary": {
+        "zh": "两条曲线相交，去掉 x = 0 后最多剩两个交点；这是中考里最常见的综合题型之一。",
+        "en": "Where the two curves meet, at most two points survive once x = 0 is removed — one of the most common combined problems."
+      },
+      "keyPoints": [
+        { "zh": "同乘 x 得到 ax³ + bx² + cx - m = 0，再去掉 x = 0", "en": "Multiply by x to get ax³ + bx² + cx - m = 0, then drop x = 0" },
+        { "zh": "先定 x 的范围（本题 x > 0 或 x < 0）能少算很多", "en": "Fixing the range of x first saves a lot of work" },
+        { "zh": "从图象上先猜交点个数，再验算", "en": "Guess the number of crossings from the graph, then check algebraically" }
+      ]
+    },
+    {
+      "id": "j-apply",
+      "stage": "junior",
+      "chapter": { "zh": "九年级上册 · 二次函数的实际应用", "en": "Grade 9 · Quadratics in real problems" },
+      "title": { "zh": "二次函数在面积、利润问题中的应用", "en": "Quadratics in area and profit problems" },
+      "formula": { "zh": "利润 =（售价 - 成本）× 销量", "en": "profit = (price - cost) × sales" },
+      "family": "quadratic",
+      "sliders": ["a", "b", "c"],
+      "values": { "a": -0.02, "b": 5, "c": -20 },
+      "summary": {
+        "zh": "售价定得越高销量越低，两者相乘得到一条抛物线；最值出现在顶点处。",
+        "en": "A higher price means fewer sales; multiplying the two gives a parabola whose best value sits at the vertex."
+      },
+      "keyPoints": [
+        { "zh": "把「售价」设为自变量，先写清销量与售价的关系", "en": "Take the price as the variable and write the sales rule first" },
+        { "zh": "利润函数是二次函数，顶点就是最优点", "en": "The profit function is quadratic, so the vertex is the optimum" },
+        { "zh": "答案要符合实际（售价不能为负、销量不能超过总数）", "en": "Check the answer makes sense (price not negative, sales not over the total)" }
+      ],
+      "extraFacts": [
+        { "label": { "zh": "建模步骤", "en": "Modelling steps" }, "value": { "zh": "设变量 → 写关系式 → 化简 → 求最值 → 检验", "en": "choose a variable → write the rule → simplify → optimise → check" } }
+      ]
+    },
+    {
+      "id": "j-apply-inverse",
+      "stage": "junior",
+      "chapter": { "zh": "九年级下册 · 反比例函数的应用", "en": "Grade 9 · Inverse proportions in real problems" },
+      "title": { "zh": "反比例函数在实际问题中的应用", "en": "Inverse proportions in real problems" },
+      "formula": { "zh": "xy = k", "en": "xy = k" },
+      "family": "inverse",
+      "sliders": ["k"],
+      "values": { "k": 24 },
+      "summary": {
+        "zh": "面积一定时长与宽成反比例；压力一定时受力面积与压强成反比例。",
+        "en": "With a fixed area the length and width are inversely proportional; with a fixed force, area and pressure are too."
+      },
+      "keyPoints": [
+        { "zh": "先找出「哪两个量的积是不变的」", "en": "First find which two quantities have a constant product" },
+        { "zh": "y = k/x 里 k 就是那个不变的积", "en": "In y = k/x, k is that constant product" },
+        { "zh": "自变量越大因变量越小，所以要取实际允许的范围", "en": "A larger input means a smaller output, so keep to the realistic range" }
+      ]
+    },
+    {
+      "id": "j-monotone",
+      "stage": "junior",
+      "chapter": { "zh": "九年级 · 函数的增减性", "en": "Grade 9 · Increasing and decreasing" },
+      "title": { "zh": "函数的增减性（直观理解）", "en": "When a function grows or falls" },
+      "formula": { "zh": "y = ax² + bx + c", "en": "y = ax² + bx + c" },
+      "family": "quadratic",
+      "sliders": ["a", "b", "c"],
+      "values": { "a": -1, "b": 2, "c": 0 },
+      "summary": {
+        "zh": "从左往右看，图象往上走就是 y 随 x 增大而增大；往下走就是减小。",
+        "en": "Read the graph from left to right: rising means y grows with x, falling means y shrinks."
+      },
+      "keyPoints": [
+        { "zh": "增函数、减函数是对整个定义域或某个区间说的", "en": "Increasing and decreasing are said of the whole domain or of one interval" },
+        { "zh": "抛物线在顶点两侧分别增、减", "en": "A parabola rises on one side of the vertex and falls on the other" },
+        { "zh": "看图判断增减，直观又可靠", "en": "Reading the graph is both quick and reliable" }
+      ]
+    },
+    {
+      "id": "j-domain",
+      "stage": "junior",
+      "chapter": { "zh": "八年级下册 · 自变量的取值范围", "en": "Grade 8 · Range of the independent variable" },
+      "title": { "zh": "自变量的取值范围与定义域", "en": "Range of the variable and the domain" },
+      "formula": { "zh": "(ax + b) / (cx + d)", "en": "(ax + b) / (cx + d)" },
+      "family": "rational",
+      "sliders": ["a", "b", "c", "d"],
+      "values": { "a": 1, "b": 2, "c": 1, "d": 3 },
+      "summary": {
+        "zh": "分式的分母不能为 0，所以那些点不在定义域内；根式、偶次方根、实际问题中的长度也都要考虑。",
+        "en": "A denominator may not be zero, so those points are outside the domain; radicals, even roots and real-world lengths also restrict it."
+      },
+      "keyPoints": [
+        { "zh": "分母为 0 的点图象上要「断开」", "en": "the graph breaks where the denominator is 0" },
+        { "zh": "偶次根号内被开方数不能为负", "en": "the radicand of an even root cannot be negative" },
+        { "zh": "实际问题还要考虑长度、时间、人数不能为负", "en": "Real problems also forbid negative lengths, times or counts" }
+      ]
+    },
+    {
+      "id": "s-concept",
+      "stage": "high",
+      "chapter": { "zh": "必修第一册 · 函数的概念与性质", "en": "Compulsory 1 · Concepts and properties" },
+      "title": { "zh": "函数的概念与三要素", "en": "The concept of a function" },
+      "formula": { "zh": "y = f(x)", "en": "y = f(x)" },
+      "family": "linear",
+      "sliders": ["k", "b"],
+      "values": { "k": 2, "b": 1 },
+      "summary": {
+        "zh": "函数是两组数之间「多对一」的对应：定义域里的每个 x，在值域里恰有一个 y 与之对应。",
+        "en": "A function is a one-to-many correspondence: every x in the domain has exactly one y in the range."
+      },
+      "keyPoints": [
+        { "zh": "三要素：定义域 A、对应关系 f、值域 B", "en": "Three elements: domain A, rule f, range B" },
+        { "zh": "定义域和值域都是数集，值域由定义域和 f 共同决定", "en": "Both domain and range are sets of numbers; f decides the range" },
+        { "zh": "判断是不是函数，只看「一个 x 会不会配出两个 y」", "en": "To test whether it is a function, ask whether one x can give two different y" }
+      ],
+      "extraFacts": [
+        { "label": { "zh": "定义域", "en": "Domain" }, "value": { "zh": "A = { x | x 在允许的范围里 }", "en": "A = { x | x is allowed }" } },
+        { "label": { "zh": "值域", "en": "Range" }, "value": { "zh": "B = { y | y = f(x), x ∈ A }", "en": "B = { y | y = f(x), x ∈ A }" } },
+        { "label": { "zh": "常函数", "en": "Constant function" }, "value": { "zh": "定义域里的 x 不同，函数值可以相同", "en": "different inputs may share the same output" } }
+      ]
+    },
+    {
+      "id": "s-represent",
+      "stage": "high",
+      "chapter": { "zh": "必修第一册 · 函数的表示方法", "en": "Compulsory 1 · Representing functions" },
+      "title": { "zh": "函数的表示方法", "en": "Ways to represent a function" },
+      "formula": { "zh": "解析式、列表、图象", "en": "Formula, table and graph" },
+      "family": "table",
+      "sliders": ["k", "b"],
+      "values": { "k": 3, "b": -1 },
+      "summary": {
+        "zh": "高中把三种表示方法讲得更细：解析式可以求定义域，图象可以读性质，列表适合离散数据。",
+        "en": "At high school the three forms are treated in more depth: formulas give domains, graphs give properties, tables suit discrete data."
+      },
+      "keyPoints": [
+        { "zh": "由解析式求定义域：让式子有意义的所有 x", "en": "Domain from a formula: every x for which it makes sense" },
+        { "zh": "由图象求定义域：图象左右两端横坐标的范围", "en": "Domain from a graph: the horizontal span of the curve" },
+        { "zh": "三种表示可以互相转换，也可以相互检验", "en": "The three forms convert into each other and check each other" }
+      ],
+      "extraFacts": [
+        { "label": { "zh": "本例定义域", "en": "Domain here" }, "value": { "zh": "全体实数", "en": "all real numbers" } }
+      ]
+    },
+    {
+      "id": "s-monotone",
+      "stage": "high",
+      "chapter": { "zh": "必修第一册 · 函数的单调性", "en": "Compulsory 1 · Monotonicity" },
+      "title": { "zh": "函数的单调性", "en": "Monotonicity of a function" },
+      "formula": { "zh": "x₁ < x₂ ⇒ f(x₁) < f(x₂)", "en": "x₁ < x₂ ⇒ f(x₁) < f(x₂)" },
+      "family": "quadratic",
+      "sliders": ["a", "b", "c"],
+      "values": { "a": 1, "b": -4, "c": 2 },
+      "summary": {
+        "zh": "在某个区间上，x 增大时 f(x) 也增大，这个区间就是单调递增区间。",
+        "en": "On an interval where x grows and f(x) grows with it, the function is increasing."
+      },
+      "keyPoints": [
+        { "zh": "定义域是前提：只在定义域内谈单调性", "en": "The domain comes first: monotonicity is only talked about inside it" },
+        { "zh": "一个函数可以在不同区间上增、减不同", "en": "A function may increase on one interval and decrease on another" },
+        { "zh": "证明单调性常用作差法或定义法", "en": "Prove it by comparing differences or straight from the definition" }
+      ],
+      "extraFacts": [
+        { "label": { "zh": "作差法", "en": "Difference method" }, "value": { "zh": "任取 x₁ < x₂，算 f(x₂) - f(x₁) 的符号", "en": "take x₁ < x₂ and check the sign of f(x₂) - f(x₁)" } }
+      ]
+    },
+    {
+      "id": "s-parity",
+      "stage": "high",
+      "chapter": { "zh": "必修第一册 · 函数的奇偶性", "en": "Compulsory 1 · Even and odd functions" },
+      "title": { "zh": "函数的奇偶性与对称性", "en": "Evenness, oddness and symmetry" },
+      "formula": { "zh": "f(-x) = f(x) 或 f(-x) = -f(x)", "en": "f(-x) = f(x) or f(-x) = -f(x)" },
+      "family": "power",
+      "sliders": ["a", "n"],
+      "values": { "a": 1, "n": 2 },
+      "summary": {
+        "zh": "图象关于 y 轴对称的是偶函数，关于原点对称的是奇函数；对称性来自指数的奇偶。",
+        "en": "Symmetric about the y-axis means even; symmetric about the origin means odd — and the parity of the exponent decides it."
+      },
+      "keyPoints": [
+        { "zh": "定义域必须关于原点对称，才谈得上奇偶性", "en": "The domain must be symmetric about the origin first" },
+        { "zh": "偶函数图象关于 y 轴对称，奇函数关于原点对称", "en": "Even graphs mirror across the y-axis, odd graphs across the origin" },
+        { "zh": "既是奇函数又是偶函数的只有常数函数 0", "en": "The only function both even and odd is the zero function" }
+      ],
+      "extraFacts": [
+        { "label": { "zh": "本题指数", "en": "Exponent here" }, "value": { "zh": "偶指数是偶函数，奇指数是奇函数", "en": "an even exponent gives an even function, an odd one an odd function" } }
+      ]
+    },
+    {
+      "id": "s-power",
+      "stage": "high",
+      "chapter": { "zh": "必修第一册 · 幂函数", "en": "Compulsory 1 · Power functions" },
+      "title": { "zh": "幂函数 y = x^α", "en": "Power function y = x^α" },
+      "formula": { "zh": "y = x^α", "en": "y = x^α" },
+      "family": "power",
+      "sliders": ["a", "n"],
+      "values": { "a": 1, "n": 3 },
+      "summary": {
+        "zh": "形如 y = x^α 的函数叫幂函数；指数不同，图象的形状、定义域、奇偶性完全不同。",
+        "en": "Functions of the form y = x^α are power functions; the exponent changes the shape, the domain and the parity."
+      },
+      "keyPoints": [
+        { "zh": "系数必须是 1，只有指数 α 是参数", "en": "The coefficient is 1; only the exponent α varies" },
+        { "zh": "α = 1 是一次函数，α = 2 是抛物线，α = 3 是三次函数", "en": "α = 1 gives a line, α = 2 a parabola, α = 3 a cubic" },
+        { "zh": "α = 1/2 时定义域只有 x ≥ 0", "en": "With α = 1/2 the domain is only x ≥ 0" }
+      ]
+    },
+    {
+      "id": "s-exp",
+      "stage": "high",
+      "chapter": { "zh": "必修第一册 · 指数函数", "en": "Compulsory 1 · Exponential functions" },
+      "title": { "zh": "指数函数 y = a^x", "en": "Exponential function y = a^x" },
+      "formula": { "zh": "y = a^x（a > 0 且 a ≠ 1）", "en": "y = a^x (a > 0 and a ≠ 1)" },
+      "family": "exponential",
+      "sliders": ["a"],
+      "values": { "a": 2 },
+      "summary": {
+        "zh": "底数 a 必须大于 0 且不等于 1；图象恒过 (0, 1)，x → -∞ 时贴近 x 轴。",
+        "en": "The base must be positive and not 1; the graph always passes through (0, 1) and hugs the x-axis as x → -∞."
+      },
+      "keyPoints": [
+        { "zh": "定义域是全体实数，值域是 (0, +∞)", "en": "Domain is all reals, range is (0, +∞)" },
+        { "zh": "a > 1 时递增，0 < a < 1 时递减", "en": "Increasing for a > 1, decreasing for 0 < a < 1" },
+        { "zh": "同一个 a 既作底数又作系数时（如 y = 2·2^x），底数变了图象就变", "en": "When a appears twice, changing it changes the whole graph" }
+      ]
+    },
+    {
+      "id": "s-log",
+      "stage": "high",
+      "chapter": { "zh": "必修第一册 · 对数函数", "en": "Compulsory 1 · Logarithmic functions" },
+      "title": { "zh": "对数函数 y = log_a x", "en": "Logarithmic function y = log_a x" },
+      "formula": { "zh": "y = log_a x（a > 0 且 a ≠ 1）", "en": "y = log_a x (a > 0 and a ≠ 1)" },
+      "family": "log",
+      "sliders": ["a"],
+      "values": { "a": 2 },
+      "summary": {
+        "zh": "对数函数就是指数函数的反函数：定义域 x > 0，图象关于 y 轴没有交点。",
+        "en": "The logarithmic function is the inverse of the exponential: domain x > 0, and the graph never meets the y-axis."
+      },
+      "keyPoints": [
+        { "zh": "log_a 1 = 0，所以恒过 (1, 0)", "en": "log_a 1 = 0, so it always passes through (1, 0)" },
+        { "zh": "定义域 x > 0，值域是全体实数", "en": "Domain x > 0, range all reals" },
+        { "zh": "a > 1 递增，0 < a < 1 递减，与指数函数一致", "en": "Same monotonicity as the exponential" }
+      ]
+    },
+    {
+      "id": "s-exp-log",
+      "stage": "high",
+      "chapter": { "zh": "必修第一册 · 指数函数与对数函数的关系", "en": "Compulsory 1 · Exponentials and logarithms" },
+      "title": { "zh": "指数函数与对数函数互为反函数", "en": "Exponentials and logarithms are inverse functions" },
+      "formula": { "zh": "y = a^x  ⇔  y = log_a x", "en": "y = a^x  ⇔  y = log_a x" },
+      "family": "expLog",
+      "sliders": ["a"],
+      "values": { "a": 2 },
+      "summary": {
+        "zh": "两条图象关于直线 y = x 对称，一个图象上的点 (x, y) 在另一个图象上对应 (y, x)。",
+        "en": "The two graphs are mirror images across y = x: the point (x, y) on one corresponds to (y, x) on the other."
+      },
+      "keyPoints": [
+        { "zh": "反函数把定义域和值域互换", "en": "Inverse functions swap domain and range" },
+        { "zh": "a^log_a x = x 和 log_a a^x = x", "en": "a^log_a x = x and log_a a^x = x" },
+        { "zh": "关于 y = x 对称，是判断反函数图象最省事的办法", "en": "Symmetry about y = x is the quickest way to spot inverse graphs" }
+      ]
+    },
+    {
+      "id": "s-zero",
+      "stage": "high",
+      "chapter": { "zh": "必修第一册 · 函数的零点与方程的根", "en": "Compulsory 1 · Zeros and roots" },
+      "title": { "zh": "函数的零点与方程的根", "en": "Zeros of a function and roots of an equation" },
+      "formula": { "zh": "f(x) = 0 的实数 x", "en": "real x with f(x) = 0" },
+      "family": "quadratic",
+      "sliders": ["a", "b", "c"],
+      "values": { "a": 1, "b": -3, "c": 2 },
+      "summary": {
+        "zh": "方程的根就是函数的零点；连续函数在区间上变号，区间内必有零点。",
+        "en": "Roots of the equation are the zeros of the function; a continuous function that changes sign must have a zero between."
+      },
+      "keyPoints": [
+        { "zh": "零点存在定理：f(a)·f(b) < 0 且连续 ⇒ 区间内有零点", "en": "Zero theorem: if f(a)·f(b) < 0 and f is continuous, a zero lies between" },
+        { "zh": "二分法可以不断缩小区间逼近零点", "en": "The bisection method narrows the interval down to the zero" },
+        { "zh": "零点个数由图象与 x 轴的交点个数决定", "en": "The number of zeros is the number of x-axis crossings" }
+      ],
+      "extraFacts": [
+        { "label": { "zh": "二分法步骤", "en": "Bisection steps" }, "value": { "zh": "取中点 → 算 f → 换区间 → 重复", "en": "take the midpoint → evaluate → keep one half → repeat" } }
+      ]
+    },
+    {
+      "id": "s-quadratic",
+      "stage": "high",
+      "chapter": { "zh": "必修第一册 · 一元二次函数", "en": "Compulsory 1 · Quadratic functions" },
+      "title": { "zh": "函数 y = ax² + bx + c 的图象与性质", "en": "The quadratic function in high school" },
+      "formula": { "zh": "y = ax² + bx + c", "en": "y = ax² + bx + c" },
+      "family": "quadratic",
+      "sliders": ["a", "b", "c"],
+      "values": { "a": 1, "b": -2, "c": -1 },
+      "summary": {
+        "zh": "高中把二次函数与不等式、集合、导数串在一起；顶点公式和单调区间必须张口就来。",
+        "en": "High school ties quadratics to inequalities, sets and derivatives; the vertex formula and monotonic intervals must be automatic."
+      },
+      "keyPoints": [
+        { "zh": "配方：y = a(x - b/2a)² + (4ac-b²)/4a", "en": "Complete the square: y = a(x - b/2a)² + (4ac-b²)/4a" },
+        { "zh": "单调区间由对称轴分成两段", "en": "The axis splits the domain into the two monotonic intervals" },
+        { "zh": "零点、对称轴、最值三者互相牵动", "en": "Zeros, axis and extreme value all move together" }
+      ]
+    },
+    {
+      "id": "s-inequality",
+      "stage": "high",
+      "chapter": { "zh": "必修第二册 · 一元二次不等式", "en": "Compulsory 2 · Quadratic inequalities" },
+      "title": { "zh": "一元二次不等式与二次函数", "en": "Quadratic inequalities and parabolas" },
+      "formula": { "zh": "ax² + bx + c > 0", "en": "ax² + bx + c > 0" },
+      "family": "quadratic",
+      "sliders": ["a", "b", "c"],
+      "values": { "a": 1, "b": -2, "c": -3 },
+      "summary": {
+        "zh": "不等式的解集就是抛物线在 x 轴上方（或下方）的横坐标范围。",
+        "en": "The solution set is the range of abscissas where the parabola lies above (or below) the axis."
+      },
+      "keyPoints": [
+        { "zh": "a > 0：大于 0 取两边，小于 0 取中间", "en": "a > 0: > 0 takes the outside, < 0 the middle" },
+        { "zh": "a < 0 结论正好相反", "en": "For a < 0 the rule reverses" },
+        { "zh": "解题时先画图，再在 x 轴上取区间", "en": "Draw first, then read the intervals off the axis" }
+      ]
+    },
+    {
+      "id": "s-piecewise",
+      "stage": "high",
+      "chapter": { "zh": "必修第一册 · 分段函数", "en": "Compulsory 1 · Piecewise functions" },
+      "title": { "zh": "分段函数", "en": "Piecewise functions" },
+      "formula": { "zh": "y = { k₁(x-c), x ≤ c ; k₂(x-c), x > c }", "en": "y = { k₁(x-c), x ≤ c ; k₂(x-c), x > c }" },
+      "family": "piecewise",
+      "sliders": ["c", "k1", "k2"],
+      "values": { "c": 1, "k1": 2, "k2": -1 },
+      "summary": {
+        "zh": "用不同的解析式描述不同区间的函数；分段点处两个式子都成立，要看「哪一段含等号」。",
+        "en": "Different formulas on different intervals; at the break point both formulas apply, so watch which one owns the equality sign."
+      },
+      "keyPoints": [
+        { "zh": "分段函数一般不是初等函数，要按段讨论", "en": "A piecewise function is usually not elementary: discuss it segment by segment" },
+        { "zh": "分段点上的值由含等号的那一段决定", "en": "The value at the break point comes from the piece that owns the equality sign" },
+        { "zh": "画图时先画各段，再把断点补上", "en": "Draw each piece, then add the break point" }
+      ]
+    },
+    {
+      "id": "s-composite",
+      "stage": "high",
+      "chapter": { "zh": "必修第一册 · 复合函数", "en": "Compulsory 1 · Composite functions" },
+      "title": { "zh": "复合函数 f(g(x))", "en": "The composite function f(g(x))" },
+      "formula": { "zh": "f(g(x)) = (kx + b)² + c", "en": "f(g(x)) = (kx + b)² + c" },
+      "family": "compose",
+      "sliders": ["k", "b", "c"],
+      "values": { "k": 1, "b": 1, "c": 2 },
+      "summary": {
+        "zh": "先把 x 代入内层函数 g，再把 g(x) 的值代入外层 f；顺序不能颠倒。",
+        "en": "Plug x into the inner function g first, then feed the result into the outer f; the order matters."
+      },
+      "keyPoints": [
+        { "zh": "f(g(x)) 与 g(f(x)) 一般不相等", "en": "f(g(x)) and g(f(x)) are generally different" },
+        { "zh": "复合函数的定义域由外层函数的要求决定", "en": "The composite's domain is decided by the outer function" },
+        { "zh": "识别复合函数有助于处理 f(f(x)) 这类题目", "en": "Recognising composites helps with problems like f(f(x))" }
+      ],
+      "extraFacts": [
+        { "label": { "zh": "内层 g(x)", "en": "Inner g(x)" }, "value": { "zh": "kx + b", "en": "kx + b" } },
+        { "label": { "zh": "外层 f(u)", "en": "Outer f(u)" }, "value": { "zh": "u² + c", "en": "u² + c" } }
+      ]
+    },
+    {
+      "id": "s-inverse-fn",
+      "stage": "high",
+      "chapter": { "zh": "必修第一册 · 反函数", "en": "Compulsory 1 · Inverse functions" },
+      "title": { "zh": "反函数与图象的对称性", "en": "Inverse functions and graph symmetry" },
+      "formula": { "zh": "y = f(x) ⇔ x = f⁻¹(y)", "en": "y = f(x) ⇔ x = f⁻¹(y)" },
+      "family": "expLog",
+      "sliders": ["a"],
+      "values": { "a": 2 },
+      "summary": {
+        "zh": "把原函数解析式里的 x、y 互换，得到反函数的解析式；图象关于 y = x 对称。",
+        "en": "Swap x and y in the formula to get the inverse; the graphs are mirror images across y = x."
+      },
+      "keyPoints": [
+        { "zh": "反函数的定义域 = 原函数的值域", "en": "The inverse's domain is the original's range" },
+        { "zh": "原函数是严格单调时才有反函数", "en": "A function needs to be strictly monotone to have an inverse" },
+        { "zh": "互为反函数的两个函数图象关于 y = x 对称", "en": "Inverse graphs are symmetric about y = x" }
+      ],
+      "extraFacts": [
+        { "label": { "zh": "本例", "en": "In this example" }, "value": { "zh": "y = 2^x 与 y = log₂ x 互为反函数", "en": "y = 2^x and y = log₂ x are inverse functions" } }
+      ]
+    },
+    {
+      "id": "s-transform",
+      "stage": "high",
+      "chapter": { "zh": "必修第一册 · 函数的图象变换", "en": "Compulsory 1 · Transforming graphs" },
+      "title": { "zh": "函数的图象变换（平移与伸缩）", "en": "Translating and stretching graphs" },
+      "formula": { "zh": "y = f(x + h) + k", "en": "y = f(x + h) + k" },
+      "family": "quadraticShift",
+      "sliders": ["a", "h", "k"],
+      "values": { "a": 1, "h": -3, "k": 2 },
+      "summary": {
+        "zh": "左加右减：x 换成 x + h 是左移 h 个单位；上加下减：整体 + k 是上移 k 个单位。",
+        "en": "Inside the brackets add to move left; outside add to move up. y = f(x + h) + k shifts left h and up k."
+      },
+      "keyPoints": [
+        { "zh": "平移不改变开口和宽窄", "en": "A translation changes position only" },
+        { "zh": "伸缩由系数或指数负责：y = 2f(x) 纵向拉伸", "en": "Scaling comes from a factor: y = 2f(x) stretches vertically" },
+        { "zh": "先平移后伸缩和先伸缩后平移，结果不一定相同", "en": "Shift-then-scale and scale-then-shift are not the same" }
+      ]
+    },
+    {
+      "id": "s-trig",
+      "stage": "high",
+      "chapter": { "zh": "选修专题 · 三角函数的图象与性质", "en": "Optional unit · Trigonometric graphs" },
+      "title": { "zh": "三角函数 y = A·sin(ωx + φ) + k", "en": "y = A·sin(ωx + φ) + k" },
+      "formula": { "zh": "y = A·sin(ωx + φ) + k", "en": "y = A·sin(ωx + φ) + k" },
+      "family": "trig",
+      "sliders": ["A", "w", "phi", "k"],
+      "values": { "A": 2, "w": 1, "phi": 0, "k": 0 },
+      "summary": {
+        "zh": "四个参数各管一件事：振幅、周期、初相、上下平移；把 φ 变号就是左右平移。",
+        "en": "Each parameter has one job: amplitude, period, phase and vertical shift; flipping φ shifts the wave sideways."
+      },
+      "keyPoints": [
+        { "zh": "周期 T = 2π/ω，ω 越大周期越短", "en": "T = 2π/ω: a larger ω means more cycles" },
+        { "zh": "值域是 [k - |A|, k + |A|]", "en": "The range is [k - |A|, k + |A|]" },
+        { "zh": "y = A·sin(ωx + φ) 与 y = A·sin(ωx - φ) 只差一个左右平移", "en": "Changing the sign of φ slides the wave along the x-axis" }
+      ]
+    },
+    {
+      "id": "s-derivative",
+      "stage": "high",
+      "chapter": { "zh": "选修专题 · 导数与函数的极值", "en": "Optional unit · Derivatives and extrema" },
+      "title": { "zh": "导数、单调性与极值", "en": "Derivatives, monotonicity and extrema" },
+      "formula": { "zh": "f′(x) = 3ax² + b", "en": "f′(x) = 3ax² + b" },
+      "family": "cubic",
+      "sliders": ["a", "b"],
+      "values": { "a": 1, "b": -3 },
+      "summary": {
+        "zh": "导数是瞬时变化率：f′(x) > 0 递增，f′(x) < 0 递减，f′(x) = 0 的点是极值点候选。",
+        "en": "The derivative is the rate of change: positive means increasing, negative decreasing, and zero marks a candidate extremum."
+      },
+      "keyPoints": [
+        { "zh": "f′(x) = 0 只是极值的必要条件，还要看变号", "en": "f′(x) = 0 is only necessary: check the sign change" },
+        { "zh": "极值点是局部最值，全局最值还要看整个定义域", "en": "An extremum is local; a global maximum also needs the whole domain" },
+        { "zh": "导数符号表是解单调性问题的标准工具", "en": "A sign table for f′ is the standard tool for monotonicity" }
+      ],
+      "extraFacts": [
+        { "label": { "zh": "导数符号表", "en": "Sign table" }, "value": { "zh": "把 f′(x) = 0 的解按顺序列出，标出各段正负", "en": "list the roots of f′ in order and mark the sign on each interval" } }
+      ]
+    },
+    {
+      "id": "s-model",
+      "stage": "high",
+      "chapter": { "zh": "必修第二册 · 函数模型及其应用", "en": "Compulsory 2 · Function models" },
+      "title": { "zh": "函数模型与应用（增长模型）", "en": "Function models: growth and decay" },
+      "formula": { "zh": "N(t) = N₀·(1 + r)^t", "en": "N(t) = N₀·(1 + r)^t" },
+      "family": "exponential",
+      "sliders": ["a"],
+      "values": { "a": 2 },
+      "summary": {
+        "zh": "人口、细胞、存款等按固定比例增长时用指数模型；底数越大增长越快。",
+        "en": "Populations, cells and savings growing at a fixed rate fit an exponential model; the larger the base, the faster it grows."
+      },
+      "keyPoints": [
+        { "zh": "y = a^x，a = 1 + r（增长率）", "en": "y = a^x with a = 1 + r, the growth rate" },
+        { "zh": "求「翻倍需要多久」就是解 a^t = 2", "en": "Doubling time solves a^t = 2" },
+        { "zh": "模型只在合理的时间段内成立", "en": "A model is only valid over a sensible span of time" }
+      ],
+      "extraFacts": [
+        { "label": { "zh": "翻倍时间", "en": "Doubling time" }, "value": { "zh": "t = log₂ a", "en": "t = log₂ a" } }
+      ]
+    }
+  ]
+}

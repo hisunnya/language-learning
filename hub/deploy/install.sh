@@ -12,6 +12,7 @@ TOPICS_ROOT=/var/www/topic-app
 HAM_ROOT=/var/www/ham-exam
 CHEM_ROOT=/var/www/chemistry
 PHYS_ROOT=/var/www/physics
+MATH_ROOT=/var/www/math
 NX_ROOT=/var/www/nvidia-exam
 CONF_DIR=/etc/nginx/conf.d
 CONF_FILE=$CONF_DIR/lingua-grove.conf
@@ -45,7 +46,8 @@ fi
 say "部署五个前端项目"
 [[ -f "$REPO_DIR/chemistry/index.html" ]] || die "缺少化学探秘页面"
 [[ -f "$REPO_DIR/physics/index.html" ]] || die "缺少物理探秘页面"
-install -d "$HUB_ROOT" "$HUB_ROOT/shared" "$HUB_ROOT/backends" "$TOPICS_ROOT" "$HAM_ROOT" "$CHEM_ROOT" "$PHYS_ROOT" "$NX_ROOT"
+[[ -f "$REPO_DIR/math/index.html" ]] || die "缺少数学探微页面"
+install -d "$HUB_ROOT" "$HUB_ROOT/shared" "$HUB_ROOT/backends" "$TOPICS_ROOT" "$HAM_ROOT" "$CHEM_ROOT" "$PHYS_ROOT" "$MATH_ROOT" "$NX_ROOT"
 cp -a "$REPO_DIR/hub/index.html" "$REPO_DIR/hub/privacy.html" "$REPO_DIR/hub/css" "$REPO_DIR/hub/js" "$HUB_ROOT/"
 cp -a "$REPO_DIR/hub/shared/." "$HUB_ROOT/shared/"
 cp -a "$REPO_DIR/backends/." "$HUB_ROOT/backends/"
@@ -59,9 +61,11 @@ cp -a "$REPO_DIR/chemistry/index.html" "$REPO_DIR/chemistry/css" \
   "$REPO_DIR/chemistry/data" "$REPO_DIR/chemistry/js" "$CHEM_ROOT/"
 cp -a "$REPO_DIR/physics/index.html" "$REPO_DIR/physics/css" \
   "$REPO_DIR/physics/data" "$REPO_DIR/physics/js" "$PHYS_ROOT/"
+cp -a "$REPO_DIR/math/index.html" "$REPO_DIR/math/css" \
+  "$REPO_DIR/math/data" "$REPO_DIR/math/js" "$MATH_ROOT/"
 cp -a "$REPO_DIR/nvidia-exam/index.html" "$REPO_DIR/nvidia-exam/css" \
   "$REPO_DIR/nvidia-exam/data" "$REPO_DIR/nvidia-exam/js" "$REPO_DIR/nvidia-exam/docs" "$NX_ROOT/"
-chown -R www-data:www-data "$HUB_ROOT" "$TOPICS_ROOT" "$HAM_ROOT" "$CHEM_ROOT" "$PHYS_ROOT" "$NX_ROOT"
+chown -R www-data:www-data "$HUB_ROOT" "$TOPICS_ROOT" "$HAM_ROOT" "$CHEM_ROOT" "$PHYS_ROOT" "$MATH_ROOT" "$NX_ROOT"
 
 say "写入 conf.d 总入口并将词境挂到 /word-puzzle/"
 install -d "$CONF_DIR"
@@ -113,6 +117,7 @@ cat <<EOF
   无线电执照：http://$SERVER_NAME/ham/
   化学探秘：http://$SERVER_NAME/chemistry/
   物理探秘：http://$SERVER_NAME/physics/
+  数学探微：http://$SERVER_NAME/math/
   词境 Lexica：http://$SERVER_NAME/word-puzzle/
 
 EOF

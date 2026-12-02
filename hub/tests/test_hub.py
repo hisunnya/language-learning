@@ -295,17 +295,18 @@ class TestProjectLinks(unittest.TestCase):
         self.assertIn("min-height: 44px", m.group(1))
         self.assertIn("font-size: 18px", m.group(1))
 
-    def test_english_chemistry_and_physics_come_first(self):
+    def test_lexica_and_the_new_modules_come_first(self):
+        """首页最前面是词境，然后是新加的数学探微，再往后是原有的模块。"""
         order = re.findall(r'<article class="project" data-project="(\w+)"', HTML)
-        self.assertEqual(order[:3], ["lexica", "chemistry", "physics"])
-        self.assertEqual(sorted(order), sorted(["lexica", "topics", "ham", "chemistry", "physics", "nvidia"]))
+        self.assertEqual(order[:3], ["lexica", "math", "chemistry"])
+        self.assertEqual(sorted(order), sorted(["lexica", "topics", "ham", "chemistry", "physics", "math", "nvidia"]))
 
-    def test_six_projects_present(self):
-        for key in ("lexica", "topics", "ham", "chemistry", "physics", "nvidia"):
+    def test_seven_projects_present(self):
+        for key in ("lexica", "topics", "ham", "chemistry", "physics", "math", "nvidia"):
             self.assertIn('data-project-link="%s"' % key, HTML)
 
-    def test_config_has_all_six(self):
-        for key in ("lexica", "topics", "ham", "chemistry", "physics", "nvidia"):
+    def test_config_has_all_seven(self):
+        for key in ("lexica", "topics", "ham", "chemistry", "physics", "math", "nvidia"):
             self.assertRegex(CONFIG, r"%s\s*:" % key,
                              "config.js 里少了 %s 的地址" % key)
 
@@ -363,6 +364,8 @@ class TestDeployment(unittest.TestCase):
         self.assertIn("alias /var/www/chemistry/;", NGINX)
         self.assertIn("location ^~ /physics/", NGINX)
         self.assertIn("alias /var/www/physics/;", NGINX)
+        self.assertIn("location ^~ /math/", NGINX)
+        self.assertIn("alias /var/www/math/;", NGINX)
         self.assertIn("location ^~ /nvidia-exam/", NGINX)
         self.assertIn("alias /var/www/nvidia-exam/;", NGINX)
 
@@ -376,7 +379,7 @@ class TestDeployment(unittest.TestCase):
         self.assertIn('"$REPO_DIR/nvidia-exam/docs" "$NX_ROOT/"', script)
 
     def test_mounts_without_trailing_slash_redirect(self):
-        for name in ("topics", "ham", "chemistry", "physics", "nvidia-exam", "word-puzzle"):
+        for name in ("topics", "ham", "chemistry", "physics", "math", "nvidia-exam", "word-puzzle"):
             self.assertIn("location = /%s {\n        return 301 /%s/;" % (name, name), NGINX)
 
     def test_whole_site_script_retries_smoke_checks_and_covers_every_module(self):
@@ -386,7 +389,8 @@ class TestDeployment(unittest.TestCase):
         self.assertIn("retry ", text)   # nginx reload 是异步的，冒烟检查要重试
         for path in ("/chemistry/", "/chemistry/data/chemistry.json", "/physics/",
                      "/physics/data/physics.json", "/physics/js/physics-core.js", "/ham/",
-                     "/topics/", "/nvidia-exam/", "/nvidia-exam/data/bank.json",
+                     "/topics/", "/math/", "/math/data/functions.json", "/math/js/math.js",
+                     "/nvidia-exam/", "/nvidia-exam/data/bank.json",
                      "/word-puzzle/api/health"):
             self.assertIn(path, text)
         self.assertRegex(text, r'if \[\[ -n "\$LEXICA_CTID" \]\]; then\s+check_path /words/\s+check_path /words/api/banks\s+fi')
@@ -395,7 +399,7 @@ class TestDeployment(unittest.TestCase):
         """改了样式部署后必须立刻看得到：不能再缓存 7 天。"""
         self.assertNotIn("expires 7d", NGINX)
         self.assertNotIn("max-age=604800", NGINX)
-        for mount in ("/topics/", "/ham/", "/chemistry/", "/physics/", "/nvidia-exam/", "/shared/"):
+        for mount in ("/topics/", "/ham/", "/chemistry/", "/physics/", "/math/", "/nvidia-exam/", "/shared/"):
             block = re.search(r"location \^~ %s \{(.*?)\n    \}" % re.escape(mount), NGINX, re.S)
             self.assertIsNotNone(block, mount)
             self.assertIn('Cache-Control "no-cache"', block.group(1), mount)
@@ -413,6 +417,12 @@ class TestDeployment(unittest.TestCase):
         self.assertNotIn('physics/." ', script)
         self.assertIn('physics/js"', script)
         self.assertIn('physics/data"', script)
+
+    def test_installer_does_not_publish_math_tests(self):
+        script = (HUB / "deploy" / "install.sh").read_text(encoding="utf-8")
+        self.assertNotIn('math/." ', script)
+        self.assertIn('math/js"', script)
+        self.assertIn('math/data"', script)
 
     def test_installer_does_not_publish_chemistry_tests(self):
         script = (HUB / "deploy" / "install.sh").read_text(encoding="utf-8")
@@ -483,7 +493,8 @@ if __name__ == "__main__":
 class TestModulesLinkBackToTheHomepage(unittest.TestCase):
     """每个不用登录的模块页眉里都有「返回主页」，指向网站根路径；旧名字「语林」不再出现。"""
 
-    PAGES = ("chemistry/index.html", "physics/index.html", "topic-app/topic-app/index.html", "ham-exam/index.html")
+    PAGES = ("chemistry/index.html", "physics/index.html", "math/index.html",
+             "topic-app/topic-app/index.html", "ham-exam/index.html")
 
     def test_every_module_has_a_visible_home_link(self):
         for rel in self.PAGES:

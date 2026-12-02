@@ -32,6 +32,9 @@ window.LINGUA_PROJECTS = {
    // 物理探秘 Phys Quest —— 纯前端
    physics: "/physics/",
 
+   // 数学探微 Math Quest —— 纯前端
+   math: "/math/",
+
    // NVIDIA 认证模拟考试 NVIDIA Exam —— 纯前端
    nvidia: "/nvidia-exam/",
 };

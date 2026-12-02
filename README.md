@@ -1,19 +1,20 @@
 # language-learning · 词境 Lexica
 
-「词境 Lexica」学习网站：一个总主页 + 六个模块。模块互相独立，各自都能单独跑起来；线上整站由一个容器提供（见下文「生产部署」）。
+「词境 Lexica」学习网站：一个总主页 + 七个模块。模块互相独立，各自都能单独跑起来；线上整站由一个容器提供（见下文「生产部署」）。
 
 > **接手这个仓库？先读 [`docs/交接说明.md`](docs/交接说明.md)**（架构、目录、怎么测试、怎么部署、私有文件、未完成的事），
 > 再读 [`AGENTS.md`](AGENTS.md)（必须遵守的约定：双语、配色、测试、提交、隐私）。
 
 | 项目 | 内容 | 技术栈 |
 | --- | --- | --- |
-| [`hub/`](hub/) | **词境 Lexica** 网站主页（原「语林」）：六个模块的入口、隐私说明、全站页脚（备案号），中英双语 + 五套配色 | 纯静态 HTML/CSS/JS |
+| [`hub/`](hub/) | **词境 Lexica** 网站主页（原「语林」）：七个模块的入口、隐私说明、全站页脚（备案号），中英双语 + 五套配色 | 纯静态 HTML/CSS/JS |
 | [`word-puzzle/`](word-puzzle/) | **词境 Lexica**：英语词汇游戏。四种玩法——中英配对、单词大比拼（拼写）、翻译排排坐（连词成句 + 朗读录音 + 本地语音识别）、动词猎手（拖动动词填空）；人教版 PEP 初中 + 高中内置词库；老师（多租户）管理学生、题库、标签；成绩、访问记录、积分榜（周榜）、奖状徽章；单文件离线页；`/word-puzzle/` 要登录，`/words/` 是免登录的公开版（只有初中、高中配对） | Python 标准库 + SQLite + 原生 JS（无构建），nginx |
 | [`topic-app/`](topic-app/) | **每日话题 Daily Topics**：适合初中水平的家庭话题讨论，随机抽题 + 参考方向 + 历史记录 | 纯前端，零依赖，localStorage |
 | [`ham-exam/`](ham-exam/) | **无线电执照 Ham Exam**：业余无线电台操作技术能力验证 · 模拟考试系统（1375 道真题题库） | 纯前端，零依赖，localStorage |
 | [`chemistry/`](chemistry/) | **化学探秘 Chem Quest**：初中元素配对、高中反应配平、大学溶液推理；选择、数值填空、配对、排序、找错七种题型 | 纯前端，零依赖，localStorage |
 | [`nvidia-exam/`](nvidia-exam/) | **NVIDIA 认证模拟考试 NVIDIA Exam**：NCA-AIIO（AI 基础设施与运维）模拟考试，按官方大纲三知识域比例组卷、计时答题卡、错题本；中英双语题库 | 纯前端，零依赖，localStorage |
 | [`physics/`](physics/) | **物理探秘 Phys Quest**：初中量与单位、高中公式速算、大学概念辨析；公式题参数化出题，错误选项来自典型错误；选择、数值填空、配对、量级排序、找错七种题型，答完附解题步骤 | 纯前端，零依赖，localStorage |
+| [`math/`](math/) | **数学探微 Math Quest**：初中、高中的函数知识点一次收齐（正比例、一次、二次、反比例、幂、指数、对数、分段、复合、反函数、三角、导数…）；拖动滑块改变参数，抛物线、双曲线、指数曲线当场跟着变，顶点、交点、单调区间、定义域实时算给你看 | 纯前端，零依赖，localStorage |
 
 > 产品现在叫**词境 Lexica**，目录名 `word-puzzle/` 保持不变（改了会打断服务器上
 > 已经部署好的 systemd、nginx 和路径）。
@@ -37,6 +38,7 @@ cd ham-exam && ./start.sh                 # → http://127.0.0.1:8080
 
 cd chemistry && python3 -m http.server 8082 # → http://127.0.0.1:8082
 cd physics   && python3 -m http.server 8083 # → http://127.0.0.1:8083
+cd math      && python3 -m http.server 8085 # → http://127.0.0.1:8085
 cd nvidia-exam && python3 -m http.server 8084 # → http://127.0.0.1:8084
 ```
 
@@ -105,6 +107,7 @@ language-learning/
     └── tools/                              # 题库生成脚本（从官方 PDF 生成 bank.json）
   ├── chemistry/                              # 化学探秘 Chem Quest（纯静态分龄练习）
   ├── physics/                                # 物理探秘 Phys Quest（纯静态分龄练习）
+  ├── math/                                   # 数学探微 Math Quest（纯静态函数可视化）
   └── nvidia-exam/                            # NVIDIA 认证模拟考试（NCA-AIIO，纯静态）
 ```
 

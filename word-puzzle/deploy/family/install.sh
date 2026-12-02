@@ -67,8 +67,9 @@ LAN_GUEST="${WP_LAN_GUEST:-0}"
 # 主页和不用登录的模块也由这里提供（网站根路径 / 就是主页），缺一个就不装，免得上线一个残缺的网站
 for f in hub/index.html hub/privacy.html hub/css hub/js topic-app/topic-app/index.html ham-exam/index.html \
          chemistry/index.html chemistry/data physics/index.html physics/data \
+         math/index.html math/data \
          nvidia-exam/index.html nvidia-exam/css nvidia-exam/data nvidia-exam/js nvidia-exam/docs; do
-  [[ -e "$REPO_DIR/$f" ]] || die "缺少 $f：主页和模块要一起部署（打包时带上 hub topic-app ham-exam chemistry physics nvidia-exam）"
+  [[ -e "$REPO_DIR/$f" ]] || die "缺少 $f：主页和模块要一起部署（打包时带上 hub topic-app ham-exam chemistry physics math nvidia-exam）"
 done
 
 say "检查并安装系统依赖"
@@ -161,13 +162,13 @@ say "同步主页和不用登录的模块到 $INSTALL_DIR/site"
 # 先在旁边拼好一份完整的，再整体换上去：换的那一瞬间之外，网站上永远是一份完整的旧版或新版
 SITE_NEW="$INSTALL_DIR/site.new.$$"
 rm -rf "$SITE_NEW"
-install -d "$SITE_NEW/hub" "$SITE_NEW/topics" "$SITE_NEW/ham" "$SITE_NEW/chemistry" "$SITE_NEW/physics" "$SITE_NEW/nvidia-exam" "$SITE_NEW/backends"
+install -d "$SITE_NEW/hub" "$SITE_NEW/topics" "$SITE_NEW/ham" "$SITE_NEW/chemistry" "$SITE_NEW/physics" "$SITE_NEW/math" "$SITE_NEW/nvidia-exam" "$SITE_NEW/backends"
 cp -a "$REPO_DIR/hub/index.html" "$REPO_DIR/hub/privacy.html" "$REPO_DIR/hub/css" "$REPO_DIR/hub/js" "$SITE_NEW/hub/"
 cp -a "$REPO_DIR/backends/." "$SITE_NEW/backends/"
 sed -i "s/__ASSET_VERSION__/$(date +%Y%m%d%H%M%S)/g" "$SITE_NEW/hub/index.html"
 cp -a "$REPO_DIR/topic-app/topic-app/." "$SITE_NEW/topics/"
 for f in index.html css data images js; do cp -a "$REPO_DIR/ham-exam/$f" "$SITE_NEW/ham/"; done
-for m in chemistry physics nvidia-exam; do
+for m in chemistry physics math nvidia-exam; do
   for f in index.html css data js; do cp -a "$REPO_DIR/$m/$f" "$SITE_NEW/$m/"; done
 done
 # NVIDIA 模块的学习指南正文在 docs/guides/ 里：页面上的「读正文」链接指向它，缺了就点不开
@@ -346,7 +347,7 @@ code="$(curl --noproxy '*' -s -o /dev/null -w '%{http_code}' --max-time 5 "http:
 echo "    OK 登录已启用；未登录访问接口被拒绝（401）；登录页可访问"
 # nginx reload 是异步的：旧 worker 还在应答时会按旧配置回答（刚装完时根路径是 302，不是 200），
 # 所以每个页面都要重试几次，等新 worker 接手。这跟 deploy-all 里的 retry() 是同一个原因。
-for page in / /privacy.html /topics/ /ham/ /chemistry/ /physics/ /nvidia-exam/ /shared/site-footer.js; do
+for page in / /privacy.html /topics/ /ham/ /chemistry/ /physics/ /math/ /nvidia-exam/ /shared/site-footer.js; do
   code=""
   for _ in 1 2 3 4 5 6 7 8 9 10; do
     code="$(curl --noproxy '*' -s -o /dev/null -w '%{http_code}' --max-time 5 "http://127.0.0.1:$NGINX_PORT$page")"

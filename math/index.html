@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="indigo">
+<head>
+<meta charset="UTF-8">
+<meta name="wp-base" content="/word-puzzle">
+<meta name="wp-module" content="math">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数学探微 · Math Quest</title>
+<meta name="description" content="初中、高中函数知识点速查：拖动滑块改变参数，函数图象跟着变。">
+<link rel="stylesheet" href="/shared/module-header.css?v=c2f015ff">
+<link rel="stylesheet" href="css/math.css?v=ba015692">
+</head>
+<body>
+<main class="math-page">
+  <header class="portal-topbar">
+    <a class="portal-brand" href="/" aria-label="词境 Lexica">
+      <span class="portal-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M4 20V6"/><path d="M6.5 16c2.6 0 3.4-7 6.1-7 2.6 0 3.2 4.6 6.9 4.6"/></svg></span>
+      <span class="portal-brand-copy">
+        <strong><span data-module-zh="数学探微" data-module-en="Math Quest">数学探微</span><em>MATH QUEST</em></strong>
+        <small data-module-zh="拖动滑块读懂函数" data-module-en="Understand functions by dragging">拖动滑块读懂函数</small>
+      </span>
+    </a>
+    <nav class="portal-nav portal-nav--compact">
+      <a class="active" href="/" data-module-zh="返回主页" data-module-en="Website home">返回主页</a>
+    </nav>
+    <div class="portal-topbar-right" id="portalHeaderControls"></div>
+  </header>
+
+  <section class="intro-band">
+    <div>
+      <p class="eyebrow" data-module-zh="初中 · 高中 · 函数" data-module-en="MIDDLE · HIGH · FUNCTIONS">初中 · 高中 · 函数</p>
+      <h1 data-module-zh="把函数画出来，就懂了。" data-module-en="Graph it, and it clicks.">把函数画出来，就懂了。</h1>
+      <p class="intro-copy" data-module-zh="左边是初中、高中的全部函数知识点，右边是它的「动手版」：拖动滑块改变参数，图象、关键点和结论一起跟着变。" data-module-en="Every function topic from middle and high school on the left; on the right, a hands-on version: drag a slider and the graph, the key points and the conclusions all move with it.">左边是初中、高中的全部函数知识点，右边是它的「动手版」：拖动滑块改变参数，图象、关键点和结论一起跟着变。</p>
+    </div>
+    <div class="score-strip" aria-live="polite">
+      <div><span data-module-zh="知识点" data-module-en="TOPICS">知识点</span><strong id="topicCount">0</strong></div>
+      <div><span data-module-zh="已浏览" data-module-en="EXPLORED">已浏览</span><strong id="seenCount">0</strong></div>
+    </div>
+  </section>
+
+  <section class="stage-switch" aria-label="Learning stage">
+    <div class="control-row">
+      <span class="control-label" data-module-zh="学段" data-module-en="STAGE">学段</span>
+      <div class="segmented" id="stageControls" role="group" aria-label="学段">
+        <button type="button" data-stage="junior" data-module-zh="初中" data-module-en="Middle school" aria-pressed="true">初中</button>
+        <button type="button" data-stage="high" data-module-zh="高中" data-module-en="High school" aria-pressed="false">高中</button>
+      </div>
+    </div>
+    <div class="control-row">
+      <span class="control-label" data-module-zh="搜索" data-module-en="SEARCH">搜索</span>
+      <input class="topic-search" id="topicSearch" type="search" autocomplete="off"
+             placeholder="" aria-label="">
+    </div>
+  </section>
+
+  <section class="workspace" aria-label="Function explorer">
+    <nav class="topic-panel" aria-label="知识清单">
+      <div class="topic-list" id="topicList" role="list"></div>
+    </nav>
+
+    <div class="lab-panel">
+      <div class="lab-head">
+        <p class="chapter-mark" id="chapterMark"></p>
+        <h2 id="topicTitle" aria-live="polite"></h2>
+        <p class="formula-strip" id="formulaStrip"></p>
+        <p class="topic-summary" id="topicSummary"></p>
+      </div>
+
+      <div class="graph-stage">
+        <canvas id="graphCanvas" role="img" aria-label="函数图象"></canvas>
+        <p class="graph-caption" id="graphCaption" aria-live="polite"></p>
+      </div>
+
+      <div class="control-deck" id="controlDeck" aria-label="参数滑块"></div>
+
+      <div class="result-grid">
+        <section class="card facts-card">
+          <h3 data-module-zh="观察结论" data-module-en="What you observe">观察结论</h3>
+          <dl class="fact-list" id="factList"></dl>
+        </section>
+        <section class="card points-card">
+          <h3 data-module-zh="这个知识点要记住" data-module-en="Key points">这个知识点要记住</h3>
+          <ul class="point-list" id="pointList"></ul>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <footer class="math-footer">
+    <span data-module-zh="数学探微 · 拖动滑块读懂函数" data-module-en="Math Quest · Understand functions by dragging">数学探微 · 拖动滑块读懂函数</span>
+    <span data-module-zh="纯前端 · 不用注册 · 进度记在本机" data-module-en="Runs in your browser · No sign-up · Progress stays local">纯前端 · 不用注册 · 进度记在本机</span>
+  </footer>
+</main>
+<script src="/shared/module-header.js?v=0b00f0ec"></script>
+<script src="/word-puzzle/js/tracker.js?v=72afc496"></script>
+<script src="/shared/module-progress.js?v=39535ddd"></script>
+<script src="js/math-core.js?v=d71a6447"></script>
+<script src="js/math.js?v=44522b8c"></script>
+<script src="/shared/site-footer.js?v=9d9c1f36"></script>
+</body>
+</html>

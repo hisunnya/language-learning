@@ -538,7 +538,7 @@ class TestDeployAllUpdatesTheContainer(unittest.TestCase):
         script = next(ROOT.parent.glob("deploy-all-*.sh")).read_text(encoding="utf-8")
         for needle in ("LEXICA_CTID", "LEXICA_PUBLIC_URL", "pct push", "family/install.sh", "sha256sum",
                        "WP_TRUSTED_PROXIES",
-                       "word-puzzle hub topic-app/topic-app ham-exam chemistry physics nvidia-exam backends"):
+                       "word-puzzle hub topic-app/topic-app ham-exam chemistry physics math nvidia-exam backends"):
             self.assertIn(needle, script, needle)
         self.assertLess(script.index("pct push"), script.index("部署词境后端"), "先更新容器")
         env = (ROOT.parent / "deploy.local.env.example").read_text(encoding="utf-8")

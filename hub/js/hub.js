@@ -83,6 +83,16 @@
       "physics.f4": "每题附解题步骤",
       "physics.cta": "开始挑战",
 
+      "math.name": "数学探微",
+      "math.en": "Math Quest",
+      "math.tagline": "初中 · 高中函数可视化",
+      "math.desc": "初中、高中的函数知识点一次收齐：拖动滑块改变参数，抛物线、双曲线、指数曲线当场跟着变，顶点、交点、单调区间实时算给你看。",
+      "math.f1": "初中 · 一次 · 二次",
+      "math.f2": "高中 · 幂指数对数",
+      "math.f3": "滑块驱动图象",
+      "math.f4": "结论实时计算",
+      "math.cta": "开始探索",
+
       "nvidia.name": "NVIDIA 认证",
       "nvidia.en": "NVIDIA Exam",
       "nvidia.tagline": "8 项认证 · 1284 道题 · 570 篇指南",
@@ -171,6 +181,16 @@
       "physics.f3": "University · Concepts",
       "physics.f4": "Worked answers",
       "physics.cta": "Start the challenge",
+
+      "math.name": "Math Quest",
+      "math.en": "数学探微",
+      "math.tagline": "Functions visualised, middle to high school",
+      "math.desc": "Every function topic from middle and high school in one place: drag a slider and the parabola, hyperbola or exponential curve moves with it, while the vertex, intersections and monotonic intervals are computed for you.",
+      "math.f1": "Middle school · Line · Parabola",
+      "math.f2": "High school · Power · Exp · Log",
+      "math.f3": "Sliders drive the graph",
+      "math.f4": "Conclusions computed live",
+      "math.cta": "Start exploring",
 
       "nvidia.name": "NVIDIA Exam",
       "nvidia.en": "NVIDIA 认证",
