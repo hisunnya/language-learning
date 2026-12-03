@@ -1,0 +1,407 @@
+{
+  "stages": [
+    { "id": "junior", "zh": "初中", "en": "Middle school" },
+    { "id": "high", "zh": "高中", "en": "High school" }
+  ],
+  "topics": [
+    {
+      "id": "p-motion",
+      "stage": "junior",
+      "chapter": { "zh": "八年级上册 · 运动的描述", "en": "Grade 8 · Describing motion" },
+      "title": { "zh": "匀速直线运动与 s-t、v-t 图象", "en": "Uniform motion and the s-t, v-t graphs" },
+      "formula": { "zh": "s = vt", "en": "s = vt" },
+      "family": "uniformMotion",
+      "sliders": ["v", "t"],
+      "values": { "v": 5, "t": 10 },
+      "summary": {
+        "zh": "匀速直线运动的 s-t 图象是过原点的直线，斜率就是速度；v-t 图象是水平线。",
+        "en": "For uniform motion the s-t graph is a line through the origin whose slope is the speed; the v-t graph is a horizontal line."
+      },
+      "keyPoints": [
+        { "zh": "斜率表示速度，图中越陡走得越快", "en": "the slope is the speed: the steeper the line, the faster it goes" },
+        { "zh": "v-t 图象上某点的纵坐标就是那时刻的速度", "en": "the ordinate of a point on the v-t graph is the speed at that moment" },
+        { "zh": "两个图象要对着看：一个是位置，一个是速度", "en": "read the two together: one shows position, the other speed" }
+      ]
+    },
+    {
+      "id": "p-force",
+      "stage": "junior",
+      "chapter": { "zh": "八年级下册 · 力的作用效果", "en": "Grade 8 · What forces do" },
+      "title": { "zh": "力的大小和方向：分解与合力", "en": "Size and direction of a force: components" },
+      "formula": { "zh": "F = F cosθ + F sinθ（分解）", "en": "F = F cosθ + F sinθ (components)" },
+      "family": "forceEffect",
+      "sliders": ["F", "theta"],
+      "values": { "F": 8, "theta": 30 },
+      "summary": {
+        "zh": "同一个力可以按不同方向分解；水平方向看到多少、竖直方向看到多少，决定了它推什么、压什么。",
+        "en": "One force can be resolved along different directions; how much of it acts horizontally and vertically decides what it pushes or presses."
+      },
+      "keyPoints": [
+        { "zh": "分力是「换个角度」看同一个力，不是新增的力", "en": "components are the same force seen from another angle, not extra forces" },
+        { "zh": "推力水平分量 = F cosθ，压强竖直分量 = F sinθ", "en": "the horizontal push is F cosθ, the vertical press is F sinθ" },
+        { "zh": "改变角度会改变效果：θ 越大，水平分量越小", "en": "changing the angle changes the effect: the larger θ, the smaller the horizontal part" }
+      ]
+    },
+    {
+      "id": "p-friction",
+      "stage": "junior",
+      "chapter": { "zh": "八年级下册 · 摩擦力", "en": "Grade 8 · Friction" },
+      "title": { "zh": "滑动摩擦力与压力", "en": "Sliding friction and the normal force" },
+      "formula": { "zh": "f = μN = μmg", "en": "f = μN = μmg" },
+      "family": "friction",
+      "sliders": ["m", "mu"],
+      "values": { "m": 5, "mu": 0.3 },
+      "summary": {
+        "zh": "滑动摩擦力的大小跟压力成正比，跟接触面积无关；方向总是与相对运动方向相反。",
+        "en": "Sliding friction is proportional to the normal force and independent of the contact area; it always opposes the relative motion."
+      },
+      "keyPoints": [
+        { "zh": "压力越大摩擦力越大，所以刹车时增大压力", "en": "more pressure means more friction, which is why brakes bite harder" },
+        { "zh": "接触面积再大也没用", "en": "a bigger contact area on its own does nothing" },
+        { "zh": "μ 由接触面的材料和粗糙程度决定", "en": "μ depends on the materials and how rough the surfaces are" }
+      ]
+    },
+    {
+      "id": "p-pressure",
+      "stage": "junior",
+      "chapter": { "zh": "八年级下册 · 压强", "en": "Grade 8 · Pressure" },
+      "title": { "zh": "压强 p = F/S 与液体压强", "en": "Pressure p = F/S and pressure in liquids" },
+      "formula": { "zh": "p = F/S；p = ρgh", "en": "p = F/S; p = ρgh" },
+      "family": "pressure",
+      "sliders": ["F", "S"],
+      "values": { "F": 50, "S": 0.25 },
+      "summary": {
+        "zh": "压力一定时，受力面积越小压强越大；液体压强只跟密度和深度有关。",
+        "en": "For the same force a smaller area means a bigger pressure; the pressure in a liquid depends only on its density and depth."
+      },
+      "keyPoints": [
+        { "zh": "刀、针尖做得很薄就是为了增大压强", "en": "knives and needles are thin so that the pressure is large" },
+        { "zh": "液体压强与容器形状无关，只看深度那一层", "en": "the shape of the vessel does not matter, only the depth does" },
+        { "zh": "大坝做成上窄下宽是为了承受巨大的底部压强", "en": "dams are narrower at the top because the pressure at the bottom is huge" }
+      ]
+    },
+    {
+      "id": "p-buoyancy",
+      "stage": "junior",
+      "chapter": { "zh": "八年级下册 · 浮力", "en": "Grade 8 · Buoyancy" },
+      "title": { "zh": "浮力与浮沉条件", "en": "Buoyancy and floating or sinking" },
+      "formula": { "zh": "F浮 = ρ液 g V排", "en": "F浮 = ρ液 g V排" },
+      "family": "buoyancy",
+      "sliders": ["V", "rho"],
+      "values": { "V": 0.002, "rho": 1000 },
+      "summary": {
+        "zh": "浮力等于排开液体所受的重力；浮力大于重力就上浮，等于就悬浮，小于就下沉。",
+        "en": "The buoyant force equals the weight of the displaced liquid: greater than the weight it floats, equal it stays suspended, less it sinks."
+      },
+      "keyPoints": [
+        { "zh": "同一个物体在盐水中比在水中浮得高", "en": "the same object floats higher in salt water than in fresh water" },
+        { "zh": "浮力只跟排开多少液体有关，跟浸没多深无关", "en": "the buoyant force depends on how much liquid is displaced, not on how deep it is" },
+        { "zh": "轮船、潜水艇、飞艇都是靠改变排开液体的多少来升降", "en": "ships, submarines and airships all rise or fall by changing how much they displace" }
+      ]
+    },
+    {
+      "id": "p-reflection",
+      "stage": "junior",
+      "chapter": { "zh": "八年级上册 · 光的反射", "en": "Grade 8 · Reflection of light" },
+      "title": { "zh": "光的反射定律", "en": "The law of reflection" },
+      "formula": { "zh": "反射角 = 入射角", "en": "angle of reflection = angle of incidence" },
+      "family": "reflection",
+      "sliders": ["theta"],
+      "values": { "theta": 35 },
+      "summary": {
+        "zh": "反射光线、入射光线与法线在同一平面内，反射角等于入射角。",
+        "en": "The incident ray, the reflected ray and the normal lie in one plane, and the two angles are equal."
+      },
+      "keyPoints": [
+        { "zh": "法线垂直于界面，光线与法线的夹角才是入射角", "en": "the normal is perpendicular to the surface, and the angles are measured from it" },
+        { "zh": "镜面反射看起来光滑，漫反射看起来粗糙，但都遵守反射定律", "en": "specular and diffuse reflection look different but obey the same law" },
+        { "zh": "平面镜成的是正立、等大的虚像", "en": "a plane mirror gives an upright, same-size virtual image" }
+      ]
+    },
+    {
+      "id": "p-lens",
+      "stage": "junior",
+      "chapter": { "zh": "八年级下册 · 透镜", "en": "Grade 8 · Lenses" },
+      "title": { "zh": "凸透镜成像规律", "en": "How a convex lens forms images" },
+      "formula": { "zh": "1/f = 1/u + 1/v", "en": "1/f = 1/u + 1/v" },
+      "family": "lens",
+      "sliders": ["f", "u"],
+      "values": { "f": 6, "u": 18 },
+      "summary": {
+        "zh": "物距改变，像的大小、虚实、正倒都跟着变；这是照相机、投影仪、放大镜的共同原理。",
+        "en": "As the object distance changes, the size, reality and orientation of the image change too; this is the principle behind cameras, projectors and magnifying glasses."
+      },
+      "keyPoints": [
+        { "zh": "u > 2f 缩小倒立实像（照相机）", "en": "u > 2f: smaller inverted real image (camera)" },
+        { "zh": "u = 2f 等大倒立实像", "en": "u = 2f: same-size inverted real image" },
+        { "zh": "f < u < 2f 放大倒立实像（投影仪）；u < f 放大正立虚像（放大镜）", "en": "f < u < 2f: larger inverted real image (projector); u < f: larger upright virtual image (magnifier)" }
+      ]
+    },
+    {
+      "id": "p-ohm",
+      "stage": "junior",
+      "chapter": { "zh": "九年级上册 · 欧姆定律", "en": "Grade 9 · Ohm's law" },
+      "title": { "zh": "欧姆定律与电路", "en": "Ohm's law and circuits" },
+      "formula": { "zh": "I = U/R", "en": "I = U/R" },
+      "family": "ohm",
+      "sliders": ["U", "R"],
+      "values": { "U": 12, "R": 6 },
+      "summary": {
+        "zh": "导体中的电流跟电压成正比、跟电阻成反比；串联电流处处相等，并联各支路电压相等。",
+        "en": "The current is proportional to the voltage and inversely proportional to the resistance; in series the current is the same everywhere, in parallel the voltage is the same across branches."
+      },
+      "keyPoints": [
+        { "zh": "电阻是导体本身的性质，由材料和长度粗细决定", "en": "resistance is a property of the conductor itself, set by its material, length and thickness" },
+        { "zh": "串联分压，并联分流", "en": "in series the voltage is shared out; in parallel the current is shared out" },
+        { "zh": "电压表并联接入，电流表串联接入", "en": "voltmeters go in parallel, ammeters in series" }
+      ]
+    },
+    {
+      "id": "p-sound",
+      "stage": "junior",
+      "chapter": { "zh": "八年级上册 · 声音", "en": "Grade 8 · Sound" },
+      "title": { "zh": "声波的三个特性", "en": "The three properties of a sound wave" },
+      "formula": { "zh": "λ = v/f", "en": "λ = v/f" },
+      "family": "sound",
+      "sliders": ["f", "A"],
+      "values": { "f": 440, "A": 2 },
+      "summary": {
+        "zh": "音调由频率决定，响度由振幅决定，音色由发声体本身决定。",
+        "en": "Pitch comes from the frequency, loudness from the amplitude, and timbre from the instrument itself."
+      },
+      "keyPoints": [
+        { "zh": "频率高声音尖（女声比男声高）", "en": "a higher frequency means a higher pitch (a woman's voice is higher than a man's)" },
+        { "zh": "振幅大声音响，离得远听起来就轻", "en": "a bigger amplitude is louder; distance makes it quieter" },
+        { "zh": "真空不能传声", "en": "sound cannot travel through a vacuum" }
+      ]
+    },
+    {
+      "id": "s-accel",
+      "stage": "high",
+      "chapter": { "zh": "必修第一册 · 运动的描述", "en": "Compulsory 1 · Describing motion" },
+      "title": { "zh": "匀变速直线运动：v-t 图象", "en": "Uniform acceleration: the v-t graph" },
+      "formula": { "zh": "v = v₀ + at", "en": "v = v₀ + at" },
+      "family": "accelMotion",
+      "sliders": ["v0", "a", "t"],
+      "values": { "v0": 0, "a": 2, "t": 5 },
+      "summary": {
+        "zh": "v-t 图象是一条直线：斜率是加速度，图象与时间轴围成的面积是位移。",
+        "en": "The v-t graph is a straight line: its slope is the acceleration and the area under it is the displacement."
+      },
+      "keyPoints": [
+        { "zh": "斜率就是加速度", "en": "the slope is the acceleration" },
+        { "zh": "面积就是位移，这是 v-t 图象最常用的一个结论", "en": "the area is the displacement, the most-used conclusion from a v-t graph" },
+        { "zh": "加速度为负表示减速", "en": "a negative acceleration means slowing down" }
+      ]
+    },
+    {
+      "id": "s-projectile",
+      "stage": "high",
+      "chapter": { "zh": "必修第二册 · 抛体运动", "en": "Compulsory 2 · Projectile motion" },
+      "title": { "zh": "平抛运动的分解", "en": "Breaking projectile motion into two parts" },
+      "formula": { "zh": "x = v₀t，y = ½gt²", "en": "x = v₀t, y = ½gt²" },
+      "family": "projectile",
+      "sliders": ["v0", "g", "h"],
+      "values": { "v0": 20, "g": 10, "h": 15 },
+      "summary": {
+        "zh": "平抛运动可以看成水平方向匀速、竖直方向自由落体两个独立运动的合成。",
+        "en": "A projectile is the combination of two independent motions: uniform horizontally, free fall vertically."
+      },
+      "keyPoints": [
+        { "zh": "两个方向互不影响（运动的独立性）", "en": "the two directions do not affect each other" },
+        { "zh": "落地时间只由高度决定，与初速度无关", "en": "the time of fall depends only on the height, not on the initial speed" },
+        { "zh": "水平射程 x = v₀√(2h/g)", "en": "the range is x = v₀√(2h/g)" }
+      ]
+    },
+    {
+      "id": "s-shm",
+      "stage": "high",
+      "chapter": { "zh": "选择性必修一 · 机械振动", "en": "Optional 1 · Mechanical vibration" },
+      "title": { "zh": "简谐运动的位移与回复力", "en": "Displacement and restoring force in SHM" },
+      "formula": { "zh": "x = A cos ωt，F = −kx", "en": "x = A cos ωt, F = −kx" },
+      "family": "shm",
+      "sliders": ["A", "w"],
+      "values": { "A": 3, "w": 2 },
+      "summary": {
+        "zh": "回复力总与位移方向相反，弹簧振子做简谐运动；振幅和周期决定它的运动。",
+        "en": "The restoring force always opposes the displacement, so a spring oscillator performs SHM; the amplitude and period define its motion."
+      },
+      "keyPoints": [
+        { "zh": "回复力 F = −kx 是简谐运动的定义", "en": "F = −kx is the definition of simple harmonic motion" },
+        { "zh": "振幅越大能量越大", "en": "a larger amplitude means more energy" },
+        { "zh": "平衡位置速度最大、回复力为零；两端速度为零、回复力最大", "en": "at equilibrium the speed is greatest and the force zero; at the ends the opposite holds" }
+      ]
+    },
+    {
+      "id": "s-wave",
+      "stage": "high",
+      "chapter": { "zh": "选择性必修一 · 机械波", "en": "Optional 1 · Mechanical waves" },
+      "title": { "zh": "机械波的传播与波形", "en": "How a mechanical wave travels" },
+      "formula": { "zh": "v = λf", "en": "v = λf" },
+      "family": "wave",
+      "sliders": ["A", "lambda", "v"],
+      "values": { "A": 1.5, "lambda": 6, "v": 6 },
+      "summary": {
+        "zh": "波形沿介质传播，但每个质点只在平衡位置附近振动，并不随波前进。",
+        "en": "The shape travels through the medium, but each particle only oscillates about its own equilibrium position."
+      },
+      "keyPoints": [
+        { "zh": "波速由介质决定，不由振源决定", "en": "the wave speed is set by the medium, not by the source" },
+        { "zh": "波长是相邻两个同相点之间的距离", "en": "the wavelength is the distance between two neighbouring points in phase" },
+        { "zh": "「上坡下坡法」判断质点振动方向", "en": "use the rising or falling slope to work out which way a particle moves" }
+      ]
+    },
+    {
+      "id": "s-field",
+      "stage": "high",
+      "chapter": { "zh": "选择性必修一 · 静电场", "en": "Optional 1 · The electrostatic field" },
+      "title": { "zh": "电场线与电场强度", "en": "Field lines and field strength" },
+      "formula": { "zh": "E = kQ/r²", "en": "E = kQ/r²" },
+      "family": "electricField",
+      "sliders": ["k", "sign"],
+      "values": { "k": 2, "sign": 1 },
+      "summary": {
+        "zh": "电场线密的地方场强大；场强方向就是电场线的切线方向，正电荷的场线向外发散。",
+        "en": "Where the field lines crowd together the field is stronger; the tangent gives the field direction, and the lines spread out from a positive charge."
+      },
+      "keyPoints": [
+        { "zh": "电场线是假想的，不能真的画出来", "en": "field lines are imaginary — they cannot actually be drawn" },
+        { "zh": "电场强度是矢量，正负电荷的场方向相反", "en": "the field is a vector, and a negative charge reverses its direction" },
+        { "zh": "点电荷的场强按距离平方衰减", "en": "the field of a point charge falls off with the square of the distance" }
+      ]
+    },
+    {
+      "id": "s-circuit",
+      "stage": "high",
+      "chapter": { "zh": "选择性必修一 · 恒定电流", "en": "Optional 1 · Direct current" },
+      "title": { "zh": "闭合电路欧姆定律", "en": "Ohm's law for a complete circuit" },
+      "formula": { "zh": "I = E/(R+r)，U = E − Ir", "en": "I = E/(R+r), U = E − Ir" },
+      "family": "closedCircuit",
+      "sliders": ["E", "r", "R"],
+      "values": { "E": 6, "r": 2, "R": 10 },
+      "summary": {
+        "zh": "电源有内阻，路端电压小于电动势；外电阻越大，电流越小，路端电压越接近电动势。",
+        "en": "A source has internal resistance, so the terminal voltage is below the emf; the larger the load, the smaller the current and the closer the terminal voltage is to the emf."
+      },
+      "keyPoints": [
+        { "zh": "短路时电流极大，会损坏电源", "en": "a short circuit means a huge current and damages the source" },
+        { "zh": "路端电压随外电阻增大而增大", "en": "the terminal voltage grows as the load resistance grows" },
+        { "zh": "电源的功率 P = EI，输出的功率 P = UI", "en": "the source delivers P = EI while the load takes P = UI" }
+      ]
+    },
+    {
+      "id": "s-lenz",
+      "stage": "high",
+      "chapter": { "zh": "选择性必修二 · 电磁感应", "en": "Optional 2 · Electromagnetic induction" },
+      "title": { "zh": "楞次定律：感应电流的方向", "en": "Lenz's law: which way the induced current flows" },
+      "formula": { "zh": "感应电流总要反抗引起它的磁通量变化", "en": "the induced current opposes the change that caused it" },
+      "family": "lenz",
+      "sliders": ["v", "N"],
+      "values": { "v": 4, "N": 5 },
+      "summary": {
+        "zh": "感应电流的方向总是阻碍磁通量的变化：磁铁靠近就排斥，靠近就吸引。",
+        "en": "The induced current always opposes the change in flux: the magnet is repelled as it approaches and attracted as it withdraws."
+      },
+      "keyPoints": [
+        { "zh": "「阻碍变化」而不是「阻碍运动」", "en": "it opposes the change, not the motion itself" },
+        { "zh": "楞次定律是能量守恒的必然结果", "en": "Lenz's law is what energy conservation requires" },
+        { "zh": "感应电动势 E = N·ΔΦ/Δt", "en": "the induced emf is E = N·ΔΦ/Δt" }
+      ]
+    },
+    {
+      "id": "s-atom",
+      "stage": "high",
+      "chapter": { "zh": "选择性必修三 · 原子结构与性质", "en": "Optional 3 · Atomic structure" },
+      "title": { "zh": "能级与原子光谱", "en": "Energy levels and atomic spectra" },
+      "formula": { "zh": "Eₙ = −13.6/n² eV", "en": "Eₙ = −13.6/n² eV" },
+      "family": "atomLevels",
+      "sliders": ["n", "m"],
+      "values": { "n": 3, "m": 1 },
+      "summary": {
+        "zh": "电子在分立的能级上跃迁；向低能级跃迁放出光子，向高能级跃迁吸收光子。",
+        "en": "Electrons jump between discrete energy levels; dropping to a lower level emits a photon and jumping up absorbs one."
+      },
+      "keyPoints": [
+        { "zh": "原子光谱是分立的线状谱", "en": "an atomic spectrum is a set of discrete lines" },
+        { "zh": "基态是能量最低的状态", "en": "the ground state is the lowest-energy state" },
+        { "zh": "氢原子 Balmer 系的四条可见光：紫、蓝、绿、红", "en": "the four visible Balmer lines: violet, blue, green, red" }
+      ]
+    },
+    {
+      "id": "s-collision",
+      "stage": "high",
+      "chapter": { "zh": "选择性必修一 · 动量守恒", "en": "Optional 1 · Conservation of momentum" },
+      "title": { "zh": "一维碰撞中的动量守恒", "en": "Momentum conservation in a one-dimensional collision" },
+      "formula": { "zh": "m₁v₁ + m₂v₂ = m₁v₁′ + m₂v₂′", "en": "m₁v₁ + m₂v₂ = m₁v₁′ + m₂v₂′" },
+      "family": "collision",
+      "sliders": ["m1", "m2", "v1"],
+      "values": { "m1": 2, "m2": 4, "v1": 10 },
+      "summary": {
+        "zh": "系统不受外力时总动量保持不变；碰撞前的总动能和碰后不一定相等，差值就是损失的能量。",
+        "en": "With no external force the total momentum is unchanged; the kinetic energy before and after need not match, and the difference is the energy lost."
+      },
+      "keyPoints": [
+        { "zh": "动量守恒的条件是系统所受合外力为零", "en": "momentum is conserved when the net external force is zero" },
+        { "zh": "弹性碰撞：动能也守恒", "en": "in an elastic collision the kinetic energy is conserved too" },
+        { "zh": "质量小的碰质量大的会被弹回", "en": "a light body hitting a heavy one bounces back" }
+      ]
+    },
+    {
+      "id": "s-work",
+      "stage": "high",
+      "chapter": { "zh": "选择性必修二 · 动能定理", "en": "Optional 2 · The work–energy theorem" },
+      "title": { "zh": "功与动能的变化", "en": "Work and the change of kinetic energy" },
+      "formula": { "zh": "W = Fs，ΔEk = W合", "en": "W = Fs, ΔEk = W合" },
+      "family": "workEnergy",
+      "sliders": ["F", "s", "m", "v0"],
+      "values": { "F": 20, "s": 8, "m": 4, "v0": 2 },
+      "summary": {
+        "zh": "合外力做的功等于动能的变化：不用求时间就能求速度，这是它最大的好处。",
+        "en": "The work done by the net force equals the change in kinetic energy: it finds the speed without ever needing the time."
+      },
+      "keyPoints": [
+        { "zh": "W = Fs 要求力与位移同向（或用夹角公式）", "en": "W = Fs needs the force along the displacement (or use the angle formula)" },
+        { "zh": "W–s 图象的斜率就是合外力", "en": "the slope of the W-s graph is the net force" },
+        { "zh": "动能定理是从牛顿第二定律推出来的", "en": "the work–energy theorem follows from Newton's second law" }
+      ]
+    },
+    {
+      "id": "s-pendulum",
+      "stage": "high",
+      "chapter": { "zh": "选择性必修一 · 机械振动与机械能", "en": "Optional 1 · Oscillation and mechanical energy" },
+      "title": { "zh": "单摆与机械能守恒", "en": "The simple pendulum and conservation of energy" },
+      "formula": { "zh": "T = 2π√(L/g)", "en": "T = 2π√(L/g)" },
+      "family": "pendulum",
+      "sliders": ["L", "theta0"],
+      "values": { "L": 2, "theta0": 40 },
+      "summary": {
+        "zh": "单摆在摆动中动能和势能不断转化，但总量不变；周期只由摆长和当地重力加速度决定。",
+        "en": "A pendulum trades kinetic energy for potential energy while the total stays fixed; its period depends only on the length and the local gravity."
+      },
+      "keyPoints": [
+        { "zh": "摆长是悬点到摆球球心的距离", "en": "the length is measured to the centre of the bob" },
+        { "zh": "等时性：摆长相同的小角度摆动周期相同", "en": "isochronism: small swings of equal length have equal periods" },
+        { "zh": "摆到最高点速度为零，动能全部变成势能", "en": "at the highest point the speed is zero and all the kinetic energy is potential" }
+      ]
+    },
+    {
+      "id": "s-gas",
+      "stage": "high",
+      "chapter": { "zh": "选择性必修三 · 分子动理论", "en": "Optional 3 · The kinetic theory of gases" },
+      "title": { "zh": "分子运动与温度", "en": "Molecular motion and temperature" },
+      "formula": { "zh": "E_k = ½mv²（平均值）", "en": "E_k = ½mv² (average)" },
+      "family": "gasMolecules",
+      "sliders": ["T", "N"],
+      "values": { "T": 300, "N": 18 },
+      "summary": {
+        "zh": "温度是分子无规则运动剧烈程度的标志；温度升高，分子的平均动能变大，速度变快。",
+        "en": "Temperature measures how vigorous the random motion is; as it rises the average kinetic energy grows and the molecules move faster."
+      },
+      "keyPoints": [
+        { "zh": "单个分子的运动毫无规律，大量分子整体却有确定规律", "en": "one molecule moves unpredictably, yet the crowd behaves regularly" },
+        { "zh": "分子间距大所以气体容易被压缩", "en": "the large gaps make gases easy to compress" },
+        { "zh": "温度是大量分子的平均效果，不是单个分子的属性", "en": "temperature is an average over many molecules, not a property of any one of them" }
+      ]
+    }
+  ]
+}

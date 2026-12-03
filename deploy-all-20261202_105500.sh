@@ -97,6 +97,9 @@ for path in \
   hub/deploy/site-proxy.conf \
   hub/privacy.html \
   hub/shared/site-footer.js \
+  hub/shared/lab.js \
+  hub/shared/lab-render.js \
+  hub/shared/lab.css \
   hub/shared/module-progress.js \
   topic-app/topic-app/index.html \
   ham-exam/index.html \
@@ -107,11 +110,17 @@ for path in \
   physics/index.html \
   physics/js/physics.js \
   physics/data/physics.json \
+  physics/js/physics-lab-core.js \
+  physics/js/physics-lab.js \
+  physics/data/physics-lab.json \
   math/index.html \
   math/js/math.js \
   math/js/math-core.js \
   math/css/math.css \
   math/data/functions.json \
+  chemistry/js/chemistry-lab-core.js \
+  chemistry/js/chemistry-lab.js \
+  chemistry/data/chemistry-lab.json \
   nvidia-exam/index.html \
   nvidia-exam/css/style.css \
   nvidia-exam/js/app.js \
@@ -243,6 +252,15 @@ check_path /physics/
 check_path /physics/data/physics.json
 check_path /physics/js/physics-core.js
 check_path /physics/js/physics.js
+check_path /physics/data/physics-lab.json
+check_path /physics/js/physics-lab-core.js
+check_path /physics/js/physics-lab.js
+check_path /chemistry/data/chemistry-lab.json
+check_path /chemistry/js/chemistry-lab-core.js
+check_path /chemistry/js/chemistry-lab.js
+check_path /shared/lab.js
+check_path /shared/lab-render.js
+check_path /shared/lab.css
 check_path /math/
 check_path /math/data/functions.json
 check_path /math/js/math-core.js

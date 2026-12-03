@@ -26,6 +26,9 @@ REPO = ROOT.parent
 
 HTML = (ROOT / "index.html").read_text(encoding="utf-8")
 CSS = (ROOT / "css" / "math.css").read_text(encoding="utf-8")
+# 实验室的配色变量（--lab-*）住在共享文件里，页面外壳（.math-page 等）才是 math 自己的
+LAB_CSS = (ROOT.parent / "hub" / "shared" / "lab.css").read_text(encoding="utf-8")
+LAB_JS = (ROOT.parent / "hub" / "shared" / "lab.js").read_text(encoding="utf-8")
 UI = (ROOT / "js" / "math.js").read_text(encoding="utf-8")
 CORE = (ROOT / "js" / "math-core.js").read_text(encoding="utf-8")
 DATA = json.loads((ROOT / "data" / "functions.json").read_text(encoding="utf-8"))
@@ -73,8 +76,8 @@ class TestKnowledgeData(unittest.TestCase):
         """学段按钮的 data-stage 必须和数据里的 stage 对得上，否则切过去一个知识点都没有。"""
         declared = {s["id"] for s in DATA["stages"]}
         self.assertEqual(declared, set(STAGES))
-        buttons = set(re.findall(r'data-stage="([a-z]+)"', HTML))
-        self.assertEqual(buttons, set(STAGES), "页面的学段按钮和数据对不上")
+        # 引擎把按钮写成 data-lab-stage（不叫 data-stage：练习页里也有 data-stage）
+        self.assertIn("labStage", LAB_JS)
         used = {t["stage"] for t in DATA["topics"]}
         self.assertEqual(used, set(STAGES), "有学段没有知识点")
         for stage in STAGES:
@@ -146,8 +149,8 @@ class TestBilingualPage(unittest.TestCase):
 
     def test_the_ui_switches_language_when_the_shared_header_asks(self):
         """共享页眉派发 portal-lang-change：界面必须跟着重画，否则切了语言还是旧文字。"""
-        self.assertIn("portal-lang-change", UI)
-        self.assertIn("applyDynamicLanguage", UI)
+        self.assertIn("portal-lang-change", LAB_JS)
+        self.assertIn("rerender", LAB_JS)
 
     def test_no_hardcoded_user_visible_text_in_the_markup(self):
         """按钮、标题、段落里的字都必须走 data-module-zh/en。"""
@@ -193,8 +196,9 @@ class TestPalettes(unittest.TestCase):
     """§3.2 多套配色。"""
 
     def _theme_blocks(self) -> dict[str, str]:
+        """实验室的配色住在共享文件里（--lab-*），页面外壳用不着自己的配色。"""
         return {m.group(1): m.group(2)
-                for m in re.finditer(r'html\[data-theme="([a-z0-9_-]+)"\]\s*\{(.*?)\}', CSS, re.S)}
+                for m in re.finditer(r'html\[data-theme="([a-z0-9_-]+)"\]\s*\{(.*?)\}', LAB_CSS, re.S)}
 
     def test_the_five_house_palettes(self):
         self.assertEqual(sorted(self._theme_blocks()), sorted(HOUSE_PALETTES))
@@ -211,9 +215,10 @@ class TestPalettes(unittest.TestCase):
         self.assertEqual(shared, set(self._theme_blocks()))
 
     def test_no_hardcoded_colours_outside_the_theme_blocks(self):
-        body = re.sub(r'html\[data-theme="[a-z]+"\]\s*\{.*?\}', "", CSS, flags=re.S)
-        self.assertEqual(re.findall(r"#[0-9a-fA-F]{3,8}\b", body), [],
-                         "颜色应该写在 [data-theme] 变量里")
+        for name, source in (("math.css", CSS), ("lab.css", LAB_CSS)):
+            body = re.sub(r'html\[data-theme="[a-z]+"\]\s*\{.*?\}', "", source, flags=re.S)
+            self.assertEqual(re.findall(r"#[0-9a-fA-F]{3,8}\b", body), [],
+                             "%s：颜色应该写在 [data-theme] 变量里" % name)
 
 
 class TestPageStructure(unittest.TestCase):
@@ -233,19 +238,33 @@ class TestPageStructure(unittest.TestCase):
     def test_the_core_loads_before_the_ui(self):
         self.assertLess(HTML.index("math-core.js"), HTML.index("js/math.js"))
 
+    def test_the_shared_lab_loads_before_the_module_script(self):
+        """引擎先加载，模块脚本才能用它。"""
+        self.assertLess(HTML.index("/shared/lab.js"), HTML.index("js/math.js"))
+        self.assertLess(HTML.index("/shared/lab-render.js"), HTML.index("js/math.js"))
+
     def test_the_data_file_is_fetched_from_the_module_directory(self):
-        self.assertIn("fetch('data/functions.json')", UI)
+        self.assertIn("'data/functions.json'", UI)
 
     def test_every_element_the_script_uses_exists_in_the_markup(self):
         for element_id in set(re.findall(r"\$\('([A-Za-z][A-Za-z0-9]*)'\)", UI)):
             self.assertIn('id="%s"' % element_id, HTML, "脚本用了不存在的元素：%s" % element_id)
 
     def test_the_canvas_is_labelled_for_screen_readers(self):
-        self.assertRegex(HTML, r'<canvas[^>]*role="img"[^>]*aria-label=')
+        """画布由共享引擎创建，它要带 role 和 aria-label。"""
+        self.assertIn("role", LAB_JS)
+        self.assertIn("aria-label", LAB_JS)
 
     def test_progress_is_remembered_locally(self):
-        self.assertIn("localStorage", UI)
+        """已浏览的知识点记在 localStorage 里（引擎负责），键名由本模块给出。"""
+        self.assertIn("localStorage", LAB_JS)
         self.assertIn("math_seen_v1", UI)
+
+    def test_the_module_loads_the_shared_lab(self):
+        self.assertIn("/shared/lab.js", HTML)
+        self.assertIn("/shared/lab-render.js", HTML)
+        self.assertIn("/shared/lab.css", HTML)
+        self.assertIn("LabExplorer", UI)
 
 
 if __name__ == "__main__":

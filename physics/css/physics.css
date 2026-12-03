@@ -79,3 +79,10 @@ button{font:inherit;color:inherit}
 .order-sequence{display:grid;gap:8px;margin:0;padding:0;list-style:none}
 .order-slot .answer-option{width:100%;background:var(--phys-surface-2)}
 @media(max-width:560px){.answer-options.is-numeric{flex-wrap:wrap}.numeric-input{flex-basis:100%}.numeric-submit{flex:1}.order-pool{grid-template-columns:1fr}}
+
+/* ---------- 视图切换：做题 ⇄ 图形演示 ---------- */
+.view-switch{display:inline-flex;gap:5px;margin:16px 0 4px;padding:4px;border:1px solid var(--phys-line);border-radius:10px;background:var(--phys-surface)}
+.view-switch button{min-height:38px;padding:7px 18px;border:0;border-radius:7px;background:transparent;color:var(--phys-muted);font:inherit;font-size:13px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.view-switch button[aria-pressed="true"]{background:var(--phys-accent);color:var(--phys-accent-ink)}
+.view-switch button:hover{color:var(--phys-accent)}
+.view-switch button[aria-pressed="true"]:hover{color:var(--phys-accent-ink)}

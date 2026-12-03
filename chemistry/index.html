@@ -8,6 +8,7 @@
 <title>化学探秘 · Chem Quest</title>
 <meta name="description" content="按学段练习元素、化学式、反应配平和溶液计算。">
 <link rel="stylesheet" href="/shared/module-header.css">
+<link rel="stylesheet" href="/shared/lab.css">
 <link rel="stylesheet" href="css/chemistry.css">
 </head>
 <body>
@@ -38,6 +39,15 @@
     </div>
   </section>
 
+  <!-- 两种看法：做题（默认）和图形演示 -->
+  <nav class="view-switch" id="viewSwitch" aria-label="视图切换">
+    <button type="button" data-view="quiz" aria-pressed="true"
+            data-module-zh="做题" data-module-en="Quiz">做题</button>
+    <button type="button" data-view="lab" aria-pressed="false"
+            data-module-zh="图形演示" data-module-en="Visual lab">图形演示</button>
+  </nav>
+
+  <div id="chemQuizView">
   <section class="practice-controls" aria-label="Practice controls">
     <div class="control-row">
       <span class="control-label" data-module-zh="学习阶段" data-module-en="LEVEL">学习阶段</span>
@@ -95,6 +105,12 @@
       </p>
     </aside>
   </section>
+  </div>
+
+  <!-- 图形演示：清单 + 图形 + 滑块 + 结论（共享 /shared/lab.js） -->
+  <div id="chemLabView" hidden>
+    <div id="chemLab"></div>
+  </div>
 
   <footer class="chem-footer">
     <span data-module-zh="化学探秘 · 用好奇心做实验" data-module-en="Chem Quest · Stay curious">化学探秘 · 用好奇心做实验</span>
@@ -104,8 +120,12 @@
 <script src="/shared/module-header.js"></script>
 <script src="/word-puzzle/js/tracker.js"></script>
 <script src="/shared/module-progress.js?v=39535ddd"></script>
+<script src="/shared/lab-render.js"></script>
+<script src="/shared/lab.js"></script>
 <script src="js/chemistry-core.js"></script>
 <script src="js/chemistry.js"></script>
+<script src="js/chemistry-lab-core.js"></script>
+<script src="js/chemistry-lab.js"></script>
 <script src="/shared/site-footer.js?v=9d9c1f36"></script>
 </body>
 </html>

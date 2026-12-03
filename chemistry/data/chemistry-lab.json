@@ -1,0 +1,350 @@
+{
+  "stages": [
+    { "id": "junior", "zh": "初中", "en": "Middle school" },
+    { "id": "high", "zh": "高中", "en": "High school" }
+  ],
+  "topics": [
+    {
+      "id": "c-atom",
+      "stage": "junior",
+      "chapter": { "zh": "九年级上册 · 分子和原子", "en": "Grade 9 · Molecules and atoms" },
+      "title": { "zh": "原子的结构与核外电子排布", "en": "The structure of the atom and its shells" },
+      "formula": { "zh": "电子层排布：2、8、8、18…", "en": "Shell structure: 2, 8, 8, 18…" },
+      "family": "atomShell",
+      "sliders": ["Z"],
+      "values": { "Z": 8 },
+      "summary": {
+        "zh": "原子由原子核和核外电子组成；核内质子数决定元素的种类，核外电子排布决定化学性质。",
+        "en": "An atom has a nucleus and electrons; the number of protons decides which element it is, and the shell structure decides how it behaves."
+      },
+      "keyPoints": [
+        { "zh": "最外层电子数不超过 8（第一层不超过 2）", "en": "the outer shell holds at most 8 electrons (2 in the first shell)" },
+        { "zh": "最外层电子数决定化学性质：稀有气体为 8 个很稳定", "en": "the outer shell decides the chemistry: a full shell of 8 is very stable" },
+        { "zh": "质子数 = 核电荷数 = 核外电子数 = 原子序数", "en": "protons = nuclear charge = electrons = atomic number" }
+      ]
+    },
+    {
+      "id": "c-bond",
+      "stage": "junior",
+      "chapter": { "zh": "九年级上册 · 化学键与物质构成", "en": "Grade 9 · Chemical bonds" },
+      "title": { "zh": "离子化合物与共价化合物", "en": "Ionic and covalent compounds" },
+      "formula": { "zh": "NaCl（离子键）与 H₂O（共价键）", "en": "NaCl (ionic) and H₂O (covalent)" },
+      "family": "bonding",
+      "sliders": ["type"],
+      "values": { "type": "ionic" },
+      "summary": {
+        "zh": "活泼金属与活泼非金属形成离子化合物；两个非金属原子共用电子对形成共价化合物。",
+        "en": "Reactive metals and non-metals form ionic compounds; two non-metals share electron pairs to form covalent ones."
+      },
+      "keyPoints": [
+        { "zh": "离子化合物由离子构成，共价化合物由分子构成", "en": "ionic compounds are built from ions, covalent ones from molecules" },
+        { "zh": "离子化合物能溶于水且水溶液能导电", "en": "ionic compounds dissolve in water and their solutions conduct" },
+        { "zh": "共价化合物难溶于水", "en": "covalent compounds rarely dissolve in water" }
+      ]
+    },
+    {
+      "id": "c-mass",
+      "stage": "junior",
+      "chapter": { "zh": "五单元 · 质量守恒定律", "en": "Unit 5 · The law of conservation of mass" },
+      "title": { "zh": "质量守恒定律的微观解释", "en": "Why mass is conserved: the particle view" },
+      "formula": { "zh": "反应前后原子种类和数目不变", "en": "the same atoms before and after" },
+      "family": "massConservation",
+      "sliders": ["mode"],
+      "values": { "mode": "react" },
+      "summary": {
+        "zh": "化学反应只是原子重新组合，所以反应前后总质量不变。",
+        "en": "A reaction only rearranges atoms, so the total mass before and after is the same."
+      },
+      "keyPoints": [
+        { "zh": "原子是化学变化中的最小粒子", "en": "the atom is the smallest particle in a chemical change" },
+        { "zh": "一切化学反应都遵守质量守恒定律", "en": "every chemical reaction obeys the law" },
+        { "zh": "有气体参加的反应要在密闭容器中验证", "en": "reactions involving a gas must be done in a closed vessel" }
+      ]
+    },
+    {
+      "id": "c-solubility",
+      "stage": "junior",
+      "chapter": { "zh": "九年级下册 · 溶液", "en": "Grade 9 · Solutions" },
+      "title": { "zh": "固体物质的溶解度曲线", "en": "The solubility curve of a solid" },
+      "formula": { "zh": "S = 饱和溶液里每 100 g 水所溶解的质量 (g)", "en": "S = grams dissolved per 100 g of water" },
+      "family": "solubility",
+      "sliders": ["T"],
+      "values": { "T": 40 },
+      "summary": {
+        "zh": "大多数固体的溶解度随温度升高而增大；曲线上每一点对应一个饱和溶液。",
+        "en": "For most solids the solubility grows with temperature; every point on the curve is a saturated solution."
+      },
+      "keyPoints": [
+        { "zh": "溶解度必须指明温度", "en": "the temperature must always be stated" },
+        { "zh": "大多数固体曲线上升，Ca(OH)₂ 曲线下降", "en": "most curves rise; calcium hydroxide is the exception" },
+        { "zh": "结晶方法：蒸发结晶（溶解度受温度影响小）、冷却热饱和溶液（影响大）", "en": "crystallise by evaporating, or by cooling a hot saturated solution" }
+      ]
+    },
+    {
+      "id": "c-ph",
+      "stage": "junior",
+      "chapter": { "zh": "九年级下册 · 酸碱盐", "en": "Grade 9 · Acids, bases and salts" },
+      "title": { "zh": "溶液的酸碱性与 pH", "en": "Acidity, alkalinity and pH" },
+      "formula": { "zh": "pH < 7 酸性；pH = 7 中性；pH > 7 碱性", "en": "pH < 7 acidic; = 7 neutral; > 7 alkaline" },
+      "family": "phScale",
+      "sliders": ["pH"],
+      "values": { "pH": 3 },
+      "summary": {
+        "zh": "用指示剂判断酸碱性，用 pH 精确表示酸碱性的强弱。",
+        "en": "Indicators show whether a solution is acid or alkali; the pH says how strongly."
+      },
+      "keyPoints": [
+        { "zh": "石蕊遇酸变红、遇碱变蓝", "en": "litmus turns red in acids and blue in alkalis" },
+        { "zh": "pH 每差一个单位，氢离子浓度相差 10 倍", "en": "one pH unit means a tenfold change in hydrogen ion concentration" },
+        { "zh": "稀释酸性溶液 pH 变大，但不会超过 7", "en": "diluting an acid raises the pH without going past 7" }
+      ]
+    },
+    {
+      "id": "c-titration",
+      "stage": "high",
+      "chapter": { "zh": "高中 · 酸碱中和滴定", "en": "High school · Acid–base titration" },
+      "title": { "zh": "中和滴定曲线与指示剂选择", "en": "The titration curve and choosing an indicator" },
+      "formula": { "zh": "强酸 + 强碱：C(H⁺) = c(OH⁻)", "en": "strong acid + strong base: C(H⁺) = c(OH⁻)" },
+      "family": "titration",
+      "sliders": ["V"],
+      "values": { "V": 20 },
+      "summary": {
+        "zh": "滴定时 pH 变化最剧烈的阶段叫「突跃」，指示剂要选变色范围落在突跃里的。",
+        "en": "The sharpest change of pH is the jump; the indicator must change colour inside that jump."
+      },
+      "keyPoints": [
+        { "zh": "酸碱中和反应的实质是 H⁺ + OH⁻ = H₂O", "en": "the essence of neutralisation is H⁺ + OH⁻ = H₂O" },
+        { "zh": "酚酞变色范围 8.2~10.0，甲基橙 3.1~4.4", "en": "phenolphthalein changes at 8.2–10.0, methyl orange at 3.1–4.4" },
+        { "zh": "强酸滴定强碱用酚酞，弱酸滴定强碱用甲基橙", "en": "phenolphthalein for strong acid into strong base, methyl orange when the acid is weak" }
+      ]
+    },
+    {
+      "id": "c-rate",
+      "stage": "junior",
+      "chapter": { "zh": "九年级上册 · 分子运动与化学变化", "en": "Grade 9 · Molecular motion and chemical change" },
+      "title": { "zh": "影响化学反应速率的因素", "en": "What makes a reaction faster" },
+      "formula": { "zh": "v = Δc / Δt", "en": "v = Δc / Δt" },
+      "family": "rateCurve",
+      "sliders": ["c", "T"],
+      "values": { "c": 1, "T": 40 },
+      "summary": {
+        "zh": "浓度越大、温度越高，反应越快；催化剂能大幅加快反应。",
+        "en": "Higher concentrations and temperatures make reactions faster; a catalyst speeds them up considerably."
+      },
+      "keyPoints": [
+        { "zh": "温度每升高 10 °C，速率约增大到 2~4 倍", "en": "each 10 °C rise roughly doubles or triples the rate" },
+        { "zh": "催化剂改变速率但不改变生成物", "en": "a catalyst changes the rate, not the products" },
+        { "zh": "固体表面积越大反应越快（磨碎的面粉）", "en": "a larger surface area speeds things up (flour, ground up)" }
+      ]
+    },
+    {
+      "id": "c-metal",
+      "stage": "junior",
+      "chapter": { "zh": "九年级下册 · 金属", "en": "Grade 9 · Metals" },
+      "title": { "zh": "金属活动性顺序与置换反应", "en": "The activity series and displacement reactions" },
+      "formula": { "zh": "K Ca Na Mg Al Zn Fe Sn Pb (H) Cu Hg Ag Pt Au", "en": "K Ca Na Mg Al Zn Fe Sn Pb (H) Cu Hg Ag Pt Au" },
+      "family": "metalActivity",
+      "sliders": ["metal"],
+      "values": { "metal": 0 },
+      "summary": {
+        "zh": "排在前面的金属能把排在后面的金属从其盐溶液中置换出来。",
+        "en": "A metal earlier in the series displaces a later one from its salt solution."
+      },
+      "keyPoints": [
+        { "zh": "排在氢前面的金属能置换出稀酸里的氢", "en": "metals before hydrogen displace hydrogen from dilute acids" },
+        { "zh": "铁参与置换反应生成的是亚铁（+2 价），不是 +3 价", "en": "iron forms Fe²⁺, not Fe³⁺, in displacement reactions" },
+        { "zh": "铜排在氢后面，所以铜不能置换出稀酸里的氢", "en": "copper sits after hydrogen, so it cannot displace hydrogen from acids" }
+      ]
+    },
+    {
+      "id": "c-redox",
+      "stage": "high",
+      "chapter": { "zh": "高中 · 氧化还原反应", "en": "High school · Redox reactions" },
+      "title": { "zh": "氧化还原与电子的转移", "en": "Redox reactions and the transfer of electrons" },
+      "formula": { "zh": "化合价升高失电子（被氧化）；降低得电子（被还原）", "en": "a rising oxidation state means losing electrons; a falling one means gaining them" },
+      "family": "redox",
+      "sliders": ["n"],
+      "values": { "n": 2 },
+      "summary": {
+        "zh": "判断氧化还原反应只看电子的得失（化合价变化），不看有没有氧参加。",
+        "en": "A redox reaction is judged by the change in oxidation state, not by whether oxygen takes part."
+      },
+      "keyPoints": [
+        { "zh": "失电子的作还原剂，得电子的作氧化剂", "en": "the substance losing electrons is the reducing agent, the one gaining them the oxidising agent" },
+        { "zh": "升失氧、降得还（口诀）", "en": "rising means losing and oxidising; falling means gaining and reducing" },
+        { "zh": "电子守恒：得电子总数 = 失电子总数", "en": "the electrons gained equal the electrons lost" }
+      ]
+    },
+    {
+      "id": "s-periodic-law",
+      "stage": "high",
+      "chapter": { "zh": "选择性必修一 · 物质结构与性质", "en": "Optional 1 · Structure and properties" },
+      "title": { "zh": "元素周期律：原子半径与电负性", "en": "Periodic trends: atomic radius and electronegativity" },
+      "formula": { "zh": "同周期半径减小、同主族半径增大", "en": "the radius shrinks across a period and grows down a group" },
+      "family": "periodicTrend",
+      "sliders": ["group", "period"],
+      "values": { "group": 1, "period": 2 },
+      "summary": {
+        "zh": "同周期从左到右原子半径减小、电负性增大；同主族从上到下原子半径增大。",
+        "en": "Across a period the radius shrinks and the electronegativity grows; down a group the radius grows."
+      },
+      "keyPoints": [
+        { "zh": "原因：核电荷数增大而电子层数不变，电子被拉得更紧", "en": "the reason: more nuclear charge with the same number of shells pulls the electrons in" },
+        { "zh": "金属性：同周期减弱、同主族增强", "en": "metallic character: it fades across a period and grows down a group" },
+        { "zh": "电负性差值大的成键偏向电负性大的原子（极性共价键）", "en": "in a polar bond the electrons are pulled towards the more electronegative atom" }
+      ]
+    },
+    {
+      "id": "s-equilibrium",
+      "stage": "high",
+      "chapter": { "zh": "选择性必修一 · 化学反应与能量", "en": "Optional 1 · Reactions and energy" },
+      "title": { "zh": "化学平衡与勒夏特列原理", "en": "Chemical equilibrium and Le Chatelier's principle" },
+      "formula": { "zh": "v正 = v逆 → 动态平衡", "en": "forward rate = reverse rate: a dynamic equilibrium" },
+      "family": "equilibrium",
+      "sliders": ["shift", "progress"],
+      "values": { "shift": 1, "progress": 50 },
+      "summary": {
+        "zh": "改变影响平衡的条件，平衡就向能减弱这种改变的方向移动。",
+        "en": "Change a condition that affects the equilibrium and it shifts to oppose that change."
+      },
+      "keyPoints": [
+        { "zh": "平衡是动态的：正逆反应仍在进行", "en": "the equilibrium is dynamic: both reactions keep going" },
+        { "zh": "催化剂同等程度加快正逆反应，平衡不移动", "en": "a catalyst speeds up both sides equally, so nothing shifts" },
+        { "zh": "常数只随温度改变", "en": "the equilibrium constant changes only with temperature" }
+      ]
+    },
+    {
+      "id": "s-galvanic",
+      "stage": "high",
+      "chapter": { "zh": "选择性必修一 · 化学反应与能量", "en": "Optional 1 · Reactions and energy" },
+      "title": { "zh": "原电池：电子的定向移动", "en": "The galvanic cell: electrons moving one way" },
+      "formula": { "zh": "E = E正 − E负", "en": "E = E+ − E−" },
+      "family": "galvanicCell",
+      "sliders": ["E1", "E2", "salt"],
+      "values": { "E1": 0.8, "E2": -0.3, "salt": "NaCl" },
+      "summary": {
+        "zh": "较活泼的金属作负极失电子，电子经外电路流向正极，化学能变成电能。",
+        "en": "The more reactive metal is the anode and loses electrons; they travel through the external circuit to the cathode, turning chemical energy into electrical energy."
+      },
+      "keyPoints": [
+        { "zh": "负极：失电子、被氧化", "en": "the anode loses electrons and is oxidised" },
+        { "zh": "正极：得电子、被还原", "en": "the cathode gains electrons and is reduced" },
+        { "zh": "电解质溶液的作用是提供自由移动的离子", "en": "the electrolyte supplies the free-moving ions" }
+      ]
+    },
+    {
+      "id": "s-organic",
+      "stage": "high",
+      "chapter": { "zh": "选择性必修三 · 有机化合物的结构与性质", "en": "Optional 3 · Organic structures" },
+      "title": { "zh": "甲烷、乙烯、苯的结构", "en": "The structures of methane, ethene and benzene" },
+      "formula": { "zh": "CH₄（正四面体）、C₂H₄（平面）、C₆H₆（平面正六边形）", "en": "CH₄ (tetrahedron), C₂H₄ (planar), C₆H₆ (planar hexagon)" },
+      "family": "organicStructures",
+      "sliders": ["molecule"],
+      "values": { "molecule": "CH4" },
+      "summary": {
+        "zh": "碳原子的成键方式不同，分子的空间结构和性质就完全不同。",
+        "en": "Because carbon bonds in different ways, the shapes and the properties of these molecules are completely different."
+      },
+      "keyPoints": [
+        { "zh": "甲烷只能取代，乙烯容易加成，苯难取代易取代", "en": "methane only substitutes, ethene readily adds, benzene resists substitution yet undergoes it" },
+        { "zh": "乙烯能使溴水和酸性高锰酸钾褪色，苯不能", "en": "ethene decolourises bromine water and permanganate; benzene does not" },
+        { "zh": "苯的碳碳键完全等同，是介于单键和双键之间的独特键", "en": "all the carbon–carbon bonds in benzene are equivalent" }
+      ]
+    },
+    {
+      "id": "s-mole",
+      "stage": "high",
+      "chapter": { "zh": "必修第一册 · 物质的量", "en": "Compulsory 1 · Amount of substance" },
+      "title": { "zh": "摩尔与粒子数", "en": "The mole and the number of particles" },
+      "formula": { "zh": "n = m/M = N/Nₐ，Nₐ = 6.02×10²³ mol⁻¹", "en": "n = m/M = N/Nₐ, with Nₐ = 6.02×10²³ mol⁻¹" },
+      "family": "mole",
+      "sliders": ["n", "mass"],
+      "values": { "n": 1.5, "mass": 54 },
+      "summary": {
+        "zh": "物质的量是把宏观质量跟微观粒子数联系起来的桥梁。",
+        "en": "The amount of substance is the bridge between a macroscopic mass and a number of microscopic particles."
+      },
+      "keyPoints": [
+        { "zh": "1 mol 任何微粒都是 6.02×10²³ 个", "en": "one mole of anything is 6.02×10²³ particles" },
+        { "zh": "摩尔质量在数值上等于相对原子质量（单位 g/mol）", "en": "the molar mass equals the relative atomic mass in value, in g/mol" },
+        { "zh": "气体摩尔体积约 22.4 L/mol（标准状况）", "en": "the molar volume of a gas is about 22.4 L/mol at standard conditions" }
+      ]
+    },
+    {
+      "id": "s-enthalpy",
+      "stage": "high",
+      "chapter": { "zh": "必修第二册 · 化学反应与能量", "en": "Compulsory 2 · Reactions and energy" },
+      "title": { "zh": "反应热与盖斯定律", "en": "Enthalpy of reaction and Hess's law" },
+      "formula": { "zh": "ΔH = H(生成物) − H(反应物)", "en": "ΔH = H(products) − H(reactants)" },
+      "family": "enthalpy",
+      "sliders": ["dH", "Ea"],
+      "values": { "dH": -150, "Ea": 120 },
+      "summary": {
+        "zh": "放热反应 ΔH < 0，吸热反应 ΔH > 0；反应热只由始态和末态决定。",
+        "en": "Exothermic means ΔH < 0 and endothermic means ΔH > 0; the enthalpy change depends only on the start and the end."
+      },
+      "keyPoints": [
+        { "zh": "盖斯定律：反应热可以相加，总反应热等于各步之和", "en": "Hess's law: the heats of reaction add up" },
+        { "zh": "催化剂降低活化能，但不改变 ΔH", "en": "a catalyst lowers the activation energy without changing ΔH" },
+        { "zh": "△H 和 △H₁ 都是状态函数，与变化过程无关", "en": "both ΔH and ΔH₁ are state functions, independent of the path" }
+      ]
+    },
+    {
+      "id": "s-crystal",
+      "stage": "high",
+      "chapter": { "zh": "选择性必修二 · 物质结构与性质", "en": "Optional 2 · Structure and properties" },
+      "title": { "zh": "晶胞与晶体类型", "en": "Unit cells and the types of crystal" },
+      "formula": { "zh": "NaCl 晶胞；金刚石为共价晶体", "en": "the NaCl unit cell; diamond is an atomic crystal" },
+      "family": "crystal",
+      "sliders": ["type"],
+      "values": { "type": "nacl" },
+      "summary": {
+        "zh": "晶胞是描述晶体结构的基本单元；离子晶体靠静电作用，共价晶体靠共价键。",
+        "en": "A unit cell is the basic building block; ionic crystals are held by electrostatic forces, atomic ones by covalent bonds."
+      },
+      "keyPoints": [
+        { "zh": "均摊法：一个晶胞实际含有的粒子数", "en": "the sharing rule: how many particles a cell really contains" },
+        { "zh": "离子晶体熔点较高、固态不导电、熔融或水溶液导电", "en": "ionic crystals melt high, do not conduct when solid, but do when molten or dissolved" },
+        { "zh": "共价晶体熔点很高、硬度大", "en": "atomic crystals have very high melting points and are very hard" }
+      ]
+    },
+    {
+      "id": "s-ionization",
+      "stage": "high",
+      "chapter": { "zh": "选择性必修一 · 水溶液中的离子反应", "en": "Optional 1 · Ionic reactions in solution" },
+      "title": { "zh": "电解质在水中的电离", "en": "How electrolytes dissociate in water" },
+      "formula": { "zh": "NaCl = Na⁺ + Cl⁻", "en": "NaCl = Na⁺ + Cl⁻" },
+      "family": "ionization",
+      "sliders": ["solute"],
+      "values": { "solute": "NaCl" },
+      "summary": {
+        "zh": "酸、碱、盐在水里电离出自由移动的离子，这就是它们的水溶液能导电的原因。",
+        "en": "Acids, bases and salts split into free-moving ions in water, which is why their solutions conduct."
+      },
+      "keyPoints": [
+        { "zh": "强电解质在水中完全电离，弱电解质部分电离", "en": "strong electrolytes dissociate completely, weak ones only partly" },
+        { "zh": "溶液导电的前提是有自由移动的离子", "en": "a solution conducts only if it has free-moving ions" },
+        { "zh": "离子反应的条件：溶液中、且能生成沉淀、气体或水", "en": "an ionic reaction needs a solution and must form a precipitate, a gas or water" }
+      ]
+    },
+    {
+      "id": "s-periodic-table",
+      "stage": "high",
+      "chapter": { "zh": "必修第一册 · 物质结构与元素周期律", "en": "Compulsory 1 · Structure and periodicity" },
+      "title": { "zh": "元素周期表的结构", "en": "The layout of the periodic table" },
+      "formula": { "zh": "Z = 质子数 = 原子序数", "en": "Z = number of protons = atomic number" },
+      "family": "periodicTable",
+      "sliders": ["Z"],
+      "values": { "Z": 8 },
+      "summary": {
+        "zh": "按原子序数递增排列，电子层数等于周期数，最外层电子数决定族序数。",
+        "en": "Elements are laid out by increasing atomic number; the number of shells gives the period and the outer shell gives the group."
+      },
+      "keyPoints": [
+        { "zh": "7 个周期、16 个族（0~18 族）", "en": "seven periods and sixteen groups (numbered 0 to 18)" },
+        { "zh": "周期表中原子序数是连续的，没有空缺", "en": "the atomic numbers in the table run continuously with no gaps" },
+        { "zh": "最右列是稀有气体，最活泼的金属在左下角", "en": "the noble gases are far right and the most reactive metal sits lower left" }
+      ]
+    }
+  ]
+}

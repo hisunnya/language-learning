@@ -390,6 +390,8 @@ class TestDeployment(unittest.TestCase):
         for path in ("/chemistry/", "/chemistry/data/chemistry.json", "/physics/",
                      "/physics/data/physics.json", "/physics/js/physics-core.js", "/ham/",
                      "/topics/", "/math/", "/math/data/functions.json", "/math/js/math.js",
+                     "/physics/data/physics-lab.json", "/chemistry/data/chemistry-lab.json",
+                     "/shared/lab.js", "/shared/lab-render.js", "/shared/lab.css",
                      "/nvidia-exam/", "/nvidia-exam/data/bank.json",
                      "/word-puzzle/api/health"):
             self.assertIn(path, text)

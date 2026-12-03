@@ -1441,6 +1441,11 @@
     sample: sample,
     rootsInRange: rootsInRange,
     quadraticRoots: quadraticRoots,
+    /* 取某个函数族的参数表（滑块要用） */
+    params: function (family) {
+      var spec = FAMILIES[family];
+      return spec ? spec.params : [];
+    },
     /* 取某个函数族的默认参数 */
     defaults: function (family) {
       var spec = FAMILIES[family];

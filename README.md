@@ -11,9 +11,9 @@
 | [`word-puzzle/`](word-puzzle/) | **词境 Lexica**：英语词汇游戏。四种玩法——中英配对、单词大比拼（拼写）、翻译排排坐（连词成句 + 朗读录音 + 本地语音识别）、动词猎手（拖动动词填空）；人教版 PEP 初中 + 高中内置词库；老师（多租户）管理学生、题库、标签；成绩、访问记录、积分榜（周榜）、奖状徽章；单文件离线页；`/word-puzzle/` 要登录，`/words/` 是免登录的公开版（只有初中、高中配对） | Python 标准库 + SQLite + 原生 JS（无构建），nginx |
 | [`topic-app/`](topic-app/) | **每日话题 Daily Topics**：适合初中水平的家庭话题讨论，随机抽题 + 参考方向 + 历史记录 | 纯前端，零依赖，localStorage |
 | [`ham-exam/`](ham-exam/) | **无线电执照 Ham Exam**：业余无线电台操作技术能力验证 · 模拟考试系统（1375 道真题题库） | 纯前端，零依赖，localStorage |
-| [`chemistry/`](chemistry/) | **化学探秘 Chem Quest**：初中元素配对、高中反应配平、大学溶液推理；选择、数值填空、配对、排序、找错七种题型 | 纯前端，零依赖，localStorage |
+| [`chemistry/`](chemistry/) | **化学探秘 Chem Quest**：初中元素配对、高中反应配平、大学溶液推理；选择、数值填空、配对、排序、找错七种题型。另有**图形演示**：18 个初中高中化学知识点（原子结构、化学键、平衡、电化学、滴定、晶胞）可拖滑块、可播放动画 | 纯前端，零依赖，localStorage |
 | [`nvidia-exam/`](nvidia-exam/) | **NVIDIA 认证模拟考试 NVIDIA Exam**：NCA-AIIO（AI 基础设施与运维）模拟考试，按官方大纲三知识域比例组卷、计时答题卡、错题本；中英双语题库 | 纯前端，零依赖，localStorage |
-| [`physics/`](physics/) | **物理探秘 Phys Quest**：初中量与单位、高中公式速算、大学概念辨析；公式题参数化出题，错误选项来自典型错误；选择、数值填空、配对、量级排序、找错七种题型，答完附解题步骤 | 纯前端，零依赖，localStorage |
+| [`physics/`](physics/) | **物理探秘 Phys Quest**：初中量与单位、高中公式速算、大学概念辨析；公式题参数化出题，错误选项来自典型错误；选择、数值填空、配对、量级排序、找错七种题型，答完附解题步骤。另有**图形演示**：21 个初中高中物理知识点（运动、力、能、波、光、电、原子物理）可拖滑块、可播放动画 | 纯前端，零依赖，localStorage |
 | [`math/`](math/) | **数学探微 Math Quest**：初中、高中的函数与几何知识点一次收齐（正比例、一次、二次、反比例、幂、指数、对数、分段、复合、反函数、三角、导数，以及勾股、圆周角、垂径定理、切线、相似、旋转、圆锥曲线，还有三个动点专题）；拖动滑块改变参数，抛物线、双曲线、圆、动点当场跟着变，顶点、交点、单调区间、取值范围实时算给你看 | 纯前端，零依赖，localStorage |
 
 > 产品现在叫**词境 Lexica**，目录名 `word-puzzle/` 保持不变（改了会打断服务器上
@@ -56,8 +56,12 @@ language-learning/
 │   ├── css/hub.css                        # 五套配色（[data-theme]）
 │   ├── js/hub.js                          # 中英切换 + 配色切换
 │   ├── js/config.js                       # 三个子站的地址（部署时改这里）
+│   ├── shared/module-header.css           # 各模块共用的页眉、配色切换
+│   ├── shared/lab.js + lab-render.js      # 「可视化实验室」的公共引擎与画布渲染器
+│   ├── shared/lab.css                     # 实验室版式与五套配色（--lab-*）
 │   ├── deploy/                            # nginx 配置、整体部署脚本 + 部署说明
-│   └── tests/test_hub.py                  # 样式规范测试
+│   ├── tests/test_hub.py                  # 样式规范测试
+│   └── tests/test_lab.py                  # 实验室的规范测试（配色、类名前缀、三个学科的挂载）
 ├── word-puzzle/                           # 词境 Lexica（网站版）
 │   ├── README.md                          # 详细文档
 │   ├── run.sh                              # 一键起本地服务

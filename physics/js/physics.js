@@ -341,6 +341,27 @@
   // 给测试用：读出当前题目，界面逻辑本身不依赖它
   window.PhysicsQuiz = { current: function () { return state.question; }, summary: practiceSummary };
 
+  /* 视图切换：做题（默认）⇄ 图形演示。
+   * 图形演示那部分在 js/physics-lab.js 里，这里只管显示哪一个。 */
+  function initViewSwitch() {
+    var switcher = $('viewSwitch');
+    if (!switcher) return;
+    var quiz = $('physQuizView');
+    var lab = $('physLabView');
+    switcher.querySelectorAll('[data-view]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        var isLab = button.dataset.view === 'lab';
+        switcher.querySelectorAll('[data-view]').forEach(function (other) {
+          other.setAttribute('aria-pressed', String(other === button));
+        });
+        quiz.hidden = isLab;
+        lab.hidden = !isLab;
+        /* 切换后画布要按新宽度重画一次 */
+        window.dispatchEvent(new Event('resize'));
+      });
+    });
+  }
+
   fetch('data/physics.json').then(function (response) {
     if (!response.ok) throw new Error('Physics data failed to load');
     return response.json();
@@ -357,6 +378,7 @@
     if (langButton) langButton.addEventListener('click', function () { setTimeout(applyDynamicLanguage, 0); });
     renderQuantities();
     renderQuestion();
+    initViewSwitch();
     startReporting();
   }).catch(function (error) {
     $('questionTitle').textContent = copy().loadFailed;

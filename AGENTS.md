@@ -300,8 +300,8 @@ language-learning/
 ├── topic-app/              # 每日话题 Daily Topics —— 初中生家庭讨论
 ├── ham-exam/               # 无线电执照 Ham Exam —— 业余无线电模拟考试
 ├── chemistry/              # 化学探秘 Chem Quest —— 分龄化学练习
-├── physics/                # 物理探秘 Phys Quest —— 分龄物理练习
-├── math/                   # 数学探微 Math Quest —— 函数可视化学习
+├── physics/                # 物理探秘 Phys Quest —— 分龄物理练习 + 图形演示
+├── math/                   # 数学探微 Math Quest —— 函数与几何可视化学习
 └── nvidia-exam/            # NVIDIA 认证模拟考试 —— NCA-AIIO 刷题
 ```
 
@@ -737,3 +737,58 @@ and 570 study guides. The rules live in the module itself, not in the shared bac
   swatch picker, the site footer. The page keeps the per-exam state in `localStorage`
   (`nx_state`, `nx_exam`); question ids are namespaced per exam (`<exam id>:<question id>`)
   because every certification numbers its questions from 1.
+
+### 9.8 The shared visual lab (`hub/shared/lab.*`)
+
+Three modules show the same kind of thing — a topic list on the left, a figure on the right, and
+sliders that move it: `math/` (functions and geometry), `physics/` and `chemistry/` (their
+「图形演示」view). They share one implementation, so a change to the layout or the canvas is made
+once, in `hub/shared/`:
+
+| File | What it is |
+|---|---|
+| `hub/shared/lab.js` | The explorer: topic list (grouped by chapter, searchable, filtered by stage), slider deck, fact list, key points, language/palette reactivity, and the animation loop. |
+| `hub/shared/lab-render.js` | The canvas renderer. A *scene* says what to draw; the renderer draws it. |
+| `hub/shared/lab.css` | The layout and the five house palettes under the `--lab-*` variable names. |
+
+**A module joins by supplying three things** — the data (a JSON file of knowledge points), the
+scene function, and the copy:
+
+```js
+window.LabExplorer({
+  dataUrl: 'data/physics-lab.json',
+  storageKey: 'physics_lab_seen_v1',
+  copy: { zh: {...}, en: {...} },
+  stages: [{ id: 'junior', zh: '初中', en: 'Middle school' }, ...],
+  params: function (topic) { return Core.params(topic.family); },   // which sliders
+  scene: function (family, values, t) { return Core.scene(family, values, t); }
+});
+```
+
+**The scene vocabulary** (what the renderer understands) is fixed — add to it only if a subject
+genuinely needs a new kind of figure:
+
+| Key | Meaning |
+|---|---|
+| `view` | `{xMin, xMax, yMin, yMax, square}` — `square` keeps one unit the same length on both axes, so a circle is drawn as a circle. |
+| `curves` | Sampled function graphs; a `null` point breaks the line. |
+| `shapes` | `line`, `poly` (a polygon when `closed`), `circle`, `arc`. |
+| `vectors` | A segment with an arrowhead — forces, light rays, field lines, electron flow. |
+| `waves` | A sine band — sound waves, water waves. |
+| `markers` / `labels` | Key points and the names beside them (`A`, `B`, `O`, `P`…). |
+| `bands` / `guides` | Shaded intervals and helper lines. |
+| `facts` | The conclusions, bilingual `{label: {zh, en}, value: {zh, en}}`. |
+| `animate` | `{period: seconds}` — the scene changes with time and the page offers a play button. |
+
+**Rules that keep the three modules consistent** (`hub/tests/test_lab.py` enforces them):
+
+- **Class names carry the `lab-` prefix.** The physics and chemistry practice pages already use
+  `.workspace` and `.segmented`; an unprefixed name in the shared stylesheet would silently
+  restyle them. The stage buttons use `data-lab-stage`, not `data-stage`, for the same reason.
+- **The lab owns its own palette** (`--lab-*`), not the module's. A module's own palette stays for
+  its practice page. Both are the same five house colours.
+- **The maths stays out of the DOM.** Each subject computes its scene in its own core file
+  (`math-core.js`, `physics-lab-core.js`, `chemistry-lab-core.js`), which is plain computation and
+  is unit-tested in node (`word-puzzle/tests/js/lab.test.js`).
+- **Sliders are fine-grained.** Algebraic parameters step by 0.1 (angles by one degree, counts as
+  integers); a coarser step makes the figure jump while dragging.
