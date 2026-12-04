@@ -294,7 +294,9 @@ class TestPractice(unittest.TestCase):
 
     def test_the_practice_follows_the_lab_stage(self):
         """练习区要按实验室当前的学段出题。"""
-        self.assertIn("Core.practiceQuestion(practiceStage())", UI)
+        # 参数顺序：第一个是随机源，第二个是学段。顺序写反会把学段字符串当函数调用，
+        # 页面上直接报 "rng is not a function"，整个实验室都加载不出来。
+        self.assertIn("Core.practiceQuestion(Math.random, practiceStage())", UI)
         self.assertIn("explorer.state", UI)
         self.assertIn("syncPracticeStage", UI)
 

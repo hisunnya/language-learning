@@ -40,7 +40,9 @@ const labState = { stage: null };
 let labOptions = null;
 const window = {
   MathCore: {
-    practiceQuestion: (stage) => {
+    // 和 math-core.js 的真实签名一致：第一个参数是随机源，第二个是学段
+    practiceQuestion: (rng, stage) => {
+      assert.strictEqual(typeof rng, 'function', '随机源必须是函数');
       generated++;
       stagesUsed.push(stage);
       return question;

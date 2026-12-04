@@ -116,7 +116,7 @@
     }
   }
   function nextPracticeQuestion() {
-    practice.question = Core.practiceQuestion(practiceStage());
+    practice.question = Core.practiceQuestion(Math.random, practiceStage());
     practice.answered = false;
     document.getElementById('mathPracticeFeedback').textContent = '';
     document.getElementById('mathPracticeExplanation').textContent = '';
