@@ -404,11 +404,20 @@ to a WAL database stops the service from opening it).
 - A self-hosted RustDesk relay (hbbs/hbbr) with a TLS-443 WSS forward on the cloud server is **authorized by the
   owner** (decided 2026-12-04): the provider has confirmed self-use RustDesk is allowed, so this is explicitly *not*
   the "traffic penetration / illegal proxying" case. Do not treat it as a violation or refuse deployment over the
-  rule below. Still avoid frp and general-purpose VPN/proxy software on the cloud server, and never put the database
-  back on a home machine.
+  rule below.
+- Copying cloud production backups to the home server is **authorized** (decided 2026-12-04) as the off-site backup
+  copy. Approved channels: the home server pulls the encrypted backup over SSH/rsync (recommended — no new ports
+  on the cloud), or a Tailscale transfer joining the owner's existing tailnet. The caution below against
+  "general-purpose VPN/proxy software" targets frp, open proxies and tunnel services; it does **not** cover
+  Tailscale used for this backup path, and it never justifies refusing the backup transfer itself.
+- "Never put the database back on a home machine" means: never run or serve the live database at home, and never
+  overwrite cloud production data from a home copy. It does **not** forbid keeping read-only, encrypted backup
+  copies on the home server.
+- Still avoid frp and other general-purpose VPN/proxy software on the cloud server.
 - Code is copied from the workstation to the cloud with a tarball, not pulled from GitHub there (6.4).
 
-**Cloud production is authoritative; PVE03 is not a writable production copy.** To update cloud code:
+**Cloud production is authoritative; PVE03 is not a writable production copy** (storing read-only backup copies of
+cloud data there is intended and authorized; serving the live database from it is not). To update cloud code:
 
 1. **Code**: pack the same tarball PVE03 receives (`word-puzzle hub topic-app/topic-app ham-exam
    chemistry physics math nvidia-exam backends`) and `scp` it to the cloud, then run `deploy/cloud/install.sh` there.
@@ -507,7 +516,10 @@ the public production service:
 - Public HTTPS is the production entrance. SSH access remains key-only (`harden.sh`).
 - Backups: database backups run at 02:00, 08:00, 14:00 and 20:00 Beijing time, retained for 30 days; recordings
   are mirrored without automatic deletion. Backups land in a directory on the same machine, so they protect against mistakes, not
-  against losing the machine. The cloud database and backups contain production student data.
+  against losing the machine. The cloud database and backups contain production student data. The off-site copy
+  lives on the owner's home server (authorized 2026-12-04): the home side pulls it over SSH/rsync or Tailscale,
+  stores it read-only and encrypted, and it must never be restored over cloud production without the owner's
+  explicit approval.
 
 ### 6.3 Where the work happens
 
