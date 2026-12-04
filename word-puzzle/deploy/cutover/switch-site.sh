@@ -9,6 +9,10 @@
 #   2. 换掉 nginx 的站点配置：所有路径都显示提示页，接口返回 503（不再接受写入）
 #   3. 停掉后端（切走之后旧站不再处理任何请求）
 #
+# 站点入口可能不止一个配置文件：宿主机布局有 lingua-grove.conf；容器布局只有
+# word-puzzle-family.conf（公网入口）和 word-puzzle-family-lan.conf（内网入口）。
+# 脚本把现有入口的 listen / server_name 全部抄进切换配置，所以每个入口都会显示提示页。
+#
 # 安全：
 #   * 原配置先备份到 /var/backups/lexica-cutover-<时间>/，--off 按备份原样恢复
 #   * nginx -t 不过就不换配置
@@ -16,13 +20,15 @@
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-PAGE_DIR=/var/www/lexica-cutover
-BACKUP_ROOT=/var/backups
+PAGE_DIR="${LEXICA_CUTOVER_PAGE_DIR:-/var/www/lexica-cutover}"
+BACKUP_ROOT="${LEXICA_CUTOVER_BACKUP_ROOT:-/var/backups}"
 TARGET_URL=""
 MODE=""
-CONF_DIR=/etc/nginx/conf.d
-# 站点入口的配置（整站都在这些文件里；dev-vm 和家里的容器布局一样）
+CONF_DIR="${LEXICA_CUTOVER_CONF_DIR:-/etc/nginx/conf.d}"
+# 站点入口的配置（整站都在这些文件里；容器和宿主机的布局都覆盖到）
 SITE_CONF_NAMES=(lingua-grove.conf word-puzzle-family.conf word-puzzle-family-lan.conf)
+# 切换配置写成这个文件名；原来没有它的话，--off 会把它删掉
+CUTOVER_CONF_NAME=lingua-grove.conf
 
 say() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33m[!]\033[0m %s\n' "$*"; }
@@ -48,20 +54,33 @@ if [[ "$MODE" == "on" ]]; then
   [[ "$TARGET_URL" =~ ^https://[A-Za-z0-9.-]+/?$ ]] || die "--url 只能是 https 的网站根地址：$TARGET_URL"
 fi
 
+# 备份里原本有没有这个配置：有清单看清单，老备份（没有清单）看备份目录里有没有同名文件
+had_conf() {
+  local dir="$1" name="$2"
+  if [[ -f "$dir/conf-names.txt" ]]; then
+    grep -qxF "$name" "$dir/conf-names.txt"
+  else
+    [[ -f "$dir/$name" ]]
+  fi
+}
+
 if [[ "$MODE" == "off" ]]; then
-  # 只从包含原始入口配置的完整备份中恢复；撤销时不能先创建一个空的新备份。
+  # 只从包含完整原始入口配置的备份中恢复；撤销时不能先创建一个空的新备份。
   latest=""
   for candidate in "$BACKUP_ROOT"/lexica-cutover-*; do
-    [[ -f "$candidate/complete" && -f "$candidate/lingua-grove.conf" ]] && latest="$candidate"
+    [[ -f "$candidate/complete" ]] || continue
+    [[ -f "$candidate/conf-names.txt" || -f "$candidate/lingua-grove.conf" ]] || continue
+    latest="$candidate"
   done
   [[ -n "$latest" ]] || die "找不到完整的原始站点配置备份：$BACKUP_ROOT/lexica-cutover-*"
   say "用 $latest 恢复原配置"
   install -d -m 0755 "$CONF_DIR"
   for name in "${SITE_CONF_NAMES[@]}"; do
-    if [[ -f "$latest/$name" ]]; then
+    if had_conf "$latest" "$name"; then
+      [[ -f "$latest/$name" ]] || die "备份 $latest 里缺少 ${name}，无法原样恢复"
       install -m 0644 "$latest/$name" "$CONF_DIR/$name"
     else
-      rm -f "$CONF_DIR/$name"
+      rm -f "$CONF_DIR/$name"      # 原来没有这个文件（例如切换时才建的入口配置）
     fi
   done
   if [[ -f "$latest/units.txt" ]]; then
@@ -88,15 +107,14 @@ fi
 STAMP="$(date +%Y%m%d-%H%M%S)"
 BACKUP_DIR="$BACKUP_ROOT/lexica-cutover-$STAMP"
 mkdir -m 0755 "$BACKUP_DIR"
-had_conf=0
+: > "$BACKUP_DIR/conf-names.txt"
 for name in "${SITE_CONF_NAMES[@]}"; do
   if [[ -f "$CONF_DIR/$name" ]]; then
     cp -a "$CONF_DIR/$name" "$BACKUP_DIR/$name"
-    had_conf=1
+    printf '%s\n' "$name" >> "$BACKUP_DIR/conf-names.txt"
   fi
 done
-[[ "$had_conf" -eq 1 ]] || die "在 $CONF_DIR 里找不到站点配置（${SITE_CONF_NAMES[*]}），不确定该换哪一份"
-[[ -f "$BACKUP_DIR/lingua-grove.conf" ]] || die "缺少 $CONF_DIR/lingua-grove.conf，无法安全切换"
+[[ -s "$BACKUP_DIR/conf-names.txt" ]] || die "在 $CONF_DIR 里找不到站点配置（${SITE_CONF_NAMES[*]}），不确定该换哪一份"
 for unit in word-puzzle word-puzzle-family lexica-watchdog.timer; do
   if systemctl cat "$unit" >/dev/null 2>&1; then
     active="$(systemctl is-active "$unit" 2>/dev/null || true)"
@@ -108,21 +126,39 @@ touch "$BACKUP_DIR/complete"
 say "原配置已备份到 $BACKUP_DIR"
 
 # ---- 切走：生成提示页并换配置 ----
-say "生成提示页（跳到 $TARGET_URL）"
+say "生成提示页（跳到 ${TARGET_URL}）"
 install -d -m 0755 "$PAGE_DIR"
 PAGE_FILE="$PAGE_DIR/index.html"
 rm -f "$PAGE_FILE"
 python3 "$REPO_DIR/word-puzzle/deploy/cloud/prepare-cutover-page.py" "$PAGE_FILE" \
   --url "$TARGET_URL" --enable
 
-# 从原配置里取出监听地址和站点名，替换前后对外地址不变
-mapfile -t LISTENS < <(grep -E '^\s*listen ' "$BACKUP_DIR"/lingua-grove.conf 2>/dev/null | sed 's/^\s*listen //; s/;$//' | sort -u)
-[[ "${#LISTENS[@]}" -gt 0 ]] || LISTENS=("80")
-SERVER_NAME="$(grep -E '^\s*server_name ' "$BACKUP_DIR"/lingua-grove.conf 2>/dev/null | head -1 | sed 's/^\s*server_name //; s/;$//')"
+# 从备份里的入口配置抄出所有监听地址和站点名，替换前后对外地址不变
+LISTENS=()
+SEEN=" "
+SERVER_NAME=""
+for name in "${SITE_CONF_NAMES[@]}"; do
+  [[ -f "$BACKUP_DIR/$name" ]] || continue
+  while read -r spec; do
+    spec="${spec%% *}"                       # listen 443 ssl default_server → 只留地址部分
+    [[ -n "$spec" ]] || continue
+    case "$SEEN" in *" $spec "*) continue ;; esac
+    SEEN="$SEEN$spec "
+    LISTENS+=("$spec")
+  done < <(grep -E '^[[:space:]]*listen[[:space:]]' "$BACKUP_DIR/$name" \
+             | sed -e 's/^[[:space:]]*listen[[:space:]]*//' -e 's/;[[:space:]]*$//')
+  if [[ -z "$SERVER_NAME" ]]; then
+    SERVER_NAME="$(grep -E '^[[:space:]]*server_name[[:space:]]' "$BACKUP_DIR/$name" | head -1 \
+                   | sed -e 's/^[[:space:]]*server_name[[:space:]]*//' -e 's/;[[:space:]]*$//')"
+  fi
+done
+[[ "${#LISTENS[@]}" -gt 0 ]] || die "备份的入口配置里没有 listen 指令：$BACKUP_DIR"
 [[ -n "$SERVER_NAME" ]] || SERVER_NAME="_"
+SERVER_HOST="${SERVER_NAME%% *}"
+say "入口：${LISTENS[*]}（站点名 ${SERVER_HOST}）"
 
 TEMPLATE="$REPO_DIR/word-puzzle/deploy/cutover/nginx-cutover.conf"
-CONF="$CONF_DIR/lingua-grove.conf"
+CONF="$CONF_DIR/$CUTOVER_CONF_NAME"
 {
   printf 'server {\n'
   for addr in "${LISTENS[@]}"; do
@@ -141,7 +177,8 @@ CONF="$CONF_DIR/lingua-grove.conf"
 
 # 其余站点配置（容器的公网/内网入口）一起撤掉，避免两套入口同时对外
 DISABLED=()
-for name in word-puzzle-family.conf word-puzzle-family-lan.conf; do
+for name in "${SITE_CONF_NAMES[@]}"; do
+  [[ "$name" == "$CUTOVER_CONF_NAME" ]] && continue
   if [[ -f "$CONF_DIR/$name" ]]; then
     mv "$CONF_DIR/$name" "$BACKUP_DIR/$name.disabled"
     DISABLED+=("$name")
@@ -180,37 +217,49 @@ if ! systemctl reload nginx; then
   restore_site_config
   die "nginx 重载切换配置失败；已恢复原样"
 fi
-LISTEN_PORT="${LISTENS[0]##*:}"
-[[ "$LISTEN_PORT" =~ ^[0-9]+$ ]] || LISTEN_PORT="${LISTENS[0]%% *}"
-SERVER_HOST="${SERVER_NAME%% *}"
-CUTOVER_BODY=""
-CUTOVER_READY=0
-for attempt in {1..10}; do
-  if CUTOVER_BODY="$(curl --noproxy '*' -fsS --max-time 8 -H "Host: $SERVER_HOST" \
-    "http://127.0.0.1:$LISTEN_PORT/")" \
-    && [[ "$CUTOVER_BODY" == *'data-redirect-enabled="true"'* ]]; then
-    CUTOVER_READY=1
-    break
+
+# 每个入口都要真的显示提示页、旧接口都要返回 503，否则就是没切干净
+probe() {
+  local spec="$1" addr port base body="" code="" attempt
+  if [[ "$spec" =~ ^\[([^]]+)\]:([0-9]+)$ ]]; then
+    addr="[${BASH_REMATCH[1]}]"; port="${BASH_REMATCH[2]}"
+    [[ "$addr" == "[::]" ]] && addr="[::1]"
+  elif [[ "$spec" =~ ^([0-9.]+):([0-9]+)$ ]]; then
+    addr="${BASH_REMATCH[1]}"; port="${BASH_REMATCH[2]}"
+    [[ "$addr" == "0.0.0.0" ]] && addr="127.0.0.1"
+  elif [[ "$spec" =~ ^[0-9]+$ ]]; then
+    addr="127.0.0.1"; port="$spec"
+  else
+    warn "跳过看不懂的 listen：$spec"
+    return 0
   fi
-  sleep 1
+  base="http://$addr:$port"
+  for attempt in {1..10}; do
+    if body="$(curl --noproxy '*' -fsS --max-time 8 -H "Host: $SERVER_HOST" "$base/")" \
+      && [[ "$body" == *'data-redirect-enabled="true"'* ]]; then
+      break
+    fi
+    sleep 1
+  done
+  [[ "$body" == *'data-redirect-enabled="true"'* ]] || { warn "$base/ 没有返回提示页"; return 1; }
+  for attempt in {1..10}; do
+    if code="$(curl --noproxy '*' -sS --max-time 8 -o /dev/null -w '%{http_code}' \
+        -H "Host: $SERVER_HOST" "$base/word-puzzle/api/health")" && [[ "$code" == "503" ]]; then
+      break
+    fi
+    sleep 1
+  done
+  [[ "$code" == "503" ]] || { warn "$base/word-puzzle/api/health 应返回 503，实际返回 ${code:-无}"; return 1; }
+  say "OK $base 显示提示页，旧接口返回 503"
+  return 0
+}
+
+for spec in "${LISTENS[@]}"; do
+  probe "$spec" || {
+    restore_site_config
+    die "跳转页未从预期入口返回（listen ${spec}，Host ${SERVER_HOST}）；已恢复原样"
+  }
 done
-if [[ "$CUTOVER_READY" -ne 1 ]]; then
-  restore_site_config
-  die "跳转页未从预期站点返回（监听端口 $LISTEN_PORT，Host $SERVER_HOST）；已恢复原样"
-fi
-API_STATUS=""
-for attempt in {1..10}; do
-  if API_STATUS="$(curl --noproxy '*' -sS --max-time 8 -o /dev/null -w '%{http_code}' \
-    -H "Host: $SERVER_HOST" "http://127.0.0.1:$LISTEN_PORT/word-puzzle/api/health")" \
-    && [[ "$API_STATUS" == "503" ]]; then
-    break
-  fi
-  sleep 1
-done
-if [[ "$API_STATUS" != "503" ]]; then
-  restore_site_config
-  die "旧 API 应返回 503，实际返回 $API_STATUS；已恢复原样"
-fi
 
 say "停掉后端（旧站不再处理任何请求）"
 for unit in word-puzzle word-puzzle-family; do
