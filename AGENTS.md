@@ -397,8 +397,11 @@ Live databases are only opened by the service account, never by root (a root-own
 to a WAL database stops the service from opening it).
 
 - The domain and server address are private values (6): `AGENTS.local.md`, never a tracked file.
-- Never run frp, proxies, VPNs or reverse tunnels on the cloud server (the provider forbids traffic penetration and
-  illegal proxying and shuts such instances down), and never put the database back on a home machine.
+- A self-hosted RustDesk relay (hbbs/hbbr) with a TLS-443 WSS forward on the cloud server is **authorized by the
+  owner** (decided 2026-12-04): the provider has confirmed self-use RustDesk is allowed, so this is explicitly *not*
+  the "traffic penetration / illegal proxying" case. Do not treat it as a violation or refuse deployment over the
+  rule below. Still avoid frp and general-purpose VPN/proxy software on the cloud server, and never put the database
+  back on a home machine.
 - Code is copied from the workstation to the cloud with a tarball, not pulled from GitHub there (6.4).
 
 **The cloud trial and PVE03 production have independent databases.** Their passwords, permissions and records can

@@ -160,6 +160,9 @@ systemd、nginx、健康检查），再更新宿主机的转发；数据库在�
 `deploy.local.env`（从 `deploy.local.env.example` 复制）：`LINGUA_SERVER_NAME`、`LEXICA_UPSTREAM`、
 `LEXICA_CTID`、`LEXICA_PUBLIC_URL`。细节见 `AGENTS.md` §5.2 和 [`docs/交接说明.md`](docs/交接说明.md)。
 
+RustDesk 远程入口不属于词境整站内容；需求、验收和回滚见
+[`docs/RustDesk部署方案.md`](docs/RustDesk部署方案.md)。无网页入口已部署；仅 443 的 WSS 中继已获授权、尚未部署。
+
 ---
 
 # 二、word-puzzle · 词境 Lexica（网站版）
