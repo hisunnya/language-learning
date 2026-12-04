@@ -19,6 +19,18 @@ WEBROOT="${WP_ACME_WEBROOT:-/var/www/letsencrypt}"
 say() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 die() { printf '\033[1;31m[x]\033[0m %s\n' "$*" >&2; exit 1; }
 
+probe_status() {
+  local expected="$1" code="" attempt
+  shift
+  for attempt in 1 2 3 4 5 6 7 8 9 10; do
+    code="$(curl "$@" || true)"
+    [[ "$code" == "$expected" ]] && { printf '%s' "$code"; return 0; }
+    sleep 1
+  done
+  printf '%s' "$code"
+  return 1
+}
+
 [[ $(id -u) -eq 0 ]] || die "请用 sudo 运行"
 DOMAIN_PATTERN='^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+$'
 [[ "$DOMAIN" =~ $DOMAIN_PATTERN ]] || die "请用 WP_DOMAIN 指定域名"
@@ -40,9 +52,10 @@ say "确认 80 端口上的验证目录能从本机访问到（先让 nginx 带�
 WP_DOMAIN="$DOMAIN" bash "$CLOUD_DIR/render-nginx.sh"
 install -d "$WEBROOT/.well-known/acme-challenge"
 echo ok > "$WEBROOT/.well-known/acme-challenge/lexica-probe"
-code="$(curl --noproxy '*' -s -o /dev/null -w '%{http_code}' --max-time 8 -H "Host: $DOMAIN" "http://127.0.0.1/.well-known/acme-challenge/lexica-probe" || true)"
+status=0
+code="$(probe_status 200 --noproxy '*' -s -o /dev/null -w '%{http_code}' --max-time 8 -H "Host: $DOMAIN" "http://127.0.0.1/.well-known/acme-challenge/lexica-probe")" || status=$?
 rm -f "$WEBROOT/.well-known/acme-challenge/lexica-probe"
-[[ "$code" == "200" ]] || die "本机访问验证目录返回 ${code}，应为 200：看 nginx -t 和 $WEBROOT 的权限"
+[[ "$status" -eq 0 ]] || die "本机访问验证目录返回 ${code}，应为 200：看 nginx -t 和 $WEBROOT 的权限"
 
 say "申请证书"
 args=(certonly --webroot -w "$WEBROOT" --cert-name "$DOMAIN" --agree-tos --non-interactive)
@@ -64,10 +77,10 @@ say "打开 HTTPS 入口"
 WP_DOMAIN="$DOMAIN" bash "$CLOUD_DIR/render-nginx.sh"
 
 say "自检"
-code="$(curl --noproxy '*' -sk -o /dev/null -w '%{http_code}' --max-time 10 --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/word-puzzle/api/banks" || true)"
-[[ "$code" == "401" ]] || die "https 入口访问 /api/banks 应返回 401（未登录被拒绝），实际 $code"
-code="$(curl --noproxy '*' -s -o /dev/null -w '%{http_code}' --max-time 10 --resolve "$DOMAIN:80:127.0.0.1" "http://$DOMAIN/word-puzzle/" || true)"
-[[ "$code" == "301" ]] || die "80 端口应跳转到 https（301），实际 $code"
+code="$(probe_status 401 --noproxy '*' -sk -o /dev/null -w '%{http_code}' --max-time 10 --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/word-puzzle/api/banks")" \
+  || die "https 入口访问 /api/banks 应返回 401（未登录被拒绝），实际 $code"
+code="$(probe_status 301 --noproxy '*' -s -o /dev/null -w '%{http_code}' --max-time 10 --resolve "$DOMAIN:80:127.0.0.1" "http://$DOMAIN/word-puzzle/")" \
+  || die "80 端口应跳转到 https（301），实际 $code"
 echo "    OK https 可用；未登录访问接口被拒绝（401）；80 跳转到 443"
 echo
 echo "完成。证书到期前 certbot 会自动续期，检查： certbot renew --dry-run"

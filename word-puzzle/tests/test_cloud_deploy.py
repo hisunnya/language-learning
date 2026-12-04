@@ -105,13 +105,40 @@ class TestEnableTls(unittest.TestCase):
         self.assertIn("是否已备案", self.TEXT)
 
     def test_self_check_requires_the_api_to_reject_anonymous_requests(self):
-        self.assertIn('"401"', self.TEXT)
-        self.assertIn('"301"', self.TEXT)
+        self.assertIn("probe_status 401", self.TEXT)
+        self.assertIn("probe_status 301", self.TEXT)
 
     def test_email_is_optional_and_comes_from_the_environment(self):
         self.assertIn("WP_ACME_EMAIL", self.TEXT)
         self.assertIn("--register-unsafely-without-email", self.TEXT)
         self.assertNotRegex(self.TEXT, r"[A-Za-z0-9._-]+@[A-Za-z0-9-]+\.[a-z]{2,}")
+
+    def test_self_check_retries_until_nginx_reload_takes_effect(self):
+        function = re.search(r"(?ms)^probe_status\(\) \{\n.*?^\}", self.TEXT)
+        self.assertIsNotNone(function)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            calls = path / "calls"
+            for name, body in {
+                "curl": 'n=0; [ ! -f "$CALLS" ] || n=$(cat "$CALLS"); n=$((n+1)); '
+                        'echo "$n" > "$CALLS"; if [ "$n" -lt 3 ]; then echo 404; else echo 301; fi',
+                "sleep": "exit 0",
+            }.items():
+                script = path / name
+                script.write_text("#!/bin/sh\n%s\n" % body, encoding="utf-8")
+                script.chmod(0o755)
+            env = dict(os.environ, PATH="%s:%s" % (path, os.environ["PATH"]), CALLS=str(calls))
+            done = subprocess.run(["bash", "-c", function.group() + "\nprobe_status 301"],
+                                  env=env, capture_output=True, text=True)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            self.assertEqual(done.stdout, "301")
+            self.assertEqual(calls.read_text(encoding="utf-8").strip(), "3")
+            calls.unlink()
+            done = subprocess.run(["bash", "-c", function.group() + "\nprobe_status 418"],
+                                  env=env, capture_output=True, text=True)
+            self.assertNotEqual(done.returncode, 0)
+            self.assertEqual(done.stdout, "301")
+            self.assertEqual(calls.read_text(encoding="utf-8").strip(), "10")
 
 
 class TestRenderNginx(unittest.TestCase):
