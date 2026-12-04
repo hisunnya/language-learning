@@ -276,6 +276,16 @@ check('模拟考试能组卷、作答、交卷，并按科目分开记分', () =
   ok(opts.children.length > 0, '没有渲染选项');
   ok($('examProgress').textContent.indexOf('/ 10') >= 0, '组卷题量不是 10：' + $('examProgress').textContent);
 
+  const firstQuestion = exam.questions.find((q) => q.qZh === $('examQText').textContent);
+  ok(firstQuestion, '找不到当前题目');
+  opts.querySelectorAll('input')[0].checked = true;
+  opts.querySelectorAll('input')[0].dispatch('change');
+  $('langBtn').dispatch('click');
+  eq($('examQText').textContent, firstQuestion.q, '切换后仍是同一道题');
+  eq(opts.querySelectorAll('input:checked').length, 1, '切换后保留考试选项');
+  $('langBtn').dispatch('click');
+  eq($('examQText').textContent, firstQuestion.qZh, '切回中文');
+
   // 每一题都选第一个选项，然后交卷
   for (let i = 0; i < 10; i++) {
     const inputs = opts.querySelectorAll('input');
@@ -303,6 +313,35 @@ check('交卷后可以逐题复盘，看到解析与来源', () => {
   const html = $('resultReview').innerHTML;
   ok(html.length > 0, '复盘是空的');
   ok(html.indexOf('rv-line src') >= 0, '复盘里没有来源链接');
+  const historyCount = sandbox.window.NXStore.getState().history.length;
+  $('langBtn').dispatch('click');
+  ok(!$('resultReview').classList.contains('hidden'), '切换后复盘仍展开');
+  ok($('resultReview').innerHTML !== html, '复盘未切换语言');
+  eq(sandbox.window.NXStore.getState().history.length, historyCount, '切换不重复提交成绩');
+  $('langBtn').dispatch('click');
+});
+
+check('练习中切换语言保留选项，答题后保留解析和分数', () => {
+  $('practiceDomain').value = 'all';
+  $('practiceOrder').value = 'seq';
+  $('startPracticeBtn').dispatch('click');
+  const exam = BANK.exams.find((e) => e.id === 'ncp-ousd');
+  const q = exam.questions.find((item) => item.qZh === $('practiceQText').textContent);
+  ok(q, '找不到练习题');
+  $('practiceOpts').querySelectorAll('input')[0].checked = true;
+  $('langBtn').dispatch('click');
+  eq($('practiceQText').textContent, q.q, '练习题未切换语言');
+  eq($('practiceOpts').querySelectorAll('input:checked').length, 1, '切换后保留选择');
+  $('practiceCheckBtn').dispatch('click');
+  const score = $('practiceScore').textContent;
+  const answeredCount = JSON.stringify(sandbox.window.NXStore.getState().answered);
+  $('langBtn').dispatch('click');
+  eq($('practiceQText').textContent, q.qZh, '答题后未切换题目');
+  eq($('practiceExplain').textContent, q.eZh, '答题后未切换解析');
+  ok($('practiceCheckBtn').classList.contains('hidden'), '答题后不能再次提交');
+  eq(JSON.stringify(sandbox.window.NXStore.getState().answered), answeredCount, '切换不重复记录');
+  ok($('practiceScore').textContent !== score, '分数文字应切换语言');
+  $('practiceEndBtn').dispatch('click');
 });
 
 check('题库浏览只列当前科目的题，并能按知识域筛选', () => {

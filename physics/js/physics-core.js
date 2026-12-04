@@ -119,6 +119,13 @@
         return { inputs: { lambda: lam }, value: e, wrong: [e * 2, e / 10, e * 10], sub: '1239.84 ÷ ' + lam,
           zh: '波长 ' + lam + ' nm 的光子能量约是多少？（hc ≈ 1240 eV·nm）',
           en: 'What is the energy of a photon of wavelength ' + lam + ' nm? (hc ≈ 1240 eV·nm)' };
+      } },
+      { id: 'quantum-well', lhs: 'Eₙ', formula: '0.37603 n² ÷ L²', badFormula: '0.37603 n ÷ L²', unit: 'eV', badUnit: 'J', build: function (rng) {
+        var n = pick([1, 2, 3, 4], rng), L = pick([1, 2, 3], rng), energy = 0.37603 * n * n / (L * L);
+        return { inputs: { n: n, L: L }, value: energy, wrong: [energy * n, energy / (n * n), energy * 2],
+          sub: '0.37603 × ' + n + '² ÷ ' + L + '²',
+          zh: '一维无限深势阱中的单个电子处于 n = ' + n + ' 能级，阱宽 L = ' + L + ' nm。能量约为多少？（Eₙ ≈ 0.37603n²/L² eV，L 以 nm 计）',
+          en: 'A single electron in a one-dimensional infinite potential well is at level n = ' + n + ', with width L = ' + L + ' nm. What is its energy? (Eₙ ≈ 0.37603n²/L² eV, with L in nm)' };
       } }
     ]
   };
@@ -198,19 +205,23 @@
     var t = d.template, b = d.built;
     var num = fmt(b.value);
     var kind = pick(['none', 'formula', 'arithmetic', 'unit'], rng);
-    var s1 = t.lhs + ' = ' + t.formula, s3unit = t.unit, shown = num, first = '0', why;
+    var s1 = t.lhs + ' = ' + t.formula, s3unit = t.unit, shown = num, first = '0', why, whyEn;
     if (kind === 'formula') {
       s1 = t.lhs + ' = ' + t.badFormula; first = '1';
       why = '第 ① 步公式写错了，应为 ' + t.lhs + ' = ' + t.formula + '。';
+      whyEn = 'The formula in step ① is wrong. It should be ' + t.lhs + ' = ' + t.formula + '.';
     } else if (kind === 'arithmetic') {
       var bad = b.wrong.filter(function (v) { return v > 0 && fmt(v) !== num; })[0];
       shown = fmt(bad === undefined ? b.value * 2 : bad); first = '2';
       why = '第 ② 步算错了，' + b.sub + ' 应该等于 ' + num + '。';
+      whyEn = 'The calculation in step ② is wrong. ' + b.sub + ' should equal ' + num + '.';
     } else if (kind === 'unit') {
       s3unit = t.badUnit; first = '3';
       why = '第 ③ 步单位写错了，应为 ' + t.unit + '。';
+      whyEn = 'The unit in step ③ is wrong. It should be ' + t.unit + '.';
     } else {
       why = '三步都正确：' + d.explain;
+      whyEn = 'All three steps are correct: ' + d.explain;
     }
     var lines = ['① ' + s1, '② ' + t.lhs + ' = ' + b.sub + ' = ' + shown,
       '③ ' + t.lhs + ' = ' + shown + ' ' + s3unit];
@@ -220,7 +231,7 @@
     return {
       id: t.id, kicker: { zh: '找错', en: 'Spot the mistake' }, visual: lines.join('\n'), steps: true,
       zh: b.zh + ' 下面的解答从哪一步开始出错？', en: b.en + ' In which step does the working first go wrong?',
-      explain: why, answer: first, choices: shuffle(choices, rng), kind: kind, inputs: b.inputs
+      explain: why, explainEn: whyEn, answer: first, choices: shuffle(choices, rng), kind: kind, inputs: b.inputs
     };
   }
 
@@ -241,16 +252,19 @@
       junior: { kicker: { zh: '量与单位', en: 'Quantity and unit' }, visual: q.symbol,
         zh: '「' + q.zh + '」的国际单位符号是什么？', en: 'What is the SI unit symbol of ' + en + '?',
         option: function (x) { return same(x.unit); },
-        explain: q.zh + '（' + q.symbol + '）的单位是' + q.unitZh + '，符号 ' + q.unit + '。' },
+        explain: q.zh + '（' + q.symbol + '）的单位是' + q.unitZh + '，符号 ' + q.unit + '。',
+        explainEn: 'The SI unit of ' + en + ' (' + q.symbol + ') is the ' + q.unitEn + ' (' + q.unit + ').' },
       high: { kicker: { zh: '单位反查', en: 'From unit to quantity' }, visual: q.unit,
         zh: '单位 ' + q.unit + ' 对应哪个物理量？', en: 'Which quantity is measured in ' + q.unit + '?',
         option: function (x) { return { key: x.zh, zh: x.zh, en: x.en }; },
-        explain: q.unit + '（' + q.unitZh + '）是' + q.zh + '的单位。' },
+        explain: q.unit + '（' + q.unitZh + '）是' + q.zh + '的单位。',
+        explainEn: q.unit + ' (' + q.unitEn + ') is the unit of ' + en + '.' },
       university: { kicker: { zh: '基本单位表达式', en: 'Base-unit expression' }, visual: q.unit,
         zh: '「' + q.zh + '」的单位 ' + q.unit + ' 用 SI 基本单位怎么写？',
         en: 'Write the unit of ' + en + ' (' + q.unit + ') in SI base units.',
         option: function (x) { return same(x.base); },
-        explain: q.base === q.unit ? q.unit + ' 本身就是 SI 基本单位。' : q.unit + ' = ' + q.base + '。' }
+        explain: q.base === q.unit ? q.unit + ' 本身就是 SI 基本单位。' : q.unit + ' = ' + q.base + '。',
+        explainEn: q.base === q.unit ? q.unit + ' is already an SI base unit.' : q.unit + ' = ' + q.base + '.' }
     }[stage];
     var right = modes.option(q);
     var seen = {}; seen[right.key] = true;
@@ -260,7 +274,7 @@
       if (wrong.length < 3 && !seen[choice.key]) { seen[choice.key] = true; wrong.push(choice); }
     });
     return { id: 'units', kicker: modes.kicker, visual: modes.visual, zh: modes.zh, en: modes.en,
-      explain: modes.explain, answer: right.key, choices: shuffle([right].concat(wrong), rng) };
+      explain: modes.explain, explainEn: modes.explainEn, answer: right.key, choices: shuffle([right].concat(wrong), rng) };
   }
 
   /* ---------------- 配对：四组「左边 ↔ 右边」，点一个左边再点它对应的右边 ---------------- */
@@ -287,7 +301,8 @@
       }
     });
     return { id: 'match', type: 'match', kicker: spec.kicker, visual: '', zh: spec.zh, en: spec.en,
-      pairs: chosen, explain: chosen.map(function (p) { return p.left.zh + ' ↔ ' + p.right.zh; }).join('；') };
+      pairs: chosen, explain: chosen.map(function (p) { return p.left.zh + ' ↔ ' + p.right.zh; }).join('；'),
+      explainEn: chosen.map(function (p) { return p.left.en + ' ↔ ' + p.right.en; }).join('; ') };
   }
 
   /* ---------------- 排序：把四件东西按量级排好 ---------------- */
@@ -327,7 +342,8 @@
       zh: '把下列' + cat.zh + '按' + (ascending ? '由小到大' : '由大到小') + '排序',
       en: 'Sort these ' + cat.en + ' values from ' + (ascending ? 'smallest to largest' : 'largest to smallest'),
       items: four.map(function (it) { return { key: it.zh, zh: it.zh, en: it.en, value: it.value }; }),
-      explain: four.map(function (it) { return it.zh + ' ' + fmtMagnitude(it.value) + ' ' + cat.unit; }).join(' ＜ ').replace(/ ＜ /g, ascending ? ' ＜ ' : ' ＞ ')
+      explain: four.map(function (it) { return it.zh + ' ' + fmtMagnitude(it.value) + ' ' + cat.unit; }).join(ascending ? ' ＜ ' : ' ＞ '),
+      explainEn: four.map(function (it) { return it.en + ' ' + fmtMagnitude(it.value) + ' ' + cat.unit; }).join(ascending ? ' ＜ ' : ' ＞ ')
     };
   }
 

@@ -67,7 +67,7 @@ class TestChemistryData(unittest.TestCase):
     def test_page_uses_paths_relative_to_the_module(self):
         self.assertIn("fetch('data/chemistry.json')", SCRIPT)
         self.assertIn('href="css/chemistry.css"', HTML)
-        self.assertIn('src="js/chemistry.js"', HTML)
+        self.assertRegex(HTML, r'src="js/chemistry\.js(?:\?v=[0-9a-f]{8})?"')
 
     def test_every_reaction_is_really_balanced(self):
         """独立写一个解析器验算：标准系数必须让两边每种原子个数相等。

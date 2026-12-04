@@ -1,7 +1,8 @@
 {
   "stages": [
     { "id": "junior", "zh": "初中", "en": "Middle school" },
-    { "id": "high", "zh": "高中", "en": "High school" }
+    { "id": "high", "zh": "高中", "en": "High school" },
+    { "id": "university", "zh": "大学", "en": "University" }
   ],
   "topics": [
     {
@@ -344,6 +345,36 @@
         { "zh": "7 个周期、16 个族（0~18 族）", "en": "seven periods and sixteen groups (numbered 0 to 18)" },
         { "zh": "周期表中原子序数是连续的，没有空缺", "en": "the atomic numbers in the table run continuously with no gaps" },
         { "zh": "最右列是稀有气体，最活泼的金属在左下角", "en": "the noble gases are far right and the most reactive metal sits lower left" }
+      ]
+    },
+    {
+      "id": "u-weak-acid",
+      "stage": "university",
+      "chapter": { "zh": "大学 · 化学平衡", "en": "University · Chemical equilibrium" },
+      "title": { "zh": "单元弱酸的电离平衡", "en": "Monoprotic weak-acid equilibrium" },
+      "formula": { "zh": "Ka = [H⁺]²/(c₀ − [H⁺])", "en": "Ka = [H⁺]²/(c₀ − [H⁺])" },
+      "family": "weakAcid",
+      "sliders": ["pKa", "c"],
+      "values": { "pKa": 4.8, "c": 0.1 },
+      "summary": { "zh": "用质量守恒和平衡常数计算单元弱酸的 pH 和电离比例。", "en": "Use mass balance and the equilibrium constant to calculate pH and ionised fraction." },
+      "keyPoints": [
+        { "zh": "此理想模型忽略活度和水的自解离。", "en": "This ideal model neglects activity effects and water autoionisation." },
+        { "zh": "固定 Ka 时，稀释通常增大电离比例。", "en": "At fixed Ka, dilution generally increases the ionised fraction." }
+      ]
+    },
+    {
+      "id": "u-first-order",
+      "stage": "university",
+      "chapter": { "zh": "大学 · 化学动力学", "en": "University · Chemical kinetics" },
+      "title": { "zh": "一级反应与半衰期", "en": "First-order reactions and half-life" },
+      "formula": { "zh": "c(t) = c₀e⁻ᵏᵗ，t½ = ln 2/k", "en": "c(t) = c₀e⁻ᵏᵗ, t½ = ln 2/k" },
+      "family": "firstOrderKinetics",
+      "sliders": ["k", "c0", "t"],
+      "values": { "k": 0.5, "c0": 1, "t": 2 },
+      "summary": { "zh": "观察速率常数不变时反应物浓度的指数衰减。", "en": "Observe exponential decay of reactant concentration when the rate coefficient is constant." },
+      "keyPoints": [
+        { "zh": "一级反应的半衰期与初始浓度无关。", "en": "The half-life of a first-order reaction is independent of its initial concentration." },
+        { "zh": "速率常数越大，浓度下降越快。", "en": "A larger rate constant produces faster concentration decay." }
       ]
     }
   ]

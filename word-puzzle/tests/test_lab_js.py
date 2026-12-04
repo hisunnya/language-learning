@@ -22,6 +22,13 @@ class TestLabJs(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         self.assertIn("通过", proc.stdout)
 
+    def test_language_switching(self) -> None:
+        proc = subprocess.run(
+            [NODE, str(ROOT / "tests" / "js" / "lab_ui.test.js")],
+            capture_output=True, text=True, timeout=120)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertIn("通过", proc.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

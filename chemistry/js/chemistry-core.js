@@ -81,7 +81,7 @@
   /* ---------------- 数值填空 ---------------- */
   function numericQuestion(data, stage, rng) {
     rng = rng || Math.random;
-    var f, value, unit = '', zh, en, visual, explain, id;
+    var f, value, unit = '', zh, en, visual, explain, explainEn, id;
     if (stage === 'junior' || (stage === 'high' && rng() < 0.5)) {
       var pool = byLevel(data.formulas, stage);
       f = pick(pool, rng);
@@ -108,7 +108,7 @@
         }
       }
     } else {
-      var kind = pick(['molar', 'conc', 'ph'], rng);
+      var kind = pick(stage === 'university' ? ['molar', 'conc', 'ph', 'weak-acid', 'half-life'] : ['molar', 'conc', 'ph'], rng);
       if (kind === 'molar') {
         f = pick(data.formulas, rng);
         var table = realMasses(data);
@@ -122,17 +122,32 @@
         zh = '把 ' + mol + ' mol 溶质配成 ' + vol + ' L 溶液，物质的量浓度是多少？';
         en = 'A solution is made from ' + mol + ' mol of solute in ' + vol + ' L. What is its molar concentration?';
         explain = 'c = n ÷ V = ' + mol + ' ÷ ' + vol + ' = ' + fmt(value) + ' mol/L';
-      } else {
+      } else if (kind === 'ph') {
         var ph = pick(data.phQuestions, rng);
         id = 'ph'; value = ph.answer; visual = 'pH';
         zh = '「' + ph.zh + '」的 pH 是多少？'; en = 'What is the pH of ' + ph.en + '?';
         explain = (ph.kind === 'acid' ? 'pH = −lg c(H⁺) = −lg ' + ph.molarity + ' = ' + ph.answer
           : 'pOH = −lg ' + ph.molarity + ' = ' + (14 - ph.answer) + '，pH = 14 − ' + (14 - ph.answer) + ' = ' + ph.answer);
+      } else if (kind === 'weak-acid') {
+        var ka = pick([0.001, 0.0001, 0.00001], rng), concentration = pick([0.05, 0.1, 0.2], rng);
+        var hydrogen = 2 * ka * concentration / (Math.sqrt(ka * ka + 4 * ka * concentration) + ka);
+        id = 'weak-acid-ph'; value = -Math.log10(hydrogen); visual = 'Ka = [H⁺]² ÷ (c₀ − [H⁺])';
+        zh = '单元弱酸的初始浓度为 ' + concentration + ' mol/L，Ka = ' + ka + '。忽略活度和水的自解离，平衡时 pH 约为多少？';
+        en = 'A monoprotic weak acid has initial concentration ' + concentration + ' mol/L and Ka = ' + ka + '. Ignoring activity and water autoionization, what is the equilibrium pH?';
+        explain = '由 Ka = x²/(c₀ − x) 得 [H⁺] = ' + fmt(hydrogen) + ' mol/L；pH = −lg[H⁺] = ' + fmt(value);
+        explainEn = 'Solving Ka = x²/(c₀ − x) gives [H⁺] = ' + fmt(hydrogen) + ' mol/L; pH = −log₁₀[H⁺] = ' + fmt(value);
+      } else {
+        var rate = pick([0.1, 0.2, 0.5, 1], rng);
+        id = 'first-order-half-life'; value = Math.log(2) / rate; unit = 's'; visual = 't½ = ln 2 ÷ k';
+        zh = '一级反应的速率常数 k = ' + rate + ' s⁻¹，且保持不变。半衰期约为多少秒？';
+        en = 'A first-order reaction has a constant rate coefficient k = ' + rate + ' s⁻¹. What is its half-life in seconds?';
+        explain = 't½ = ln 2 ÷ k = ln 2 ÷ ' + rate + ' = ' + fmt(value) + ' s';
       }
     }
     return {
       id: id, type: 'numeric', kicker: { zh: '数值填空', en: 'Fill in the number' }, visual: visual, zh: zh, en: en,
-      explain: explain, value: value, unit: unit, tolerance: TOLERANCE,
+      explain: explain, explainEn: explainEn || explain.replace(/（/g, ' (').replace(/）/g, ')').replace(/，/g, ', '),
+      value: value, unit: unit, tolerance: TOLERANCE,
       answerText: (fmt(value) + ' ' + unit).trim()
     };
   }
@@ -176,7 +191,8 @@
       }
     });
     return { id: 'match', type: 'match', kicker: spec.kicker, visual: '', zh: spec.zh, en: spec.en, pairs: chosen,
-      explain: chosen.map(function (p) { return p.left.zh + ' ↔ ' + p.right.zh; }).join('；') };
+      explain: chosen.map(function (p) { return p.left.zh + ' ↔ ' + p.right.zh; }).join('；'),
+      explainEn: chosen.map(function (p) { return p.left.en + ' ↔ ' + p.right.en; }).join('; ') };
   }
 
   /* ---------------- 排序 ---------------- */
@@ -222,7 +238,7 @@
     rng = rng || Math.random;
     var table = realMasses(data);
     var asc = rng() < 0.5;
-    var four, label, valueText, zh, en, kicker;
+    var four, label, valueText, valueTextEn, zh, en, kicker;
     if (stage === 'junior') {
       four = spread(data.elements.filter(function (e) { return e.number <= 20; }), function (e) { return e.number; }, 2, rng);
       label = function (e) { return { key: e.symbol, zh: e.symbol + ' · ' + e.zh, en: e.symbol + ' · ' + e.en, value: e.number }; };
@@ -234,6 +250,7 @@
       four = spread(byLevel(data.phSubstances, stage), function (x) { return x.ph; }, 1.2, rng);
       label = function (x) { return { key: x.zh, zh: x.zh, en: x.en, value: x.ph }; };
       valueText = function (x) { return x.zh + ' pH ' + x.ph; };
+      valueTextEn = function (x) { return x.en + ' pH ' + x.ph; };
       kicker = { zh: 'pH 排序', en: 'Order by pH' };
       zh = '把这些溶液按 pH ' + (asc ? '由小到大（酸性由强到弱）' : '由大到小（碱性由强到弱）') + '排序';
       en = 'Sort these by pH, ' + (asc ? 'lowest to highest (strongest acid first)' : 'highest to lowest (strongest base first)');
@@ -247,7 +264,8 @@
     }
     if (!asc) four.reverse();
     return { id: 'order', type: 'order', kicker: kicker, visual: '', zh: zh, en: en,
-      items: four.map(label), explain: four.map(valueText).join(asc ? ' ＜ ' : ' ＞ ') };
+      items: four.map(label), explain: four.map(valueText).join(asc ? ' ＜ ' : ' ＞ '),
+      explainEn: four.map(valueTextEn || valueText).join(asc ? ' ＜ ' : ' ＞ ') };
   }
 
   /* ---------------- 找错 ---------------- */
@@ -426,6 +444,8 @@
       en: 'Is this equation balanced? If not, which atoms differ between the two sides?',
       explain: bad.length ? '不守恒的元素：' + bad.join('、') + '；正确系数是 ' + reaction.coefficients.join(', ') + '。'
         : '两边每种原子的个数都相等，系数 ' + coefficients.join(', ') + ' 正确。',
+      explainEn: bad.length ? 'Unbalanced elements: ' + bad.join(', ') + '; the correct coefficients are ' + reaction.coefficients.join(', ') + '.'
+        : 'The number of each atom is equal on both sides; the coefficients ' + coefficients.join(', ') + ' are correct.',
       answer: truth.key, choices: shuffle([truth].concat(others.slice(0, 3)), rng),
       reaction: reaction, shown: coefficients, unbalancedElements: bad
     };
@@ -437,24 +457,30 @@
     var symbols = Object.keys(f.atoms);
     var counts = {}, masses = {}, kind = pick(['none', 'composition', 'mass', 'sum'], rng);
     symbols.forEach(function (s) { counts[s] = f.atoms[s]; masses[s] = table[s]; });
-    var first = '0', why;
+    var first = '0', why, whyEn;
     if (kind === 'composition') {
       var s1 = pick(symbols, rng);
       counts[s1] = counts[s1] + 1; first = '1';
       why = '第 ① 步把 ' + s1 + ' 的原子个数写成了 ' + counts[s1] + '，' + sub(f.formula) + ' 中应为 ' + f.atoms[s1] + '。';
+      whyEn = 'Step ① gives ' + counts[s1] + ' atoms of ' + s1 + '; ' + sub(f.formula) + ' contains ' + f.atoms[s1] + '.';
     } else if (kind === 'mass') {
       var s2 = pick(symbols, rng);
       var swap = pick(data.elements.filter(function (e) { return symbols.indexOf(e.symbol) < 0 && e.number <= 20; }), rng);
       masses[s2] = swap.mass; first = '2';
       why = '第 ② 步把 ' + s2 + ' 的原子量写成了 ' + fmtMass(swap.mass) + '（那是 ' + swap.symbol + ' 的），应为 ' + fmtMass(table[s2]) + '。';
+      whyEn = 'Step ② uses ' + fmtMass(swap.mass) + ' for the atomic mass of ' + s2 + ' (that is for ' + swap.symbol + '); it should be ' + fmtMass(table[s2]) + '.';
     }
     var total = weigh(counts, masses);
     var shown = total.toFixed(2);
     if (kind === 'sum') {
       shown = (total + pick([-10, -1, 1, 10], rng)).toFixed(2); first = '3';
       why = '第 ③ 步加错了，各项相加应为 ' + total.toFixed(2) + '。';
+      whyEn = 'The sum in step ③ is wrong; it should be ' + total.toFixed(2) + '.';
     }
-    if (kind === 'none') why = '三步都正确：M = ' + total.toFixed(2) + ' g/mol。';
+    if (kind === 'none') {
+      why = '三步都正确：M = ' + total.toFixed(2) + ' g/mol。';
+      whyEn = 'All three steps are correct: M = ' + total.toFixed(2) + ' g/mol.';
+    }
     var line1 = 'M(' + sub(f.formula) + ') = ' + symbols.map(function (s) { return counts[s] === 1 ? 'M(' + s + ')' : counts[s] + ' × M(' + s + ')'; }).join(' + ');
     var line2 = '= ' + weightText(counts, masses, fmtMass);
     return {
@@ -462,7 +488,7 @@
       visual: '① ' + line1 + '\n② ' + line2 + '\n③ = ' + shown + ' g/mol', steps: true,
       zh: '求「' + f.zh + '」（' + sub(f.formula) + '）的摩尔质量。下面的解答从哪一步开始出错？',
       en: 'Find the molar mass of ' + f.en + ' (' + sub(f.formula) + '). In which step does the working first go wrong?',
-      explain: why, answer: first, choices: shuffle(STEP_CHOICES, rng), kind: kind, formula: f.formula, counts: counts, masses: masses
+      explain: why, explainEn: whyEn, answer: first, choices: shuffle(STEP_CHOICES, rng), kind: kind, formula: f.formula, counts: counts, masses: masses
     };
   }
 

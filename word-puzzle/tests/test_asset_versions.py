@@ -44,6 +44,19 @@ class TestAssetVersions(unittest.TestCase):
         header = (ROOT.parent / "hub" / "shared" / "module-header.js").read_text(encoding="utf-8")
         self.assertIn("wechat.js?v=" + bump_assets.tag(ROOT.parent / "hub" / "shared" / "wechat.js"), header)
 
+    def test_subject_scripts_changed_for_lab_and_quiz_are_versioned(self):
+        for module, urls in {
+            "chemistry": ("/shared/lab.js", "js/chemistry-core.js", "js/chemistry.js",
+                          "js/chemistry-lab-core.js", "js/chemistry-lab.js"),
+            "physics": ("/shared/lab.js", "js/physics-core.js", "js/physics.js",
+                        "js/physics-lab-core.js", "js/physics-lab.js"),
+            "math": ("/shared/lab.js", "css/math.css", "js/math-core.js", "js/math.js"),
+        }.items():
+            page = ROOT.parent / module / "index.html"
+            refs = {m.group("url"): m.group("v") for m in bump_assets.REF.finditer(page.read_text(encoding="utf-8"))}
+            for url in urls:
+                self.assertEqual(refs.get(url), bump_assets.tag(bump_assets.resolve(url, page)), f"{module}: {url}")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,7 +1,8 @@
 {
   "stages": [
     { "id": "junior", "zh": "初中", "en": "Middle school" },
-    { "id": "high", "zh": "高中", "en": "High school" }
+    { "id": "high", "zh": "高中", "en": "High school" },
+    { "id": "university", "zh": "大学", "en": "University" }
   ],
   "topics": [
     {
@@ -1137,6 +1138,36 @@
         { "zh": "导数就是切线斜率，也就是瞬时变化率", "en": "a derivative is the slope of the tangent, the instantaneous rate of change" },
         { "zh": "面积函数求导，正好得到原来的曲线", "en": "differentiating the area function gives back the original curve" },
         { "zh": "把实际问题写成函数，再用导数求最值", "en": "write the real problem as a function, then use the derivative to optimise" }
+      ]
+    },
+    {
+      "id": "u-linear-transform",
+      "stage": "university",
+      "chapter": { "zh": "大学 · 线性代数", "en": "University · Linear algebra" },
+      "title": { "zh": "线性变换与行列式", "en": "Linear transformations and determinants" },
+      "formula": { "zh": "A(x, y) = (ax + by, y)，det A = a", "en": "A(x, y) = (ax + by, y), det A = a" },
+      "family": "linearTransform",
+      "sliders": ["a", "b"],
+      "values": { "a": 1, "b": 1 },
+      "summary": { "zh": "观察单位正方形在线性变换后的形状，以及行列式与面积的关系。", "en": "Observe the image of the unit square and how the determinant relates to area." },
+      "keyPoints": [
+        { "zh": "行列式的绝对值是面积倍率。", "en": "The absolute determinant gives the area scale." },
+        { "zh": "行列式为零时变换不可逆。", "en": "The transformation is not invertible when its determinant is zero." }
+      ]
+    },
+    {
+      "id": "u-taylor-exp",
+      "stage": "university",
+      "chapter": { "zh": "大学 · 微积分", "en": "University · Calculus" },
+      "title": { "zh": "指数函数的泰勒多项式", "en": "Taylor polynomials for the exponential" },
+      "formula": { "zh": "eˣ ≈ Σ(k=0…n) xᵏ/k!", "en": "eˣ ≈ Σ(k=0…n) xᵏ/k!" },
+      "family": "taylorExponential",
+      "sliders": ["n", "x"],
+      "values": { "n": 3, "x": 1 },
+      "summary": { "zh": "比较 eˣ 与在零点展开的多项式，观察阶数和位置对误差的影响。", "en": "Compare eˣ with its polynomial expansion at zero and observe how degree and position affect error." },
+      "keyPoints": [
+        { "zh": "多项式与原函数在展开中心有相同的低阶导数。", "en": "The polynomial matches the function's derivatives through its degree at the expansion point." },
+        { "zh": "对固定 x，增加阶数可使近似趋近 eˣ。", "en": "For fixed x, the approximation converges to eˣ as the degree increases." }
       ]
     }
   ]

@@ -99,7 +99,7 @@ class TestPhysicsPage(unittest.TestCase):
     def test_paths_are_relative_to_the_module(self):
         self.assertIn("fetch('data/physics.json')", UI)
         self.assertIn('href="css/physics.css"', HTML)
-        self.assertIn('src="js/physics-core.js"', HTML)
+        self.assertRegex(HTML, r'src="js/physics-core\.js(?:\?v=[0-9a-f]{8})?"')
         self.assertLess(HTML.index("physics-core.js"), HTML.index("js/physics.js"))
 
     def test_page_uses_the_shared_header_and_has_no_hard_coded_colours(self):

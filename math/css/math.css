@@ -46,6 +46,25 @@
 .score-strip span, .score-strip strong { display: block; }
 .score-strip span { color: var(--lab-muted); font-size: 11px; font-weight: 700; }
 .score-strip strong { margin-top: 3px; font-size: 22px; font-variant-numeric: tabular-nums; }
+.math-practice {
+  margin: 20px 0;
+  padding: 20px;
+  border: 1px solid var(--lab-line);
+  border-radius: 12px;
+  background: var(--lab-surface);
+}
+.math-practice p { color: var(--lab-muted); }
+.math-practice-choices { display: flex; flex-wrap: wrap; gap: 10px; }
+.math-practice button {
+  padding: 10px 16px;
+  border: 1px solid var(--lab-line);
+  border-radius: 8px;
+  background: var(--lab-surface);
+  color: var(--lab-ink);
+  cursor: pointer;
+}
+.math-practice button:disabled { cursor: default; opacity: 0.7; }
+.math-practice .correct { border-color: var(--lab-accent); font-weight: 700; }
 .math-footer {
   display: flex;
   justify-content: space-between;

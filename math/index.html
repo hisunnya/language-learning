@@ -9,7 +9,7 @@
 <meta name="description" content="初中、高中函数与几何知识点速查：拖动滑块改变参数，函数图象与几何图形跟着变。">
 <link rel="stylesheet" href="/shared/module-header.css">
 <link rel="stylesheet" href="/shared/lab.css">
-<link rel="stylesheet" href="css/math.css">
+<link rel="stylesheet" href="css/math.css?v=a2b27253">
 </head>
 <body>
 <main class="math-page">
@@ -29,9 +29,9 @@
 
   <section class="intro-band">
     <div>
-      <p class="eyebrow" data-module-zh="初中 · 高中 · 函数与几何" data-module-en="MIDDLE · HIGH · FUNCTIONS & GEOMETRY">初中 · 高中 · 函数与几何</p>
+      <p class="eyebrow" data-module-zh="初中 · 高中 · 大学 · 函数与几何" data-module-en="MIDDLE · HIGH · UNIVERSITY · FUNCTIONS & GEOMETRY">初中 · 高中 · 大学 · 函数与几何</p>
       <h1 data-module-zh="把函数画出来，就懂了。" data-module-en="Graph it, and it clicks.">把函数画出来，就懂了。</h1>
-      <p class="intro-copy" data-module-zh="左边是初中、高中的全部函数与几何知识点，右边是它的「动手版」：拖动滑块改变参数，图象、图形和结论一起跟着变。" data-module-en="Every function and geometry topic from middle and high school on the left; on the right, a hands-on version: drag a slider and the graph, the figure and the conclusions all move with it.">左边是初中、高中的全部函数与几何知识点，右边是它的「动手版」：拖动滑块改变参数，图象、图形和结论一起跟着变。</p>
+      <p class="intro-copy" data-module-zh="选择知识点，拖动滑块观察图形与结论；大学阶段还可练习微积分和线性代数的基础题。" data-module-en="Choose a topic and move the sliders to explore; university learners can also practise introductory calculus and linear algebra.">选择知识点，拖动滑块观察图形与结论；大学阶段还可练习微积分和线性代数的基础题。</p>
     </div>
     <div class="score-strip" aria-live="polite">
       <div><span data-module-zh="知识点" data-module-en="TOPICS">知识点</span><strong id="topicCount">0</strong></div>
@@ -40,6 +40,17 @@
   </section>
 
   <div id="mathLab"></div>
+
+  <section class="math-practice" aria-labelledby="mathPracticeHeading">
+    <h2 id="mathPracticeHeading" data-module-zh="大学基础练习" data-module-en="University fundamentals practice">大学基础练习</h2>
+    <p data-module-zh="微积分与线性代数 · 每题 10 分" data-module-en="Calculus and linear algebra · 10 points per question">微积分与线性代数 · 每题 10 分</p>
+    <p><span data-module-zh="得分：" data-module-en="Score: ">得分：</span><strong id="mathPracticeScore">0</strong></p>
+    <h3 id="mathPracticeQuestion"></h3>
+    <div id="mathPracticeChoices" class="math-practice-choices" role="group" aria-labelledby="mathPracticeQuestion"></div>
+    <p id="mathPracticeFeedback" aria-live="polite"></p>
+    <p id="mathPracticeExplanation"></p>
+    <button id="mathPracticeNext" type="button" disabled data-module-zh="下一题" data-module-en="Next question">下一题</button>
+  </section>
 
   <footer class="math-footer">
     <span data-module-zh="数学探微 · 拖动滑块读懂函数" data-module-en="Math Quest · Understand functions by dragging">数学探微 · 拖动滑块读懂函数</span>
@@ -50,9 +61,9 @@
 <script src="/word-puzzle/js/tracker.js"></script>
 <script src="/shared/module-progress.js"></script>
 <script src="/shared/lab-render.js"></script>
-<script src="/shared/lab.js"></script>
-<script src="js/math-core.js"></script>
-<script src="js/math.js"></script>
+<script src="/shared/lab.js?v=eb61a683"></script>
+<script src="js/math-core.js?v=391ab768"></script>
+<script src="js/math.js?v=7795dcfe"></script>
 <script src="/shared/site-footer.js"></script>
 </body>
 </html>

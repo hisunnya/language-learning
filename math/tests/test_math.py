@@ -35,7 +35,7 @@ DATA = json.loads((ROOT / "data" / "functions.json").read_text(encoding="utf-8")
 HEADER = (REPO / "hub" / "shared" / "module-header.js").read_text(encoding="utf-8")
 
 HOUSE_PALETTES = ("indigo", "ink", "amber", "lotus", "obsidian")
-STAGES = ("junior", "high")
+STAGES = ("junior", "high", "university")
 
 # CORE 里定义的函数族
 FAMILIES = set(re.findall(r"FAMILIES\.(\w+)\s*=", CORE))
@@ -97,7 +97,7 @@ class TestKnowledgeData(unittest.TestCase):
 
     def test_both_stages_cover_the_whole_curriculum(self):
         """初中、高中都要有足够多的知识点，且覆盖各章节。"""
-        for stage in STAGES:
+        for stage in ("junior", "high"):
             topics = [t for t in DATA["topics"] if t["stage"] == stage]
             self.assertGreaterEqual(len(topics), 8, "%s 知识点太少" % stage)
             chapters = {t["chapter"]["zh"] for t in topics}

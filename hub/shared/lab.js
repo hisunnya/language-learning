@@ -96,7 +96,7 @@
     /* 顶部：学段 + 搜索 */
     var toolbar = el('div', 'lab-toolbar');
     var stageRow = el('div', 'lab-control-row');
-    stageRow.appendChild(el('span', 'lab-control-label', this.copy().stage || '学段'));
+    var stageLabel = stageRow.appendChild(el('span', 'lab-control-label', this.copy().stage || '学段'));
     var segmented = el('div', 'lab-segmented');
     segmented.id = 'labStages';
     segmented.setAttribute('role', 'group');
@@ -105,7 +105,7 @@
     toolbar.appendChild(stageRow);
 
     var searchRow = el('div', 'lab-control-row');
-    searchRow.appendChild(el('span', 'lab-control-label', this.copy().search || '搜索'));
+    var searchLabel = searchRow.appendChild(el('span', 'lab-control-label', this.copy().search || '搜索'));
     var search = el('input', 'lab-search');
     search.type = 'search';
     search.id = 'labSearch';
@@ -158,14 +158,14 @@
 
     var results = el('div', 'lab-results');
     var factsCard = el('section', 'lab-card');
-    factsCard.appendChild(el('h3', '', this.copy().facts || '观察结论'));
+    var factsLabel = factsCard.appendChild(el('h3', '', this.copy().facts || '观察结论'));
     var facts = el('dl', 'lab-facts');
     facts.id = 'labFacts';
     factsCard.appendChild(facts);
     results.appendChild(factsCard);
 
     var pointsCard = el('section', 'lab-card');
-    pointsCard.appendChild(el('h3', '', this.copy().points || '要记住的'));
+    var pointsLabel = pointsCard.appendChild(el('h3', '', this.copy().points || '要记住的'));
     var points = el('ul', 'lab-points');
     points.id = 'labPoints';
     pointsCard.appendChild(points);
@@ -178,7 +178,10 @@
 
     this.nodes = {
       stages: segmented,
+      stageLabel: stageLabel,
+      searchLabel: searchLabel,
       search: search,
+      topicPanel: topicPanel,
       topicList: topicList,
       chapter: head.children[0],
       title: head.children[1],
@@ -190,7 +193,9 @@
       caption: panel.querySelector('.lab-graph-caption'),
       controls: controls,
       facts: facts,
-      points: points
+      factsLabel: factsLabel,
+      points: points,
+      pointsLabel: pointsLabel
     };
 
     /* 事件 */
@@ -468,9 +473,25 @@
 
   /* ---------- 重新渲染（换语言后） ---------- */
   LabExplorer.prototype.rerender = function () {
-    if (!this.data) return;
-    this.nodes.search.placeholder = this.copy().searchPlaceholder || '';
-    this.nodes.search.setAttribute('aria-label', this.copy().searchPlaceholder || '');
+    var copy = this.copy();
+    this.nodes.stageLabel.textContent = copy.stage || '学段';
+    this.nodes.searchLabel.textContent = copy.search || '搜索';
+    this.nodes.stages.setAttribute('aria-label', copy.stage || '学段');
+    this.nodes.topicPanel.setAttribute('aria-label', copy.topics || '知识点');
+    this.nodes.factsLabel.textContent = copy.facts || '观察结论';
+    this.nodes.pointsLabel.textContent = copy.points || '要记住的';
+    var self = this;
+    Array.prototype.forEach.call(this.nodes.stages.querySelectorAll('button'), function (button) {
+      var stage = (self.opt.stages || []).filter(function (item) { return item.id === button.dataset.labStage; })[0];
+      if (stage) button.textContent = self.pick(stage);
+    });
+    this.nodes.search.placeholder = copy.searchPlaceholder || '';
+    this.nodes.search.setAttribute('aria-label', copy.searchPlaceholder || '');
+    if (!this.data) {
+      this.nodes.canvas.setAttribute('aria-label', copy.graph || '图象');
+      if (this.loadFailed) this.nodes.title.textContent = copy.loadFailed || '数据加载失败';
+      return;
+    }
     this.renderTopics();
     var topic = this.currentTopic();
     if (topic) this.renderLab(topic);
@@ -508,7 +529,10 @@
       self.setStage(first);
     }).catch(function () {
       /* 只有数据真的没加载出来才算「加载失败」；场景画错了不该报成网络问题 */
-      if (!self.data) self.nodes.title.textContent = self.copy().loadFailed || '数据加载失败';
+      if (!self.data) {
+        self.loadFailed = true;
+        self.nodes.title.textContent = self.copy().loadFailed || '数据加载失败';
+      }
     });
   };
 

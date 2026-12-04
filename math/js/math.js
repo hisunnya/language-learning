@@ -38,7 +38,8 @@
 
   var STAGES = [
     { id: 'junior', zh: '初中', en: 'Middle school' },
-    { id: 'high', zh: '高中', en: 'High school' }
+    { id: 'high', zh: '高中', en: 'High school' },
+    { id: 'university', zh: '大学', en: 'University' }
   ];
 
   var explorer = window.LabExplorer({
@@ -60,6 +61,55 @@
     }
   });
 
+  var practice = { question: null, answered: false, correct: false, score: 0, questions: 0 };
+  function practiceLanguage() { return document.documentElement.lang.indexOf('en') === 0 ? 'en' : 'zh'; }
+  function practiceText(zh, en) { return practiceLanguage() === 'en' ? en : zh; }
+  function updatePracticeLanguage() {
+    var q = practice.question;
+    if (!q) return;
+    document.getElementById('mathPracticeQuestion').textContent = q.title[practiceLanguage()];
+    if (practice.answered) {
+      document.getElementById('mathPracticeFeedback').textContent = practice.correct ?
+        practiceText('正确！+10 分', 'Correct! +10 points') :
+        practiceText('正确答案：', 'Correct answer: ') + q.answer;
+      document.getElementById('mathPracticeExplanation').textContent = q.explanation[practiceLanguage()];
+    }
+  }
+  function nextPracticeQuestion() {
+    practice.question = Core.practiceQuestion();
+    practice.answered = false;
+    document.getElementById('mathPracticeFeedback').textContent = '';
+    document.getElementById('mathPracticeExplanation').textContent = '';
+    document.getElementById('mathPracticeNext').disabled = true;
+    var choices = document.getElementById('mathPracticeChoices');
+    choices.replaceChildren();
+    practice.question.choices.forEach(function (choice) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = choice;
+      button.addEventListener('click', function () {
+        if (practice.answered) return;
+        practice.answered = true;
+        practice.correct = choice === practice.question.answer;
+        practice.questions++;
+        if (practice.correct) practice.score += 10;
+        choices.querySelectorAll('button').forEach(function (option) {
+          option.disabled = true;
+          if (option.textContent === practice.question.answer) option.classList.add('correct');
+        });
+        document.getElementById('mathPracticeScore').textContent = practice.score;
+        document.getElementById('mathPracticeNext').disabled = false;
+        updatePracticeLanguage();
+        if (practice.questions % 10 === 0) maybeReport();
+      });
+      choices.appendChild(button);
+    });
+    updatePracticeLanguage();
+  }
+  document.getElementById('mathPracticeNext').addEventListener('click', nextPracticeQuestion);
+  window.addEventListener('portal-lang-change', updatePracticeLanguage);
+  nextPracticeQuestion();
+
   function updateStats() {
     var count = document.getElementById('topicCount');
     var seen = document.getElementById('seenCount');
@@ -73,7 +123,9 @@
     return {
       topics: explorer.data ? explorer.data.topics.length : 0,
       explored: Object.keys(explorer.seen).length,
-      stage: explorer.state.stage
+      stage: explorer.state.stage,
+      score: practice.score,
+      questions: practice.questions
     };
   }
 

@@ -16,11 +16,13 @@ NODE = shutil.which("node") or shutil.which("nodejs")
 @unittest.skipUnless(NODE, "本机没有 node，跳过 math 的行为测试")
 class TestMathJs(unittest.TestCase):
     def test_behaviour(self) -> None:
-        proc = subprocess.run(
-            [NODE, str(ROOT / "tests" / "js" / "math.test.js")],
-            capture_output=True, text=True, timeout=120)
-        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-        self.assertIn("通过", proc.stdout)
+        for script in ("math.test.js", "math_practice.test.js"):
+            with self.subTest(script=script):
+                proc = subprocess.run(
+                    [NODE, str(ROOT / "tests" / "js" / script)],
+                    capture_output=True, text=True, timeout=120)
+                self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+                self.assertIn("通过", proc.stdout)
 
 
 if __name__ == "__main__":

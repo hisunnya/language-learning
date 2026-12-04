@@ -42,7 +42,8 @@
 
   var STAGES = [
     { id: 'junior', zh: '初中', en: 'Middle school' },
-    { id: 'high', zh: '高中', en: 'High school' }
+    { id: 'high', zh: '高中', en: 'High school' },
+    { id: 'university', zh: '大学', en: 'University' }
   ];
 
   var explorer = window.LabExplorer({

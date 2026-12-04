@@ -64,6 +64,7 @@
   function renderQuestion() {
     if (!data) return;
     state.answered = false;
+    state.result = null;
     var q = makeQuestion();
     state.question = q;
     var lang = language();
@@ -91,13 +92,13 @@
   }
 
   function explainText(q) {
-    if (q.explain) return q.explain;
-    return language() === 'en' ? q.explainEn : q.explainZh;
+    return language() === 'en' ? (q.explainEn || q.explain) : (q.explainZh || q.explain);
   }
 
   // 统一的收尾：加分/清零连击、显示反馈与解题步骤、解锁「继续」
-  function finish(correct, answerLabel, wrongText) {
+  function finish(correct, answerLabel, wrongText, detail) {
     state.answered = true;
+    state.result = { correct: correct, detail: detail };
     var feedback = $('answerFeedback');
     if (correct) {
       state.score += 10;
@@ -196,7 +197,7 @@
           mine.disabled = true; button.disabled = true;
           progress.matched += 1;
           if (progress.matched === q.pairs.length) {
-            finish(progress.mistakes === 0, '', copy().matchWrong.replace('{n}', progress.mistakes));
+            finish(progress.mistakes === 0, '', copy().matchWrong.replace('{n}', progress.mistakes), progress.mistakes);
           }
         } else {
           progress.mistakes += 1;
@@ -222,7 +223,7 @@
       slots = [];
       items.forEach(function (item) {
         if (placed.indexOf(item) >= 0) return;
-        var button = make('button', 'answer-option order-item', item[lang]);
+        var button = make('button', 'answer-option order-item', item[language()]);
         button.type = 'button';
         button.dataset.key = item.key;
         button.addEventListener('click', function () {
@@ -235,7 +236,7 @@
       });
       placed.forEach(function (item, index) {
         var row = make('li', 'order-slot');
-        var button = make('button', 'answer-option order-placed', (index + 1) + '. ' + item[lang]);
+        var button = make('button', 'answer-option order-placed', (index + 1) + '. ' + item[language()]);
         button.type = 'button';
         button.dataset.key = item.key;
         button.addEventListener('click', function () {
@@ -254,7 +255,7 @@
         button.disabled = true;
         button.classList.add(placed[i].key === q.items[i].key ? 'correct' : 'wrong');
       });
-      var label = q.items.map(function (item) { return item[lang]; }).join(' → ');
+      var label = q.items.map(function (item) { return item[language()]; }).join(' → ');
       finish(correct, label, copy().orderWrong.replace('{answer}', label));
     }
     redraw();
@@ -314,10 +315,44 @@
     renderQuestion();
   }
 
-  // 已作答的题不能重新出题，否则切换语言就能刷分；下一题自然会用新语言。
   function applyDynamicLanguage() {
     renderQuantities();
-    if (!state.answered) renderQuestion();
+    var q = state.question;
+    if (!q) return;
+    var lang = language();
+    $('questionKicker').textContent = q.kicker[lang];
+    $('questionTitle').textContent = q[lang];
+    if (q.type === 'numeric') {
+      $('numericInput').setAttribute('aria-label', copy().yourAnswer);
+      $('numericSubmit').textContent = copy().submit;
+    } else if (q.type === 'match') {
+      document.querySelectorAll('.match-left, .match-right').forEach(function (button) {
+        var pair = q.pairs.find(function (item) { return String(item.key) === button.dataset.key; });
+        button.textContent = pair[button.classList.contains('match-left') ? 'left' : 'right'][lang];
+      });
+    } else if (q.type === 'order') {
+      document.querySelectorAll('.order-item, .order-placed').forEach(function (button) {
+        var item = q.items.find(function (entry) { return String(entry.key) === button.dataset.key; });
+        var prefix = button.classList.contains('order-placed') ? button.textContent.split('. ')[0] + '. ' : '';
+        button.textContent = prefix + item[lang];
+      });
+    } else {
+      document.querySelectorAll('.answer-option').forEach(function (button) {
+        var choice = q.choices.find(function (entry) { return String(entry.key) === button.dataset.key; });
+        button.textContent = choice[lang];
+      });
+    }
+    if (state.answered) {
+      var answer = q.type === 'numeric' ? q.answerText :
+        q.type === 'order' ? q.items.map(function (item) { return item[lang]; }).join(' → ') :
+        q.type === 'match' ? '' :
+        q.choices.find(function (choice) { return choice.key === q.answer; })[lang];
+      $('answerFeedback').textContent = state.result.correct ? copy().correct + ' ' + copy().feedbackRight :
+        q.type === 'match' ? copy().matchWrong.replace('{n}', state.result.detail) :
+        q.type === 'order' ? copy().orderWrong.replace('{answer}', answer) :
+        copy().wrong.replace('{answer}', answer);
+      $('answerExplain').textContent = explainText(q);
+    }
   }
 
   /* 把这次练习的小结报给总后台（发送由 /shared/module-progress.js 负责）。

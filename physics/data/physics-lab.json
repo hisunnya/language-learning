@@ -1,7 +1,8 @@
 {
   "stages": [
     { "id": "junior", "zh": "初中", "en": "Middle school" },
-    { "id": "high", "zh": "高中", "en": "High school" }
+    { "id": "high", "zh": "高中", "en": "High school" },
+    { "id": "university", "zh": "大学", "en": "University" }
   ],
   "topics": [
     {
@@ -401,6 +402,36 @@
         { "zh": "单个分子的运动毫无规律，大量分子整体却有确定规律", "en": "one molecule moves unpredictably, yet the crowd behaves regularly" },
         { "zh": "分子间距大所以气体容易被压缩", "en": "the large gaps make gases easy to compress" },
         { "zh": "温度是大量分子的平均效果，不是单个分子的属性", "en": "temperature is an average over many molecules, not a property of any one of them" }
+      ]
+    },
+    {
+      "id": "u-rc-charging",
+      "stage": "university",
+      "chapter": { "zh": "大学 · 电磁学", "en": "University · Electromagnetism" },
+      "title": { "zh": "RC 电路充电", "en": "Charging an RC circuit" },
+      "formula": { "zh": "Uc = V(1 − e⁻ᵗ/ᴿᶜ)，τ = RC", "en": "Uc = V(1 − e⁻ᵗ/ᴿᶜ), τ = RC" },
+      "family": "rcCharging",
+      "sliders": ["R", "C", "V", "t"],
+      "values": { "R": 5, "C": 400, "V": 6, "t": 2 },
+      "summary": { "zh": "观察初始未充电的电容通过电阻接入理想直流电源后的电压变化。", "en": "Observe an initially uncharged capacitor connected to an ideal DC source through a resistor." },
+      "keyPoints": [
+        { "zh": "经过一个时间常数，电容电压约达到电源电压的 63.2%。", "en": "After one time constant, the capacitor voltage reaches about 63.2% of the supply voltage." },
+        { "zh": "充电电流随时间指数衰减。", "en": "The charging current decays exponentially." }
+      ]
+    },
+    {
+      "id": "u-quantum-well",
+      "stage": "university",
+      "chapter": { "zh": "大学 · 量子物理", "en": "University · Quantum physics" },
+      "title": { "zh": "一维无限深势阱", "en": "One-dimensional infinite potential well" },
+      "formula": { "zh": "Eₙ = n²h²/(8mL²)，ψ ∝ sin(nπx/L)", "en": "Eₙ = n²h²/(8mL²), ψ ∝ sin(nπx/L)" },
+      "family": "quantumWell",
+      "sliders": ["n", "L"],
+      "values": { "n": 1, "L": 1 },
+      "summary": { "zh": "用单电子理想模型观察离散能级与波函数节点。", "en": "Observe discrete energy levels and wavefunction nodes in an ideal single-electron model." },
+      "keyPoints": [
+        { "zh": "能级与量子数的平方成正比，与阱宽的平方成反比。", "en": "Energy scales with the square of the quantum number and inversely with the square of the width." },
+        { "zh": "第 n 态在阱内有 n−1 个节点。", "en": "State n has n−1 nodes inside the well." }
       ]
     }
   ]

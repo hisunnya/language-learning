@@ -28,6 +28,21 @@ assert.deepStrictEqual(local(Core.quadraticRoots(1, -3, 2)).sort((a, b) => a - b
 assert.deepStrictEqual(local(Core.quadraticRoots(1, 0, 1)), [], 'Δ<0 没有实根');
 assert.deepStrictEqual(local(Core.quadraticRoots(1, -2, 1)), [1], 'Δ=0 只有一个根');
 
+// 固定随机序列，独立检查四类大学练习的答案与双语内容。
+for (const [kind, expected] of [[0, '0'], [1, '2'], [2, '1/2'], [3, '2']]) {
+  let first = true;
+  const question = Core.practiceQuestion(() => {
+    if (first) { first = false; return (kind + 0.1) / 4; }
+    return 0;
+  });
+  assert.strictEqual(question.kind, kind);
+  assert.strictEqual(question.answer, expected);
+  assert.strictEqual(new Set(question.choices).size, 4);
+  assert.strictEqual(question.choices.filter(choice => choice === expected).length, 1);
+  assert.ok(question.title.zh && question.title.en);
+  assert.ok(question.explanation.zh && question.explanation.en);
+}
+
 // ---------- 每个知识点都能算出场景 ----------
 const families = new Set(Object.keys(Core.FAMILIES));
 
@@ -74,6 +89,21 @@ for (const topic of DATA.topics) {
   for (const label of scene.labels || []) {
     assert.ok(label.label && label.label.zh && label.label.en, `${topic.id} 点的名字缺一种语言`);
   }
+}
+
+// ---------- 大学：线性变换和泰勒近似 ----------
+{
+  const singular = Core.scene('linearTransform', { a: 0, b: 2 });
+  const facts = Object.fromEntries(singular.facts.map((fact) => [fact.label.zh, fact.value.zh]));
+  assert.ok(facts['可逆性'].includes('不可逆'));
+  assert.ok(facts['面积倍率'].endsWith('0'));
+  assert.strictEqual(singular.vectors.length, 1, '零向量不应画箭头');
+  const reversed = Core.scene('linearTransform', { a: -2, b: 1 });
+  assert.ok(reversed.facts.find((fact) => fact.label.zh === '面积倍率').value.zh.endsWith('2'));
+  const taylor = Core.scene('taylorExponential', { n: 3, x: 1 });
+  assert.ok(Math.abs(taylor.markers[0].y - Math.E) < 1e-12);
+  assert.ok(Math.abs(taylor.markers[1].y - (1 + 1 + 1 / 2 + 1 / 6)) < 1e-12);
+  assert.strictEqual(Core.scene('taylorExponential', { n: 0, x: -2 }).markers[1].y, 1);
 }
 
 // ---------- 一次函数：斜率、截距、交点 ----------

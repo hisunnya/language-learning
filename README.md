@@ -11,10 +11,17 @@
 | [`word-puzzle/`](word-puzzle/) | **词境 Lexica**：英语词汇游戏。四种玩法——中英配对、单词大比拼（拼写）、翻译排排坐（连词成句 + 朗读录音 + 本地语音识别）、动词猎手（拖动动词填空）；人教版 PEP 初中 + 高中内置词库；老师（多租户）管理学生、题库、标签；成绩、访问记录、积分榜（周榜）、奖状徽章；单文件离线页；`/word-puzzle/` 要登录，`/words/` 是免登录的公开版（只有初中、高中配对） | Python 标准库 + SQLite + 原生 JS（无构建），nginx |
 | [`topic-app/`](topic-app/) | **每日话题 Daily Topics**：适合初中水平的家庭话题讨论，随机抽题 + 参考方向 + 历史记录 | 纯前端，零依赖，localStorage |
 | [`ham-exam/`](ham-exam/) | **无线电执照 Ham Exam**：业余无线电台操作技术能力验证 · 模拟考试系统（1375 道真题题库） | 纯前端，零依赖，localStorage |
-| [`chemistry/`](chemistry/) | **化学探秘 Chem Quest**：初中元素配对、高中反应配平、大学溶液推理；选择、数值填空、配对、排序、找错七种题型。另有**图形演示**：18 个初中高中化学知识点（原子结构、化学键、平衡、电化学、滴定、晶胞）可拖滑块、可播放动画 | 纯前端，零依赖，localStorage |
+| [`chemistry/`](chemistry/) | **化学探秘 Chem Quest**：初中元素配对、高中反应配平、大学溶液推理；选择、数值填空、配对、排序、找错七种题型。大学练习及图形演示首批包括弱酸平衡与一级反应 | 纯前端，零依赖，localStorage |
 | [`nvidia-exam/`](nvidia-exam/) | **NVIDIA 认证模拟考试 NVIDIA Exam**：NCA-AIIO（AI 基础设施与运维）模拟考试，按官方大纲三知识域比例组卷、计时答题卡、错题本；中英双语题库 | 纯前端，零依赖，localStorage |
-| [`physics/`](physics/) | **物理探秘 Phys Quest**：初中量与单位、高中公式速算、大学概念辨析；公式题参数化出题，错误选项来自典型错误；选择、数值填空、配对、量级排序、找错七种题型，答完附解题步骤。另有**图形演示**：21 个初中高中物理知识点（运动、力、能、波、光、电、原子物理）可拖滑块、可播放动画 | 纯前端，零依赖，localStorage |
-| [`math/`](math/) | **数学探微 Math Quest**：初中、高中的函数与几何知识点一次收齐（正比例、一次、二次、反比例、幂、指数、对数、分段、复合、反函数、三角、导数，以及勾股、圆周角、垂径定理、切线、相似、旋转、圆锥曲线，还有三个动点专题）；拖动滑块改变参数，抛物线、双曲线、圆、动点当场跟着变，顶点、交点、单调区间、取值范围实时算给你看 | 纯前端，零依赖，localStorage |
+| [`physics/`](physics/) | **物理探秘 Phys Quest**：初中量与单位、高中公式速算、大学概念辨析；公式题参数化出题，错误选项来自典型错误；选择、数值填空、配对、量级排序、找错七种题型，答完附解题步骤。大学练习及图形演示首批包括 RC 电路与一维无限深势阱 | 纯前端，零依赖，localStorage |
+| [`math/`](math/) | **数学探微 Math Quest**：初中、高中的函数与几何图形演示；大学首批包括线性变换与指数函数的泰勒多项式，以及微积分、线性代数基础练习；更多课程仍待建设 | 纯前端，零依赖，localStorage |
+
+大学图形的首批主题参考 [MIT 线性代数课程大纲](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/pages/syllabus/)、
+[OpenStax 大学物理 RC 电路](https://openstax.org/books/university-physics-volume-2/pages/10-5-rc-circuits)及
+[OpenStax 化学酸碱平衡](https://openstax.org/books/chemistry-2e/pages/14-7-acid-base-titrations)确定范围；
+图形与说明为自行编写的简化模型，并非对大学课程的完整覆盖。
+每日话题的内容双语及 NVIDIA 题库部分中文解析仍待完善；现有 513 道题的中文解析只有参考答案提示，
+不等同于完整解析。无线电原题和教师上传的题库按原文保留。
 
 > 产品现在叫**词境 Lexica**，目录名 `word-puzzle/` 保持不变（改了会打断服务器上
 > 已经部署好的 systemd、nginx 和路径）。

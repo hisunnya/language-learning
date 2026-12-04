@@ -896,6 +896,53 @@
     }
   };
 
+  FAMILIES.weakAcid = {
+    params: [
+      { key: 'pKa', min: 2, max: 6, step: 0.1, value: 4.8, label: f('酸的 pKa', 'acid pKa') },
+      { key: 'c', min: 0.01, max: 1, step: 0.01, value: 0.1, label: f('初始浓度 (mol/L)', 'initial concentration (mol/L)') }
+    ],
+    view: { xMin: 0, xMax: 1, yMin: 0, yMax: 7 },
+    build: function (v) {
+      var ka = Math.pow(10, -v.pKa);
+      function hydrogen(c) { return 2 * ka * c / (Math.sqrt(ka * ka + 4 * ka * c) + ka); }
+      function ph(c) { return -Math.log(hydrogen(c)) / Math.LN10; }
+      var h = hydrogen(v.c), value = ph(v.c);
+      return {
+        curves: [{ points: sample(ph, 0.01, 1, 200), color: 'c1', label: f('pH', 'pH') }],
+        markers: [{ x: v.c, y: value }],
+        axisLabels: { x: 'c (mol/L)', y: 'pH' },
+        facts: [
+          { label: f('pH', 'pH'), value: f(fmt(value), fmt(value)) },
+          { label: f('电离比例', 'Ionised fraction'), value: f(fmt(100 * h / v.c) + '%', fmt(100 * h / v.c) + '%') },
+          { label: f('模型条件', 'Model assumptions'), value: f('单元弱酸；忽略活度和水的自解离', 'monoprotic weak acid; activity effects and water autoionisation are neglected') }
+        ]
+      };
+    }
+  };
+
+  FAMILIES.firstOrderKinetics = {
+    params: [
+      { key: 'k', min: 0.1, max: 2, step: 0.1, value: 0.5, label: f('速率常数 k (s⁻¹)', 'rate constant k (s⁻¹)') },
+      { key: 'c0', min: 0.2, max: 2, step: 0.1, value: 1, label: f('初始浓度 (mol/L)', 'initial concentration (mol/L)') },
+      { key: 't', min: 0, max: 10, step: 0.1, value: 2, label: f('时间 t (s)', 'time t (s)') }
+    ],
+    view: { xMin: 0, xMax: 10, yMin: 0, yMax: 2 },
+    build: function (v) {
+      var concentration = v.c0 * Math.exp(-v.k * v.t);
+      return {
+        curves: [{ points: sample(function (t) { return v.c0 * Math.exp(-v.k * t); }, 0, 10, 200),
+          color: 'c1', label: f('反应物浓度', 'reactant concentration') }],
+        markers: [{ x: v.t, y: concentration }],
+        axisLabels: { x: 't (s)', y: 'c (mol/L)' },
+        facts: [
+          { label: f('当前浓度', 'Concentration'), value: f(fmt(concentration) + ' mol/L', fmt(concentration) + ' mol/L') },
+          { label: f('半衰期', 'Half-life'), value: f('ln 2 / k = ' + fmt(Math.LN2 / v.k) + ' s', 'ln 2 / k = ' + fmt(Math.LN2 / v.k) + ' s') },
+          { label: f('模型条件', 'Model assumptions'), value: f('恒定速率常数的一阶反应', 'first-order reaction with a constant rate coefficient') }
+        ]
+      };
+    }
+  };
+
   root.ChemistryLabCore = {
     FAMILIES: FAMILIES,
     fmt: fmt,

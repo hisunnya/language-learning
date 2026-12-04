@@ -69,6 +69,50 @@ function checkTopics(core, data, label) {
 checkTopics(Phys, PhysData, '物理');
 checkTopics(Chem, ChemData, '化学');
 
+for (const [core, data, families] of [
+  [Phys, PhysData, ['rcCharging', 'quantumWell']],
+  [Chem, ChemData, ['weakAcid', 'firstOrderKinetics']]
+]) {
+  assert.ok(data.stages.some((stage) => stage.id === 'university'));
+  for (const family of families) {
+    const topic = data.topics.find((item) => item.stage === 'university' && item.family === family);
+    assert.ok(topic, `${family} 缺少大学知识点`);
+    for (const p of core.params(family)) {
+      for (const value of [p.min, p.max]) {
+        const scene = core.scene(family, { ...core.defaults(family), [p.key]: value }, 0);
+        for (const curve of scene.curves || []) {
+          for (const point of curve.points) {
+            if (point) assert.ok(point.every(Number.isFinite), `${family}.${p.key} 边界值产生非法曲线`);
+          }
+        }
+        for (const marker of scene.markers || []) {
+          assert.ok(Number.isFinite(marker.x) && Number.isFinite(marker.y), `${family}.${p.key} 边界值产生非法点`);
+        }
+      }
+    }
+  }
+}
+
+// 大学图形：关键数值和模型边界。
+{
+  const rc = Phys.scene('rcCharging', { R: 5, C: 400, V: 6, t: 2 });
+  assert.ok(Math.abs(rc.markers[0].y - 6 * (1 - Math.exp(-1))) < 1e-12);
+  assert.strictEqual(Phys.scene('rcCharging', { R: 5, C: 400, V: 6, t: 0 }).markers[0].y, 0);
+  const well = Phys.scene('quantumWell', { n: 2, L: 0.5 });
+  assert.ok(well.facts.find((fact) => fact.label.zh === '能量').value.zh.includes('6.02'));
+  assert.strictEqual(well.facts.find((fact) => fact.label.zh === '内部节点').value.zh, '1');
+  assert.ok(Math.abs(well.curves[0].points[120][1]) < 1e-12);
+
+  const acid = Chem.scene('weakAcid', { pKa: 4, c: 0.1 });
+  const ka = 1e-4;
+  const h = (Math.sqrt(ka * ka + 4 * ka * 0.1) - ka) / 2;
+  assert.ok(Math.abs(acid.markers[0].y + Math.log10(h)) < 1e-10);
+  const dilute = Chem.scene('weakAcid', { pKa: 4, c: 0.01 });
+  assert.ok(dilute.markers[0].y > acid.markers[0].y, '稀释后 pH 应升高');
+  const kinetics = Chem.scene('firstOrderKinetics', { k: 0.5, c0: 1.4, t: Math.log(2) / 0.5 });
+  assert.ok(Math.abs(kinetics.markers[0].y - 0.7) < 1e-12);
+}
+
 // ---------- 滑块：步进不能太粗，默认值要落在格子上 ----------
 function checkSliders(core, label) {
   for (const [name, spec] of Object.entries(core.FAMILIES)) {

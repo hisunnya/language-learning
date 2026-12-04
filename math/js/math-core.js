@@ -1435,12 +1435,105 @@
     }
   };
 
+  FAMILIES.linearTransform = {
+    params: [
+      { key: 'a', min: -2, max: 2, step: 0.1, value: 1, label: f('水平缩放 a', 'horizontal scale a') },
+      { key: 'b', min: -2, max: 2, step: 0.1, value: 1, label: f('剪切 b', 'shear b') }
+    ],
+    view: { xMin: -5, xMax: 5, yMin: -3, yMax: 3, square: true },
+    build: function (v) {
+      var a = v.a, b = v.b;
+      return {
+        curves: [],
+        shapes: [
+          { type: 'poly', points: [[0, 0], [1, 0], [1, 1], [0, 1]], closed: true, color: 'c3' },
+          { type: 'poly', points: [[0, 0], [a, 0], [a + b, 1], [b, 1]], closed: true, fill: true, color: 'c2' }
+        ],
+        vectors: (a === 0 ? [] : [{ from: [0, 0], to: [a, 0], color: 'c1' }]).concat([
+          { from: [0, 0], to: [b, 1], color: 'c2' }
+        ]),
+        facts: [
+          { label: f('变换', 'Transformation'), value: f('A(x, y) = (' + fmt(a) + 'x + ' + fmt(b) + 'y, y)', 'A(x, y) = (' + fmt(a) + 'x + ' + fmt(b) + 'y, y)') },
+          { label: f('行列式', 'Determinant'), value: f('det A = ' + fmt(a), 'det A = ' + fmt(a)) },
+          { label: f('面积倍率', 'Area scale'), value: f('|det A| = ' + fmt(Math.abs(a)), '|det A| = ' + fmt(Math.abs(a))) },
+          { label: f('可逆性', 'Invertibility'), value: a === 0 ? f('不可逆：图形压到一条直线上', 'not invertible: the shape collapses onto a line') : f('可逆', 'invertible') }
+        ]
+      };
+    }
+  };
+
+  FAMILIES.taylorExponential = {
+    params: [
+      { key: 'n', min: 0, max: 5, step: 1, unit: 'count', value: 3, label: f('多项式阶数 n', 'polynomial degree n') },
+      { key: 'x', min: -2, max: 2, step: 0.1, value: 1, label: f('观察位置 x', 'position x') }
+    ],
+    view: { xMin: -2, xMax: 2, yMin: -1, yMax: 8 },
+    build: function (v) {
+      function polynomial(x) {
+        var term = 1, sum = 1;
+        for (var i = 1; i <= v.n; i++) { term *= x / i; sum += term; }
+        return sum;
+      }
+      var exact = Math.exp(v.x), approx = polynomial(v.x);
+      return {
+        curves: [
+          { points: sample(Math.exp, -2, 2, 200), color: 'c1', label: f('eˣ', 'eˣ') },
+          { points: sample(polynomial, -2, 2, 200), color: 'c2', label: f('泰勒多项式', 'Taylor polynomial') }
+        ],
+        markers: [{ x: v.x, y: exact }, { x: v.x, y: approx, color: 'c2' }],
+        facts: [
+          { label: f('函数值', 'Function value'), value: f('eˣ ≈ ' + fmt(exact), 'eˣ ≈ ' + fmt(exact)) },
+          { label: f('近似值', 'Approximation'), value: f('Pₙ(x) ≈ ' + fmt(approx), 'Pₙ(x) ≈ ' + fmt(approx)) },
+          { label: f('绝对误差', 'Absolute error'), value: f('|eˣ − Pₙ(x)| ≈ ' + fmt(Math.abs(exact - approx)), '|eˣ − Pₙ(x)| ≈ ' + fmt(Math.abs(exact - approx))) },
+          { label: f('展开中心', 'Expansion point'), value: f('x = 0；阶数增加时，对固定 x 的近似趋近 eˣ', 'x = 0; as degree increases, the approximation converges to eˣ for fixed x') }
+        ]
+      };
+    }
+  };
+
+  function practiceQuestion(rng) {
+    rng = rng || Math.random;
+    function integer(min, max) { return min + Math.floor(rng() * (max - min + 1)); }
+    var kind = integer(0, 3), a = integer(1, 5), b = integer(1, 5), c = integer(1, 5), d = integer(1, 5);
+    var answer, choices, title, explanation;
+    if (kind === 0) {
+      answer = String(a * d - b * c);
+      title = f('矩阵 [[' + a + ', ' + b + '], [' + c + ', ' + d + ']] 的行列式是多少？',
+        'What is the determinant of [[' + a + ', ' + b + '], [' + c + ', ' + d + ']]?');
+      explanation = f('行列式 = ' + a + ' × ' + d + ' − ' + b + ' × ' + c + ' = ' + answer,
+        'Determinant = ' + a + ' × ' + d + ' − ' + b + ' × ' + c + ' = ' + answer);
+    } else if (kind === 1) {
+      answer = String(a + 1);
+      title = f('f(x) = x^' + (a + 1) + '，求 f′(1)。', 'For f(x) = x^' + (a + 1) + ', find f′(1).');
+      explanation = f('f′(x) = ' + (a + 1) + 'x^' + a + '，所以 f′(1) = ' + answer,
+        'f′(x) = ' + (a + 1) + 'x^' + a + ', so f′(1) = ' + answer);
+    } else if (kind === 2) {
+      answer = '1/' + (a + 1);
+      title = f('定积分 ∫₀¹ x^' + a + ' dx 的值是多少？', 'What is the definite integral ∫₀¹ x^' + a + ' dx?');
+      explanation = f('原函数为 x^' + (a + 1) + '/' + (a + 1) + '，代入上下限得到 ' + answer,
+        'An antiderivative is x^' + (a + 1) + '/' + (a + 1) + '; evaluating the limits gives ' + answer);
+      choices = [answer, '1/' + (a + 2), '1/' + (a + 3), '1/' + (a + 4)];
+    } else {
+      answer = String(a * c + b * d);
+      title = f('向量 (' + a + ', ' + b + ') 与 (' + c + ', ' + d + ') 的点积是多少？',
+        'What is the dot product of (' + a + ', ' + b + ') and (' + c + ', ' + d + ')?');
+      explanation = f('点积 = ' + a + ' × ' + c + ' + ' + b + ' × ' + d + ' = ' + answer,
+        'Dot product = ' + a + ' × ' + c + ' + ' + b + ' × ' + d + ' = ' + answer);
+    }
+    if (!choices) choices = [answer, String(Number(answer) - 1), String(Number(answer) + 1), String(Number(answer) + 2)];
+    for (var i = choices.length - 1; i > 0; i--) {
+      var j = integer(0, i), tmp = choices[i]; choices[i] = choices[j]; choices[j] = tmp;
+    }
+    return { kind: kind, title: title, explanation: explanation, answer: answer, choices: choices };
+  }
+
   root.MathCore = {
     FAMILIES: FAMILIES,
     fmt: fmt,
     sample: sample,
     rootsInRange: rootsInRange,
     quadraticRoots: quadraticRoots,
+    practiceQuestion: practiceQuestion,
     /* 取某个函数族的参数表（滑块要用） */
     params: function (family) {
       var spec = FAMILIES[family];

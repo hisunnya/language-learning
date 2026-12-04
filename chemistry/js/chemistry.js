@@ -75,7 +75,10 @@
   function $(id) { return document.getElementById(id); }
   function language() { return document.documentElement.lang.indexOf('en') === 0 ? 'en' : 'zh'; }
   function text(key, args) {
-    var value = COPY[language()][key] || key;
+    return textIn(language(), key, args);
+  }
+  function textIn(lang, key, args) {
+    var value = COPY[lang][key] || key;
     Object.keys(args || {}).forEach(function (name) {
       value = value.replace('{' + name + '}', args[name]);
     });
@@ -132,37 +135,49 @@
     });
   }
 
+  function localQuestion(kicker, prompt, args, visual, choices, answer, explain, explainEn) {
+    function inLanguage(value, lang) {
+      return value && typeof value === 'object' ? value[lang] : value;
+    }
+    var localized = {};
+    ['zh', 'en'].forEach(function (lang) {
+      var translatedArgs = {};
+      Object.keys(args || {}).forEach(function (key) { translatedArgs[key] = inLanguage(args[key], lang); });
+      localized[lang] = {
+        kicker: kicker === 'reactions' ? COPY[lang].mode.reactions : textIn(lang, kicker),
+        prompt: textIn(lang, prompt, translatedArgs),
+        visual: inLanguage(visual, lang),
+        choices: choices.map(function (choice) { return inLanguage(choice, lang); })
+      };
+    });
+    var answerIndex = localized.zh.choices.indexOf(answer);
+    if (answerIndex < 0) throw new Error('正确答案不在选项中');
+    return {
+      localized: localized, answerIndex: answerIndex,
+      choices: localized[language()].choices, answer: localized[language()].choices[answerIndex],
+      explain: explain, explainEn: explainEn
+    };
+  }
+
   function makeQuestion() {
     var elements = currentElements();
     var element = state.focus || elements[Math.floor(Math.random() * elements.length)];
     var formulas = data.formulas;
     if (state.mode === 'elements') {
       if (state.stage === 'junior') {
-        return {
-          kicker: text('element'), visual: elementName(element),
-          prompt: text('chooseSymbol', { name: elementName(element) }),
-          choices: shuffle([element.symbol].concat(pickWrong(elements, 4, 'symbol', element.symbol))),
-          answer: element.symbol
-        };
+        return localQuestion('element', 'chooseSymbol', { name: element }, element,
+          shuffle([element.symbol].concat(pickWrong(elements, 4, 'symbol', element.symbol))), element.symbol);
       }
       if (state.stage === 'high') {
-        return {
-          kicker: text('number'), visual: element.symbol,
-          prompt: text('chooseNumber', { symbol: element.symbol, name: elementName(element) }),
-          choices: shuffle([String(element.number)].concat(
-            pickWrong(elements, 4, 'number', element.number).map(String))),
-          answer: String(element.number)
-        };
+        return localQuestion('number', 'chooseNumber', { symbol: element.symbol, name: element }, element.symbol,
+          shuffle([String(element.number)].concat(pickWrong(elements, 4, 'number', element.number).map(String))),
+          String(element.number));
       }
       var mass = formatMass(element.mass);
-      return {
-        kicker: text('mass'), visual: element.symbol,
-        prompt: text('chooseMass', { symbol: element.symbol, name: elementName(element) }),
-        choices: shuffle([mass].concat([-1.1, -0.5, 0.7].map(function (delta) {
+      return localQuestion('mass', 'chooseMass', { symbol: element.symbol, name: element }, element.symbol,
+        shuffle([mass].concat([-1.1, -0.5, 0.7].map(function (delta) {
           return formatMass(Math.max(0.1, element.mass + delta));
-        }))),
-        answer: mass
-      };
+        }))), mass);
     }
 
     if (state.mode === 'formulas') {
@@ -170,31 +185,19 @@
         : state.stage === 'high' ? formulas.slice(0, 11) : formulas;
       var formula = pool[Math.floor(Math.random() * pool.length)];
       if (state.stage === 'junior') {
-        return {
-          kicker: text('formula'), visual: elementName(formula),
-          prompt: text('chooseFormula', { name: elementName(formula) }),
-          choices: shuffle([formula.formula].concat(pickWrong(formulas, 4, 'formula', formula.formula))),
-          answer: formula.formula
-        };
+        return localQuestion('formula', 'chooseFormula', { name: formula }, formula,
+          shuffle([formula.formula].concat(pickWrong(formulas, 4, 'formula', formula.formula))), formula.formula);
       }
       if (state.stage === 'high') {
         var symbols = Object.keys(formula.atoms);
         var symbol = symbols[Math.floor(Math.random() * symbols.length)];
         var count = formula.atoms[symbol];
-        return {
-          kicker: text('formula'), visual: formulaText(formula.formula),
-          prompt: text('chooseAtomCount', { formula: formulaText(formula.formula), symbol: symbol }),
-          choices: nearbyNumbers(count, [1, -1, 2, -2, 3, 4], 4, 0),
-          answer: String(count)
-        };
+        return localQuestion('formula', 'chooseAtomCount', { formula: formulaText(formula.formula), symbol: symbol },
+          formulaText(formula.formula), nearbyNumbers(count, [1, -1, 2, -2, 3, 4], 4, 0), String(count));
       }
       var weight = Number(molarMass(formula).toFixed(2));
-      return {
-        kicker: text('formula'), visual: formulaText(formula.formula),
-        prompt: text('chooseMolarMass', { formula: formulaText(formula.formula), name: elementName(formula) }),
-        choices: distractorNumbers(weight, [-10, -2, 4, 8, -1, 2, 16], 2),
-        answer: String(weight)
-      };
+      return localQuestion('formula', 'chooseMolarMass', { formula: formulaText(formula.formula), name: formula },
+        formulaText(formula.formula), distractorNumbers(weight, [-10, -2, 4, 8, -1, 2, 16], 2), String(weight));
     }
 
     if (state.stage === 'junior') {
@@ -202,53 +205,41 @@
       var physical = Core.byLevel(data.changes.filter(function (item) { return item.type !== 'chemical'; }), state.stage);
       var right = chemical[Math.floor(Math.random() * chemical.length)];
       var options = shuffle([right].concat(shuffle(physical).slice(0, 3)));
-      return {
-        kicker: text('mode').reactions, visual: '',
-        prompt: text('chooseChemicalChange'),
-        choices: options.map(function (item) { return elementName(item); }),
-        answer: elementName(right),
-        explain: right.whyZh, explainEn: right.whyEn
-      };
+      return localQuestion('reactions', 'chooseChemicalChange', {}, '', options, right.zh, right.whyZh, right.whyEn);
     }
     if (state.stage === 'high') {
       var pool = Core.byLevel(data.balancedReactions, state.stage);
       var reaction = pool[Math.floor(Math.random() * pool.length)];
       var built = Core.balanceChoices(Core.parseReaction(reaction));
-      return {
-        kicker: text('mode').reactions, visual: reaction.prompt,
-        prompt: text('balance'),
-        choices: built.choices, answer: built.answer,
-        explain: reaction.whyZh, explainEn: reaction.whyEn
-      };
+      return localQuestion('reactions', 'balance', {}, reaction.prompt, built.choices, built.answer,
+        reaction.whyZh, reaction.whyEn);
     }
     var phPool = Core.byLevel(data.phSubstances, state.stage);
     var ph = phPool[Math.floor(Math.random() * phPool.length)];
     var builtPh = Core.phChoices(ph, phPool);
-    return {
-      kicker: text('mode').reactions, visual: 'pH',
-      prompt: text('calculatePh', { name: elementName(ph) }),
-      choices: builtPh.choices, answer: builtPh.answer,
-      explain: ph.whyZh, explainEn: ph.whyEn
-    };
+    return localQuestion('reactions', 'calculatePh', { name: ph }, 'pH', builtPh.choices, builtPh.answer,
+      ph.whyZh, ph.whyEn);
   }
 
   function renderQuestion() {
     if (!data) return;
     state.answered = false;
+    state.result = null;
     $('answerExplain').textContent = '';
     $('formulaStage').classList.remove('steps');
     $('answerOptions').className = 'answer-options';
     if (CORE_MODES[state.mode]) { renderCoreQuestion(); return; }
     var question = makeQuestion();
     state.question = question;
+    var localized = question.localized[language()];
     $('modeMark').textContent = COPY[language()].marks[state.mode];
     $('roundValue').textContent = state.round;
-    $('questionKicker').textContent = question.kicker;
-    $('questionTitle').textContent = question.prompt;
-    $('formulaStage').textContent = question.visual;
-    $('formulaStage').hidden = !question.visual;           /* 没有要展示的内容（化学式、符号、方程式）就不留一个空框 */
-    $('formulaStage').setAttribute('aria-hidden', question.visual ? 'false' : 'true');   /* 有内容就留给读屏：公式是解题要用的信息 */
-    $('formulaStage').classList.toggle('empty', question.visual.length < 3);
+    $('questionKicker').textContent = localized.kicker;
+    $('questionTitle').textContent = localized.prompt;
+    $('formulaStage').textContent = localized.visual;
+    $('formulaStage').hidden = !localized.visual;
+    $('formulaStage').setAttribute('aria-hidden', localized.visual ? 'false' : 'true');
+    $('formulaStage').classList.toggle('empty', localized.visual.length < 3);
     $('answerFeedback').textContent = '';
     $('answerFeedback').className = 'answer-feedback';
     $('nextQuestion').disabled = true;
@@ -259,7 +250,8 @@
       button.type = 'button';
       button.className = 'answer-option';
       button.textContent = choice;
-      button.addEventListener('click', function () { chooseAnswer(button, choice); });
+      button.dataset.key = String(index);
+      button.addEventListener('click', function () { chooseAnswer(button, index); });
       $('answerOptions').appendChild(button);
     });
     updateStats();
@@ -308,8 +300,9 @@
   }
 
   // 统一的收尾：加分/清零连击、显示反馈与解释、解锁「继续」
-  function finishCore(correct, answerLabel, wrongText) {
+  function finishCore(correct, answerLabel, wrongText, detail) {
     state.answered = true;
+    state.result = { correct: correct, detail: detail };
     var feedback = $('answerFeedback');
     if (correct) {
       state.score += 10;
@@ -401,7 +394,7 @@
           mine.disabled = true; button.disabled = true;
           progress.matched += 1;
           if (progress.matched === q.pairs.length) {
-            finishCore(progress.mistakes === 0, '', text('matchWrong', { n: progress.mistakes }));
+            finishCore(progress.mistakes === 0, '', text('matchWrong', { n: progress.mistakes }), progress.mistakes);
           }
         } else {
           progress.mistakes += 1;
@@ -426,7 +419,7 @@
       slots = [];
       items.forEach(function (item) {
         if (placed.indexOf(item) >= 0) return;
-        var button = make('button', 'answer-option order-item', item[lang]);
+        var button = make('button', 'answer-option order-item', item[language()]);
         button.type = 'button';
         button.dataset.key = item.key;
         button.addEventListener('click', function () {
@@ -439,7 +432,7 @@
       });
       placed.forEach(function (item, index) {
         var row = make('li', 'order-slot');
-        var button = make('button', 'answer-option order-placed', (index + 1) + '. ' + item[lang]);
+        var button = make('button', 'answer-option order-placed', (index + 1) + '. ' + item[language()]);
         button.type = 'button';
         button.dataset.key = item.key;
         button.addEventListener('click', function () {
@@ -458,20 +451,21 @@
         button.disabled = true;
         button.classList.add(placed[i].key === q.items[i].key ? 'correct' : 'wrong');
       });
-      var label = q.items.map(function (item) { return item[lang]; }).join(' → ');
+      var label = q.items.map(function (item) { return item[language()]; }).join(' → ');
       finishCore(correct, label, text('orderWrong', { answer: label }));
     }
     redraw();
     $('answerOptions').append(pool, sequence);
   }
 
-  function chooseAnswer(button, choice) {
+  function chooseAnswer(button, index) {
     if (state.answered) return;
     state.answered = true;
-    var correct = String(choice) === String(state.question.answer);
+    var correct = index === state.question.answerIndex;
+    state.result = { correct: correct };
     document.querySelectorAll('.answer-option').forEach(function (option) {
       option.disabled = true;
-      if (String(option.textContent) === String(state.question.answer)) option.classList.add('correct');
+      if (Number(option.dataset.key) === state.question.answerIndex) option.classList.add('correct');
     });
     var feedback = $('answerFeedback');
     if (correct) {
@@ -482,7 +476,7 @@
       button.classList.add('correct');
     } else {
       state.streak = 0;
-      feedback.textContent = text('wrong', { answer: state.question.answer });
+      feedback.textContent = text('wrong', { answer: state.question.localized[language()].choices[state.question.answerIndex] });
       feedback.classList.add('wrong');
       button.classList.add('wrong');
     }
@@ -548,10 +542,54 @@
     renderQuestion();
   }
 
-  // 已作答的题不能重新出题，否则切换语言就能刷分；下一题自然会用新语言。
   function applyDynamicLanguage() {
     renderElements();
-    if (!state.answered) renderQuestion();
+    var q = state.question;
+    if (!q) return;
+    var lang = language();
+    if (q.localized) {
+      var localized = q.localized[lang];
+      $('questionKicker').textContent = localized.kicker;
+      $('questionTitle').textContent = localized.prompt;
+      $('formulaStage').textContent = localized.visual;
+      document.querySelectorAll('.answer-option').forEach(function (button) {
+        button.textContent = localized.choices[Number(button.dataset.key)];
+      });
+    } else {
+      $('questionKicker').textContent = q.kicker[lang];
+      $('questionTitle').textContent = q[lang];
+      if (q.type === 'numeric') {
+        document.querySelectorAll('.numeric-input')[0].setAttribute('aria-label', text('yourAnswer'));
+        document.querySelectorAll('.numeric-submit')[0].textContent = text('submit');
+      } else if (q.type === 'match') {
+        document.querySelectorAll('.match-left, .match-right').forEach(function (button) {
+          var pair = q.pairs.find(function (item) { return String(item.key) === button.dataset.key; });
+          button.textContent = pair[button.classList.contains('match-left') ? 'left' : 'right'][lang];
+        });
+      } else if (q.type === 'order') {
+        document.querySelectorAll('.order-item, .order-placed').forEach(function (button) {
+          var item = q.items.find(function (entry) { return String(entry.key) === button.dataset.key; });
+          var prefix = button.classList.contains('order-placed') ? button.textContent.split('. ')[0] + '. ' : '';
+          button.textContent = prefix + item[lang];
+        });
+      } else {
+        document.querySelectorAll('.answer-option').forEach(function (button) {
+          var choice = q.choices.find(function (entry) { return String(entry.key) === button.dataset.key; });
+          button.textContent = choice[lang];
+        });
+      }
+    }
+    if (state.answered) {
+      var answer = q.localized ? q.localized[lang].choices[q.answerIndex] :
+        q.type === 'numeric' ? q.answerText :
+        q.type === 'order' ? q.items.map(function (item) { return item[lang]; }).join(' → ') :
+        q.type === 'match' ? '' :
+        q.choices.find(function (choice) { return choice.key === q.answer; })[lang];
+      $('answerFeedback').textContent = state.result.correct ? text('correct') + ' ' + text('feedbackRight') :
+        q.type === 'match' ? text('matchWrong', { n: state.result.detail }) :
+        q.type === 'order' ? text('orderWrong', { answer: answer }) : text('wrong', { answer: answer });
+      $('answerExplain').textContent = lang === 'en' && q.explainEn ? q.explainEn : (q.explain || '');
+    }
   }
 
   /* 把这次练习的小结报给总后台（发送由 /shared/module-progress.js 负责）。

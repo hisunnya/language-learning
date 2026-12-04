@@ -56,6 +56,15 @@ DATA.balancedReactions.forEach((entry) => {
 // ---------- 数值填空 ----------
 const kinds = {};
 for (const stage of Core.STAGES) {
+  const rng = lcg(177);
+  for (let i = 0; i < 80; i++) {
+    for (const q of [Core.matchQuestion(DATA, stage, rng), Core.orderQuestion(DATA, stage, rng),
+      Core.mistakeQuestion(DATA, stage, rng)]) {
+      assert.ok(q.explainEn && !/[\u4e00-\u9fff]/.test(q.explainEn), `${stage} 英文解析不完整`);
+    }
+  }
+}
+for (const stage of Core.STAGES) {
   const rng = lcg(9);
   for (let i = 0; i < 1500; i++) {
     const q = Core.numericQuestion(DATA, stage, rng);
@@ -73,7 +82,7 @@ for (const stage of Core.STAGES) {
     assert.ok(!Core.checkNumeric(q, String(q.value * 2)), `${q.id} 两倍不应被接受`);
   }
 }
-['relative-mass', 'mass-from-moles', 'moles-from-mass', 'molar-mass', 'concentration', 'ph'].forEach((id) =>
+['relative-mass', 'mass-from-moles', 'moles-from-mass', 'molar-mass', 'concentration', 'ph', 'weak-acid-ph', 'first-order-half-life'].forEach((id) =>
   assert.ok(kinds[id], `数值题 ${id} 从未被抽到`));
 // 题干里的数字要和标准答案一致（独立算一遍）
 (() => {
@@ -88,6 +97,16 @@ for (const stage of Core.STAGES) {
       const item = DATA.phQuestions.filter((p) => q.zh.includes(p.zh))[0];
       const p = -Math.log10(item.molarity);
       assert.strictEqual(q.value, item.kind === 'acid' ? Math.round(p) : 14 - Math.round(p));
+    }
+    if (q.id === 'weak-acid-ph') {
+      const [, c, ka] = q.zh.match(/初始浓度为 ([\d.]+) mol\/L，Ka = ([\d.]+)/);
+      const hydrogen = Math.pow(10, -q.value);
+      assert.ok(Math.abs(hydrogen * hydrogen / (Number(c) - hydrogen) - Number(ka)) < 1e-12);
+      assert.ok(!/[\u4e00-\u9fff]/.test(q.explainEn));
+    }
+    if (q.id === 'first-order-half-life') {
+      const [, k] = q.zh.match(/k = ([\d.]+) s⁻¹/);
+      assert.ok(Math.abs(Math.exp(-Number(k) * q.value) - 0.5) < 1e-12);
     }
   }
   const high = lcg(2);
@@ -231,8 +250,7 @@ async function boot() {
     querySelectorAll: (sel) => {
       if (sel === '[data-stage]') return stages;
       if (sel === '[data-mode]') return modes;
-      if (sel === '.answer-option') return byClass(byId.answerOptions, 'answer-option');
-      return [];
+      return sel.split(',').flatMap((s) => byClass(byId.answerOptions, s.trim().slice(1)));
     },
     createElement: (tag) => new El(tag),
   };
@@ -255,7 +273,21 @@ async function boot() {
   const next = () => env.byId.nextQuestion.click();
   const mode = (name) => env.modes[env.modeNames.indexOf(name)].click();
   const texts = () => byClass(box(), 'answer-option').map((b) => b.textContent);
+  const switchTo = async (lang) => {
+    env.document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
+    env.document.getElementById('portalLangBtn').click();
+    await new Promise((r) => setTimeout(r, 5));
+  };
   assert.ok(texts().length >= 4, '首题应该已经渲染：' + env.byId.questionTitle.textContent);
+
+  env.document.documentElement.lang = 'en';
+  for (const stage of env.stages) {
+    stage.click(); mode('mistake');
+    const q = env.quiz.current();
+    byClass(box(), 'answer-option').find((b) => b.dataset.key === q.answer).click();
+    assert.strictEqual(env.byId.answerExplain.textContent, q.explainEn);
+  }
+  env.document.documentElement.lang = 'zh-CN';
 
   // ---- 原有的三种选择题 ----
   const cn = Object.fromEntries(DATA.changes.map((c) => [c.zh, c.type]));
@@ -374,24 +406,67 @@ async function boot() {
     assert.ok(feedback().includes(q.items[0].zh), '答错要给出正确顺序');
   }
 
-  // ---- 切换语言不能让已作答的题重新出题 ----
-  stage0(); mode('reactions'); next();
-  byClass(box(), 'answer-option')[0].click();
-  const snapshot = texts().join('|');
-  env.document.documentElement.lang = 'en';
-  (env.document.getElementById('portalLangBtn').listeners.click || []).forEach((fn) => fn());
-  await new Promise((r) => setTimeout(r, 5));
-  assert.ok(byClass(box(), 'answer-option').every((b) => b.disabled), '已作答的选项应保持禁用');
-  assert.strictEqual(texts().join('|'), snapshot, '作答后题目不应被换掉');
-  env.document.documentElement.lang = 'zh-CN';
-  mode('input'); next();
-  byClass(box(), 'numeric-input')[0].value = '1'; byClass(box(), 'numeric-submit')[0].click();
+  // ---- 切换语言保留同题、选项顺序和分数，答题前后都翻译 ----
+  for (const stage of env.stages) {
+    for (const name of ['elements', 'formulas', 'reactions']) {
+      await switchTo('zh'); stage.click(); mode(name);
+      const q = env.quiz.current();
+      const options = byClass(box(), 'answer-option');
+      const keys = options.map((b) => b.dataset.key).join('|');
+      await switchTo('en');
+      assert.strictEqual(env.quiz.current(), q);
+      assert.strictEqual(env.byId.questionTitle.textContent, q.localized.en.prompt);
+      assert.strictEqual(env.byId.formulaStage.textContent, q.localized.en.visual);
+      assert.strictEqual(texts().join('|'), q.localized.en.choices.join('|'));
+      assert.strictEqual(options.map((b) => b.dataset.key).join('|'), keys);
+      options.find((b) => Number(b.dataset.key) !== q.answerIndex).click();
+      const summary = JSON.stringify(env.quiz.summary());
+      await switchTo('zh');
+      assert.strictEqual(env.quiz.current(), q);
+      assert.ok(options.every((b) => b.disabled));
+      assert.strictEqual(texts().join('|'), q.localized.zh.choices.join('|'));
+      assert.ok(feedback().includes(q.localized.zh.choices[q.answerIndex]));
+      assert.strictEqual(JSON.stringify(env.quiz.summary()), summary);
+    }
+  }
+  stage0(); mode('input');
   const q0 = env.quiz.current();
-  env.document.documentElement.lang = 'en';
-  (env.document.getElementById('portalLangBtn').listeners.click || []).forEach((fn) => fn());
-  await new Promise((r) => setTimeout(r, 5));
-  assert.strictEqual(env.quiz.current(), q0, '填空题作答后也不应换题');
-  env.document.documentElement.lang = 'zh-CN';
+  const input = byClass(box(), 'numeric-input')[0];
+  input.value = '123';
+  await switchTo('en');
+  assert.strictEqual(env.quiz.current(), q0);
+  assert.strictEqual(input.value, '123');
+  assert.strictEqual(input.attrs['aria-label'], 'Your answer');
+  byClass(box(), 'numeric-submit')[0].click();
+  await switchTo('zh');
+  assert.strictEqual(env.quiz.current(), q0);
+  assert.ok(input.disabled);
+
+  mode('match');
+  const matching = env.quiz.current();
+  const left = byClass(box(), 'match-left')[0];
+  left.click();
+  await switchTo('en');
+  assert.strictEqual(env.quiz.current(), matching);
+  assert.ok(left.classList.contains('is-selected'));
+  assert.strictEqual(left.textContent, matching.pairs.find((p) => p.key === left.dataset.key).left.en);
+  byClass(box(), 'match-right').find((b) => b.dataset.key === left.dataset.key).click();
+  await switchTo('zh');
+  assert.ok(left.disabled);
+
+  mode('order');
+  const ordering = env.quiz.current();
+  byClass(box(), 'order-item')[0].click();
+  await switchTo('en');
+  assert.strictEqual(env.quiz.current(), ordering);
+  assert.strictEqual(byClass(box(), 'order-placed').length, 1);
+  while (byClass(box(), 'order-item').length) byClass(box(), 'order-item')[0].click();
+  const orderSummary = JSON.stringify(env.quiz.summary());
+  await switchTo('zh');
+  assert.strictEqual(env.quiz.current(), ordering);
+  assert.strictEqual(JSON.stringify(env.quiz.summary()), orderSummary);
+  assert.ok(byClass(box(), 'order-placed').every((b) => b.disabled));
+  assert.strictEqual(env.byId.answerExplain.textContent, ordering.explain);
 
   // ---- 切换题型会清除元素高亮 ----
   stage0(); mode('elements');

@@ -157,7 +157,7 @@ class TestModuleLabPages(unittest.TestCase):
     def test_the_quiz_modules_have_a_view_switch(self):
         """物理和化学既有练习又有图形演示，要能来回切。
 
-        数学探微整个模块就是实验室（它本来就是图形演示），所以不需要切换。
+        数学练习与实验室在同一页面，不需要切换。
         """
         for module in ("physics", "chemistry"):
             html = self._html(module)
@@ -165,10 +165,10 @@ class TestModuleLabPages(unittest.TestCase):
             self.assertIn('data-view="lab"', html, "%s 的视图切换里没有图形演示" % module)
             self.assertIn('data-view="quiz"', html, "%s 的视图切换里没有做题" % module)
 
-    def test_math_is_a_lab_only_module(self):
+    def test_math_has_lab_and_practice(self):
         html = self._html("math")
-        self.assertNotIn('id="viewSwitch"', html, "数学探微整个模块就是实验室")
         self.assertIn('id="mathLab"', html)
+        self.assertIn('id="mathPracticeQuestion"', html)
 
     def test_the_lab_mount_point_exists(self):
         for module, host in (("math", "mathLab"), ("physics", "physLab"), ("chemistry", "chemLab")):

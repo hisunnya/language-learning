@@ -426,6 +426,7 @@
   }
 
   function fillDomainSelect(select, allLabel) {
+    var selected = select.value;
     select.innerHTML = "";
     var all = document.createElement("option");
     all.value = "all";
@@ -437,6 +438,7 @@
       opt.textContent = (lang === "en" ? d.en : d.zh) + (d.weight ? "（" + d.weight + "%）" : "");
       select.appendChild(opt);
     });
+    select.value = DOMAINS.some(function (d) { return d.id === selected; }) ? selected : "all";
   }
 
   function sampleExam(length, domain) {
@@ -544,12 +546,9 @@
     examState.done = true;
     clearInterval(examState.timer);
     var right = 0;
-    var byDomain = {};
     examState.qs.forEach(function (q, i) {
       var ok = sameSet(examState.picks[i], q.a);
       if (ok) right++;
-      var d = byDomain[q.domain] = byDomain[q.domain] || { r: 0, n: 0 };
-      d.n++; if (ok) d.r++;
       window.NXStore.record(qkey(q), ok);
     });
     var pct = Math.round(right / examState.qs.length * 100);
@@ -562,6 +561,23 @@
 
     $("examRun").classList.add("hidden");
     $("examResult").classList.remove("hidden");
+    renderExamResult();
+    $("resultReview").innerHTML = "";
+    $("resultReview").classList.add("hidden");
+    $("resultReviewBtn").textContent = t("result.review");
+  }
+
+  function renderExamResult() {
+    var right = 0;
+    var byDomain = {};
+    examState.qs.forEach(function (q, i) {
+      var ok = sameSet(examState.picks[i], q.a);
+      if (ok) right++;
+      var d = byDomain[q.domain] = byDomain[q.domain] || { r: 0, n: 0 };
+      d.n++; if (ok) d.r++;
+    });
+    var pct = Math.round(right / examState.qs.length * 100);
+    var pass = pct >= EXAM.passPct;
     $("resultScore").innerHTML =
       '<div class="pct">' + pct + "%</div>" +
       '<div class="verdict ' + (pass ? "pass" : "fail") + '">' +
@@ -572,15 +588,17 @@
       return '<div class="stat-cell"><b>' + (s.n ? Math.round(s.r / s.n * 100) : 0) + "%</b><span>" +
         domainName(d.id) + " (" + s.r + "/" + s.n + ")</span></div>";
     }).join("");
-    $("resultReview").innerHTML = "";
-    $("resultReview").classList.add("hidden");
-    $("resultReviewBtn").textContent = t("result.review");
   }
 
   function toggleReview() {
     var list = $("resultReview");
     if (!list.classList.contains("hidden")) { list.classList.add("hidden"); return; }
     list.classList.remove("hidden");
+    renderReview();
+  }
+
+  function renderReview() {
+    var list = $("resultReview");
     list.innerHTML = examState.qs.map(function (q, i) {
       var ok = sameSet(examState.picks[i], q.a);
       var your = examState.picks[i].length
@@ -632,7 +650,7 @@
     renderPracticeQuestion();
   }
 
-  function renderPracticeQuestion() {
+  function renderPracticeQuestion(saved) {
     var item = practiceState.qs[practiceState.cur];
     var q = item.q;
     var meta = "#" + (practiceState.cur + 1) + " / " + practiceState.qs.length +
@@ -640,12 +658,18 @@
     if (q.topic) meta += " · " + q.topic;
     $("practiceQMeta").textContent = meta;
     $("practiceQText").textContent = lang === "en" ? q.q : q.qZh;
-    renderOpts($("practiceOpts"), q, {});
-    $("practiceExplain").classList.add("hidden");
-    $("practiceCheckBtn").classList.remove("hidden");
+    renderOpts($("practiceOpts"), q, saved || {});
+    if (saved && saved.reveal) {
+      showExplanation($("practiceExplain"), q);
+      $("practiceExplain").insertAdjacentHTML("beforeend", sourceLine(q));
+      $("practiceCheckBtn").classList.add("hidden");
+    } else {
+      $("practiceExplain").classList.add("hidden");
+      $("practiceCheckBtn").classList.remove("hidden");
+    }
     $("practiceCheckBtn").disabled = false;
     $("practicePrevBtn").disabled = practiceState.cur === 0;
-    $("practiceNextBtn").disabled = true;
+    $("practiceNextBtn").disabled = !(saved && saved.reveal) || practiceState.cur === practiceState.qs.length - 1;
     $("practiceScore").textContent = t("practice.score", { r: practiceState.right, n: practiceState.done });
   }
 
@@ -826,6 +850,17 @@
     if (currentView === "browse" && !$("view-browse").classList.contains("hidden")) renderBrowse();
     renderGuides();
     if (currentView === "stats" && !$("view-stats").classList.contains("hidden")) renderStats();
+    if (examState && !$("examRun").classList.contains("hidden")) renderExamQuestion();
+    if (examState && examState.done && !$("examResult").classList.contains("hidden")) {
+      renderExamResult();
+      if (!$("resultReview").classList.contains("hidden")) renderReview();
+    }
+    if (practiceState && !$("practiceRun").classList.contains("hidden")) {
+      renderPracticeQuestion({
+        picked: collectPicks($("practiceOpts")),
+        reveal: $("practiceCheckBtn").classList.contains("hidden")
+      });
+    }
   }
 
   /* ---------------- 考试科目切换 ---------------- */

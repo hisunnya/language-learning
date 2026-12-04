@@ -831,6 +831,54 @@
     }
   };
 
+  FAMILIES.rcCharging = {
+    params: [
+      { key: 'R', min: 1, max: 10, step: 0.1, value: 5, label: f('电阻 R (kΩ)', 'resistance R (kΩ)') },
+      { key: 'C', min: 100, max: 1000, step: 10, value: 400, label: f('电容 C (μF)', 'capacitance C (μF)') },
+      { key: 'V', min: 2, max: 10, step: 0.1, value: 6, label: f('电源电压 (V)', 'supply voltage (V)') },
+      { key: 't', min: 0, max: 30, step: 0.1, value: 2, label: f('时间 t (s)', 'time t (s)') }
+    ],
+    view: { xMin: 0, xMax: 30, yMin: 0, yMax: 10 },
+    build: function (v) {
+      var tau = v.R * v.C / 1000;
+      var voltage = v.V * (1 - Math.exp(-v.t / tau));
+      var current = v.V / v.R * Math.exp(-v.t / tau);
+      return {
+        curves: [{ points: sample(function (t) { return v.V * (1 - Math.exp(-t / tau)); }, 0, 30, 240),
+          color: 'c1', label: f('电容电压 Uc (V)', 'capacitor voltage Uc (V)') }],
+        markers: [{ x: v.t, y: voltage }],
+        axisLabels: { x: 't (s)', y: 'Uc (V)' },
+        facts: [
+          { label: f('时间常数', 'Time constant'), value: f('τ = RC = ' + fmt(tau) + ' s', 'τ = RC = ' + fmt(tau) + ' s') },
+          { label: f('电容电压', 'Capacitor voltage'), value: f('Uc = ' + fmt(voltage) + ' V', 'Uc = ' + fmt(voltage) + ' V') },
+          { label: f('电流', 'Current'), value: f('I = ' + fmt(current) + ' mA', 'I = ' + fmt(current) + ' mA') },
+          { label: f('模型条件', 'Model assumptions'), value: f('理想直流电源、电阻和初始未充电的电容', 'ideal DC source and resistor, with an initially uncharged capacitor') }
+        ]
+      };
+    }
+  };
+
+  FAMILIES.quantumWell = {
+    params: [
+      { key: 'n', min: 1, max: 4, step: 1, unit: 'count', value: 1, label: f('量子数 n', 'quantum number n') },
+      { key: 'L', min: 0.2, max: 2, step: 0.1, value: 1, label: f('阱宽 L (nm)', 'well width L (nm)') }
+    ],
+    view: { xMin: 0, xMax: 1, yMin: -1.2, yMax: 1.2 },
+    build: function (v) {
+      var energy = 0.37603 * v.n * v.n / (v.L * v.L);
+      return {
+        curves: [{ points: sample(function (x) { return Math.sin(v.n * Math.PI * x); }, 0, 1, 240),
+          color: 'c1', label: f('波函数（相对幅度）', 'wavefunction (relative amplitude)') }],
+        axisLabels: { x: 'x/L', y: 'ψ / ψmax' },
+        facts: [
+          { label: f('能量', 'Energy'), value: f('Eₙ ≈ ' + fmt(energy) + ' eV', 'Eₙ ≈ ' + fmt(energy) + ' eV') },
+          { label: f('内部节点', 'Interior nodes'), value: f(String(v.n - 1), String(v.n - 1)) },
+          { label: f('模型条件', 'Model assumptions'), value: f('单个电子处于一维无限深势阱', 'one electron in a one-dimensional infinite potential well') }
+        ]
+      };
+    }
+  };
+
   root.PhysicsLabCore = {
     FAMILIES: FAMILIES,
     fmt: fmt,

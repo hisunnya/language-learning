@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 在生产服务器上 git pull 后运行：sudo bash deploy-all-20261202_105500.sh
+# 在生产服务器上 git pull 后运行：sudo bash deploy-all-20261204_084510.sh
 #
 # 这个仓库是公开的：服务器地址、内网地址、公网网址这类私有信息一律不写进仓库，
 # 放在仓库根目录下不进 git 的 deploy.local.env（见 deploy.local.env.example），也可以用同名环境变量覆盖：
@@ -16,8 +16,14 @@ if [[ -f "$REPO_DIR/deploy.local.env" ]]; then
   # 最后一行没有换行符也要读到（|| [[ -n $key ]]）；Windows 换行（\r）去掉
   while IFS='=' read -r key value || [[ -n "$key" ]]; do
     value="${value%$'\r'}"
-    [[ "$key" =~ ^(LINGUA_SERVER_NAME|LEXICA_UPSTREAM|LEXICA_CTID|LEXICA_PUBLIC_URL)$ ]] || continue
-    [[ -n "${!key:-}" ]] || export "$key=${value//\"/}"
+    case "$key" in
+      LINGUA_SERVER_NAME) current="${LINGUA_SERVER_NAME:-}" ;;
+      LEXICA_UPSTREAM) current="${LEXICA_UPSTREAM:-}" ;;
+      LEXICA_CTID) current="${LEXICA_CTID:-}" ;;
+      LEXICA_PUBLIC_URL) current="${LEXICA_PUBLIC_URL:-}" ;;
+      *) continue ;;
+    esac
+    [[ -n "$current" ]] || export "$key=${value//\"/}"
   done < "$REPO_DIR/deploy.local.env"
 fi
 SERVER_NAME="${LINGUA_SERVER_NAME:-}"

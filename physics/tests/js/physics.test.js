@@ -40,6 +40,7 @@ const SOLVE = {
   shm: (i) => 2 * Math.PI * Math.sqrt(i.m / i.k),
   capacitor: (i) => 0.5 * i.C * i.V * i.V,
   photon: (i) => 1239.84 / i.lambda,
+  'quantum-well': (i) => 0.37603 * i.n * i.n / (i.L * i.L),
 };
 
 function assertChoices(q, label) {
@@ -85,6 +86,17 @@ for (const stage of Core.STAGES) {
 }
 // 阶段是累加的：初中的量不会在高中消失
 assert.ok(Core.visibleQuantities(DATA, 'high').length > Core.visibleQuantities(DATA, 'junior').length);
+
+// 不同题型的英文解析必须随题目一起生成。
+for (const stage of Core.STAGES) {
+  const rng = lcg(177);
+  for (let i = 0; i < 80; i++) {
+    for (const q of [Core.unitsQuestion(DATA, stage, null, rng), Core.matchQuestion(DATA, stage, rng),
+      Core.orderQuestion(DATA, stage, rng), Core.mistakeQuestion(stage, rng)]) {
+      assert.ok(q.explainEn && !/[\u4e00-\u9fff]/.test(q.explainEn), `${stage} 英文解析不完整`);
+    }
+  }
+}
 
 // ---------- 现象与概念：每道题都能被抽到，且答案在选项里 ----------
 for (const stage of Core.STAGES) {
@@ -259,6 +271,15 @@ async function boot() {
   const next = () => env.byId.nextQuestion.click();
   const mode = (name) => env.modes[env.modeNames.indexOf(name)].click();
   assert.ok(env.quiz.current(), '首题应该已经渲染：' + env.byId.questionTitle.textContent);
+
+  env.document.documentElement.lang = 'en';
+  for (const stage of env.stages) {
+    stage.click(); mode('mistake');
+    const q = env.quiz.current();
+    byClass(box(), 'answer-option').find((b) => b.dataset.key === q.answer).click();
+    assert.strictEqual(env.byId.answerExplain.textContent, q.explainEn);
+  }
+  env.document.documentElement.lang = 'zh-CN';
 
   // 每个学段 × 每种题型：都能出题且界面元素齐全
   let asked = 0;
