@@ -82,7 +82,7 @@ for (const stage of Core.STAGES) {
     assert.ok(!Core.checkNumeric(q, String(q.value * 2)), `${q.id} 两倍不应被接受`);
   }
 }
-['relative-mass', 'mass-from-moles', 'moles-from-mass', 'molar-mass', 'concentration', 'ph', 'weak-acid-ph', 'first-order-half-life'].forEach((id) =>
+['relative-mass', 'mass-from-moles', 'moles-from-mass', 'molar-mass', 'concentration', 'ph', 'weak-acid-ph', 'first-order-half-life', 'buffer-ph'].forEach((id) =>
   assert.ok(kinds[id], `数值题 ${id} 从未被抽到`));
 // 题干里的数字要和标准答案一致（独立算一遍）
 (() => {
@@ -107,6 +107,11 @@ for (const stage of Core.STAGES) {
     if (q.id === 'first-order-half-life') {
       const [, k] = q.zh.match(/k = ([\d.]+) s⁻¹/);
       assert.ok(Math.abs(Math.exp(-Number(k) * q.value) - 0.5) < 1e-12);
+    }
+    if (q.id === 'buffer-ph') {
+      const [, ratio, pka] = q.zh.match(/\[A⁻\]\/\[HA\] = ([\d.]+)，pKa = ([\d.]+)/);
+      assert.ok(Math.abs(Math.pow(10, q.value - Number(pka)) - Number(ratio)) < 1e-12);
+      assert.ok(!/[\u4e00-\u9fff]/.test(q.explainEn));
     }
   }
   const high = lcg(2);

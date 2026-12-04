@@ -70,8 +70,8 @@ checkTopics(Phys, PhysData, '物理');
 checkTopics(Chem, ChemData, '化学');
 
 for (const [core, data, families] of [
-  [Phys, PhysData, ['rcCharging', 'quantumWell']],
-  [Chem, ChemData, ['weakAcid', 'firstOrderKinetics']]
+  [Phys, PhysData, ['rcCharging', 'quantumWell', 'isothermalGas']],
+  [Chem, ChemData, ['weakAcid', 'firstOrderKinetics', 'bufferEquilibrium']]
 ]) {
   assert.ok(data.stages.some((stage) => stage.id === 'university'));
   for (const family of families) {
@@ -111,6 +111,13 @@ for (const [core, data, families] of [
   assert.ok(dilute.markers[0].y > acid.markers[0].y, '稀释后 pH 应升高');
   const kinetics = Chem.scene('firstOrderKinetics', { k: 0.5, c0: 1.4, t: Math.log(2) / 0.5 });
   assert.ok(Math.abs(kinetics.markers[0].y - 0.7) < 1e-12);
+  const buffer = Chem.scene('bufferEquilibrium', { pKa: 5, logRatio: 1 });
+  assert.strictEqual(buffer.markers[0].y, 6);
+  assert.strictEqual(Chem.scene('bufferEquilibrium', { pKa: 5, logRatio: 0 }).markers[0].y, 5);
+  const gas = Phys.scene('isothermalGas', { n: 0.5, T: 300, V: 10 });
+  const gasDouble = Phys.scene('isothermalGas', { n: 0.5, T: 300, V: 20 });
+  assert.ok(Math.abs(gas.markers[0].y - 124.71) < 1e-10);
+  assert.ok(Math.abs(gasDouble.markers[0].y * 2 - gas.markers[0].y) < 1e-10);
 }
 
 // ---------- 滑块：步进不能太粗，默认值要落在格子上 ----------

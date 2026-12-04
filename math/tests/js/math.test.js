@@ -28,11 +28,11 @@ assert.deepStrictEqual(local(Core.quadraticRoots(1, -3, 2)).sort((a, b) => a - b
 assert.deepStrictEqual(local(Core.quadraticRoots(1, 0, 1)), [], 'Δ<0 没有实根');
 assert.deepStrictEqual(local(Core.quadraticRoots(1, -2, 1)), [1], 'Δ=0 只有一个根');
 
-// 固定随机序列，独立检查四类大学练习的答案与双语内容。
-for (const [kind, expected] of [[0, '0'], [1, '2'], [2, '1/2'], [3, '2']]) {
+// 固定随机序列，独立检查大学练习的答案与双语内容。
+for (const [kind, expected] of [[0, '0'], [1, '2'], [2, '1/2'], [3, '2'], [4, '2/1']]) {
   let first = true;
   const question = Core.practiceQuestion(() => {
-    if (first) { first = false; return (kind + 0.1) / 4; }
+    if (first) { first = false; return (kind + 0.1) / 5; }
     return 0;
   });
   assert.strictEqual(question.kind, kind);
@@ -41,6 +41,15 @@ for (const [kind, expected] of [[0, '0'], [1, '2'], [2, '1/2'], [3, '2']]) {
   assert.strictEqual(question.choices.filter(choice => choice === expected).length, 1);
   assert.ok(question.title.zh && question.title.en);
   assert.ok(question.explanation.zh && question.explanation.en);
+}
+
+// 部分和在负公比时交替，零公比时不再变化。
+{
+  const series = Core.scene('geometricSeries', { r: -0.5, n: 3 });
+  assert.ok(Math.abs(series.markers[0].y - (1 - 0.5 + 0.25 - 0.125)) < 1e-12);
+  assert.ok(Math.abs(series.guides[0].at - 2 / 3) < 1e-12);
+  assert.strictEqual(Core.scene('geometricSeries', { r: 0, n: 15 }).markers[0].y, 1);
+  assert.ok(DATA.topics.some((topic) => topic.stage === 'university' && topic.family === 'geometricSeries'));
 }
 
 // ---------- 每个知识点都能算出场景 ----------

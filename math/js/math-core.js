@@ -1491,10 +1491,38 @@
     }
   };
 
+  FAMILIES.geometricSeries = {
+    params: [
+      { key: 'r', min: -0.9, max: 0.9, step: 0.1, value: 0.5, label: f('公比 r', 'common ratio r') },
+      { key: 'n', min: 0, max: 15, step: 1, unit: 'count', value: 5, label: f('最高项指数 n', 'highest exponent n') }
+    ],
+    view: { xMin: 0, xMax: 15, yMin: -1, yMax: 11 },
+    build: function (v) {
+      var points = [], sum = 0, term = 1;
+      for (var i = 0; i <= 15; i++) {
+        sum += term;
+        points.push([i, sum]);
+        term *= v.r;
+      }
+      var partial = points[v.n][1], limit = 1 / (1 - v.r);
+      return {
+        curves: [{ points: points, color: 'c1', label: f('部分和（连线辅助观察）', 'partial sums (lines guide the eye)') }],
+        markers: [{ x: v.n, y: partial }],
+        guides: [{ kind: 'hline', at: limit, label: f('极限', 'limit') }],
+        axisLabels: { x: 'n', y: 'Sₙ' },
+        facts: [
+          { label: f('部分和', 'Partial sum'), value: f('Sₙ = ' + fmt(partial), 'Sₙ = ' + fmt(partial)) },
+          { label: f('无穷级数的和', 'Infinite sum'), value: f('1/(1 − r) = ' + fmt(limit), '1/(1 − r) = ' + fmt(limit)) },
+          { label: f('收敛条件', 'Convergence'), value: f('|r| < 1，部分和趋于极限', '|r| < 1, so the partial sums approach the limit') }
+        ]
+      };
+    }
+  };
+
   function practiceQuestion(rng) {
     rng = rng || Math.random;
     function integer(min, max) { return min + Math.floor(rng() * (max - min + 1)); }
-    var kind = integer(0, 3), a = integer(1, 5), b = integer(1, 5), c = integer(1, 5), d = integer(1, 5);
+    var kind = integer(0, 4), a = integer(1, 5), b = integer(1, 5), c = integer(1, 5), d = integer(1, 5);
     var answer, choices, title, explanation;
     if (kind === 0) {
       answer = String(a * d - b * c);
@@ -1513,12 +1541,21 @@
       explanation = f('原函数为 x^' + (a + 1) + '/' + (a + 1) + '，代入上下限得到 ' + answer,
         'An antiderivative is x^' + (a + 1) + '/' + (a + 1) + '; evaluating the limits gives ' + answer);
       choices = [answer, '1/' + (a + 2), '1/' + (a + 3), '1/' + (a + 4)];
-    } else {
+    } else if (kind === 3) {
       answer = String(a * c + b * d);
       title = f('向量 (' + a + ', ' + b + ') 与 (' + c + ', ' + d + ') 的点积是多少？',
         'What is the dot product of (' + a + ', ' + b + ') and (' + c + ', ' + d + ')?');
       explanation = f('点积 = ' + a + ' × ' + c + ' + ' + b + ' × ' + d + ' = ' + answer,
         'Dot product = ' + a + ' × ' + c + ' + ' + b + ' × ' + d + ' = ' + answer);
+    } else {
+      var denominator = a + 1;
+      answer = denominator + '/' + (denominator - 1);
+      title = f('无穷级数 1 + 1/' + denominator + ' + 1/' + denominator + '² + ⋯ 的和是多少？',
+        'What is the sum of the infinite series 1 + 1/' + denominator + ' + 1/' + denominator + '² + ⋯?');
+      explanation = f('公比 r = 1/' + denominator + '，|r| < 1，因此和为 1/(1 − r) = ' + answer,
+        'The ratio is r = 1/' + denominator + ', with |r| < 1, so the sum is 1/(1 − r) = ' + answer);
+      choices = [answer, (denominator + 1) + '/' + (denominator - 1),
+        (denominator + 2) + '/' + (denominator - 1), (denominator + 3) + '/' + (denominator - 1)];
     }
     if (!choices) choices = [answer, String(Number(answer) - 1), String(Number(answer) + 1), String(Number(answer) + 2)];
     for (var i = choices.length - 1; i > 0; i--) {

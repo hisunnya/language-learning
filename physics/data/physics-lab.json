@@ -433,6 +433,21 @@
         { "zh": "能级与量子数的平方成正比，与阱宽的平方成反比。", "en": "Energy scales with the square of the quantum number and inversely with the square of the width." },
         { "zh": "第 n 态在阱内有 n−1 个节点。", "en": "State n has n−1 nodes inside the well." }
       ]
+    },
+    {
+      "id": "u-isothermal-gas",
+      "stage": "university",
+      "chapter": { "zh": "大学 · 热力学", "en": "University · Thermodynamics" },
+      "title": { "zh": "理想气体等温线", "en": "Ideal-gas isotherms" },
+      "formula": { "zh": "pV = nRT", "en": "pV = nRT" },
+      "family": "isothermalGas",
+      "sliders": ["n", "T", "V"],
+      "values": { "n": 0.5, "T": 300, "V": 10 },
+      "summary": { "zh": "观察固定温度和物质的量时压强随体积变化。", "en": "Observe pressure as volume changes at fixed temperature and amount." },
+      "keyPoints": [
+        { "zh": "同一条等温线上，压强与体积成反比。", "en": "Along one isotherm, pressure is inversely proportional to volume." },
+        { "zh": "可逆等温膨胀时，曲线下方面积表示气体做的功。", "en": "For reversible isothermal expansion, the area under the curve is work done by the gas." }
+      ]
     }
   ]
 }

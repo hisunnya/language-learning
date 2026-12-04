@@ -108,7 +108,7 @@
         }
       }
     } else {
-      var kind = pick(stage === 'university' ? ['molar', 'conc', 'ph', 'weak-acid', 'half-life'] : ['molar', 'conc', 'ph'], rng);
+      var kind = pick(stage === 'university' ? ['molar', 'conc', 'ph', 'weak-acid', 'half-life', 'buffer'] : ['molar', 'conc', 'ph'], rng);
       if (kind === 'molar') {
         f = pick(data.formulas, rng);
         var table = realMasses(data);
@@ -136,12 +136,19 @@
         en = 'A monoprotic weak acid has initial concentration ' + concentration + ' mol/L and Ka = ' + ka + '. Ignoring activity and water autoionization, what is the equilibrium pH?';
         explain = '由 Ka = x²/(c₀ − x) 得 [H⁺] = ' + fmt(hydrogen) + ' mol/L；pH = −lg[H⁺] = ' + fmt(value);
         explainEn = 'Solving Ka = x²/(c₀ − x) gives [H⁺] = ' + fmt(hydrogen) + ' mol/L; pH = −log₁₀[H⁺] = ' + fmt(value);
-      } else {
+      } else if (kind === 'half-life') {
         var rate = pick([0.1, 0.2, 0.5, 1], rng);
         id = 'first-order-half-life'; value = Math.log(2) / rate; unit = 's'; visual = 't½ = ln 2 ÷ k';
         zh = '一级反应的速率常数 k = ' + rate + ' s⁻¹，且保持不变。半衰期约为多少秒？';
         en = 'A first-order reaction has a constant rate coefficient k = ' + rate + ' s⁻¹. What is its half-life in seconds?';
         explain = 't½ = ln 2 ÷ k = ln 2 ÷ ' + rate + ' = ' + fmt(value) + ' s';
+      } else {
+        var pka = pick([4, 5, 6], rng), ratio = pick([0.1, 0.5, 1, 2, 10], rng);
+        id = 'buffer-ph'; value = pka + Math.log10(ratio); visual = 'pH = pKa + lg([A⁻]/[HA])';
+        zh = '弱酸及其共轭碱的平衡浓度之比 [A⁻]/[HA] = ' + ratio + '，pKa = ' + pka + '。忽略活度影响，pH 约为多少？';
+        en = 'For a weak acid and its conjugate base, the equilibrium concentration ratio [A⁻]/[HA] = ' + ratio + ' and pKa = ' + pka + '. Ignoring activity effects, what is the pH?';
+        explain = 'pH = pKa + lg([A⁻]/[HA]) = ' + pka + ' + lg(' + ratio + ') = ' + fmt(value);
+        explainEn = 'pH = pKa + log₁₀([A⁻]/[HA]) = ' + pka + ' + log₁₀(' + ratio + ') = ' + fmt(value);
       }
     }
     return {

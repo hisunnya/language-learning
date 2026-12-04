@@ -36,6 +36,7 @@ const SOLVE = {
   kinetic: (i) => 0.5 * i.m * i.v * i.v,
   potential: (i) => i.m * 10 * i.h,
   gas: (i) => (i.n * 8.314 * i.T) / i.V / 1000,
+  'isothermal-work': (i) => i.n * 8.314 * i.T * Math.log(i.ratio),
   rc: (i) => i.R * i.C,
   shm: (i) => 2 * Math.PI * Math.sqrt(i.m / i.k),
   capacitor: (i) => 0.5 * i.C * i.V * i.V,

@@ -96,6 +96,14 @@
           zh: n + ' mol 理想气体在 ' + T + ' K、体积 ' + V + ' m³ 时，压强约是多少？（R = 8.314 J/(mol·K)）',
           en: n + ' mol of ideal gas at ' + T + ' K occupies ' + V + ' m³. What is its pressure? (R = 8.314 J/(mol·K))' };
       } },
+      { id: 'isothermal-work', lhs: 'W', formula: 'nRT ln(Vf ÷ Vi)', badFormula: 'nRT (Vf ÷ Vi)', unit: 'J', badUnit: 'kJ', build: function (rng) {
+        var n = pick([1, 2, 3], rng), T = pick([250, 300, 350], rng), ratio = pick([2, 3, 4], rng);
+        var work = n * R_GAS * T * Math.log(ratio);
+        return { inputs: { n: n, T: T, ratio: ratio }, value: work,
+          wrong: [n * R_GAS * T * ratio, work * 2, work / 2], sub: n + ' × 8.314 × ' + T + ' × ln ' + ratio,
+          zh: n + ' mol 理想气体在 ' + T + ' K 下可逆等温膨胀，末体积是初体积的 ' + ratio + ' 倍。气体对外做功约是多少？（R = 8.314 J/(mol·K)）',
+          en: n + ' mol of ideal gas expands reversibly and isothermally at ' + T + ' K to ' + ratio + ' times its initial volume. How much work does the gas do? (R = 8.314 J/(mol·K))' };
+      } },
       { id: 'rc', lhs: 'τ', formula: 'R · C', badFormula: 'R ÷ C', unit: 'ms', badUnit: 's', build: function (rng) {
         var Rk = pick([1, 2, 5, 10], rng), C = pick([1, 2, 5, 10, 100], rng);
         return { inputs: { R: Rk, C: C }, value: Rk * C, wrong: [Rk + C, Rk * C * 10, Rk * C / 10], sub: Rk + ' × ' + C,

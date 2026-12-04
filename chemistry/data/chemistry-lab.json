@@ -376,6 +376,21 @@
         { "zh": "一级反应的半衰期与初始浓度无关。", "en": "The half-life of a first-order reaction is independent of its initial concentration." },
         { "zh": "速率常数越大，浓度下降越快。", "en": "A larger rate constant produces faster concentration decay." }
       ]
+    },
+    {
+      "id": "u-buffer",
+      "stage": "university",
+      "chapter": { "zh": "大学 · 化学平衡", "en": "University · Chemical equilibrium" },
+      "title": { "zh": "缓冲溶液的平衡浓度比", "en": "Equilibrium ratio in a buffer" },
+      "formula": { "zh": "pH = pKa + lg([A⁻]/[HA])", "en": "pH = pKa + log₁₀([A⁻]/[HA])" },
+      "family": "bufferEquilibrium",
+      "sliders": ["pKa", "logRatio"],
+      "values": { "pKa": 5, "logRatio": 0 },
+      "summary": { "zh": "以平衡浓度之比观察亨德森–哈塞尔巴尔赫方程。", "en": "Explore the Henderson–Hasselbalch equation using equilibrium concentration ratios." },
+      "keyPoints": [
+        { "zh": "平衡浓度相等时，pH 等于 pKa。", "en": "When equilibrium concentrations are equal, pH equals pKa." },
+        { "zh": "此理想关系忽略活度影响，并使用平衡浓度而非直接使用初始浓度。", "en": "This ideal relation neglects activity effects and uses equilibrium, not initial, concentrations." }
+      ]
     }
   ]
 }

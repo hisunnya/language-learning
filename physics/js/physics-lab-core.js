@@ -879,6 +879,29 @@
     }
   };
 
+  FAMILIES.isothermalGas = {
+    params: [
+      { key: 'n', min: 0.1, max: 1, step: 0.1, value: 0.5, label: f('物质的量 n (mol)', 'amount n (mol)') },
+      { key: 'T', min: 200, max: 400, step: 10, value: 300, label: f('温度 T (K)', 'temperature T (K)') },
+      { key: 'V', min: 5, max: 50, step: 0.1, value: 10, label: f('体积 V (L)', 'volume V (L)') }
+    ],
+    view: { xMin: 0, xMax: 50, yMin: 0, yMax: 700 },
+    build: function (v) {
+      function pressure(volume) { return v.n * 8.314 * v.T / volume; }
+      var p = pressure(v.V);
+      return {
+        curves: [{ points: sample(pressure, 5, 50, 180), color: 'c1', label: f('等温线', 'isotherm') }],
+        markers: [{ x: v.V, y: p }],
+        axisLabels: { x: 'V (L)', y: 'p (kPa)' },
+        facts: [
+          { label: f('压强', 'Pressure'), value: f(fmt(p) + ' kPa', fmt(p) + ' kPa') },
+          { label: f('压强与体积的乘积', 'Pressure-volume product'), value: f('pV = ' + fmt(v.n * 8.314 * v.T) + ' J', 'pV = ' + fmt(v.n * 8.314 * v.T) + ' J') },
+          { label: f('模型条件', 'Model assumptions'), value: f('固定物质的量和温度的理想气体', 'ideal gas at fixed amount and temperature') }
+        ]
+      };
+    }
+  };
+
   root.PhysicsLabCore = {
     FAMILIES: FAMILIES,
     fmt: fmt,

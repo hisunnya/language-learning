@@ -943,6 +943,28 @@
     }
   };
 
+  FAMILIES.bufferEquilibrium = {
+    params: [
+      { key: 'pKa', min: 3, max: 8, step: 0.1, value: 5, label: f('酸的 pKa', 'acid pKa') },
+      { key: 'logRatio', min: -2, max: 2, step: 0.1, value: 0, label: f('lg([A⁻]/[HA])', 'log₁₀([A⁻]/[HA])') }
+    ],
+    view: { xMin: -2, xMax: 2, yMin: 0, yMax: 11 },
+    build: function (v) {
+      var ph = v.pKa + v.logRatio;
+      return {
+        curves: [{ points: sample(function (x) { return v.pKa + x; }, -2, 2, 80),
+          color: 'c1', label: f('平衡 pH', 'equilibrium pH') }],
+        markers: [{ x: v.logRatio, y: ph }],
+        axisLabels: { x: 'log₁₀([A⁻]/[HA])', y: 'pH' },
+        facts: [
+          { label: f('pH', 'pH'), value: f(fmt(ph), fmt(ph)) },
+          { label: f('平衡浓度比', 'Equilibrium concentration ratio'), value: f(fmt(Math.pow(10, v.logRatio)), fmt(Math.pow(10, v.logRatio))) },
+          { label: f('模型条件', 'Model assumptions'), value: f('使用平衡浓度；忽略活度影响', 'equilibrium concentrations; activity effects are neglected') }
+        ]
+      };
+    }
+  };
+
   root.ChemistryLabCore = {
     FAMILIES: FAMILIES,
     fmt: fmt,

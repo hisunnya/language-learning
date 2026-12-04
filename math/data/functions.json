@@ -1169,6 +1169,21 @@
         { "zh": "多项式与原函数在展开中心有相同的低阶导数。", "en": "The polynomial matches the function's derivatives through its degree at the expansion point." },
         { "zh": "对固定 x，增加阶数可使近似趋近 eˣ。", "en": "For fixed x, the approximation converges to eˣ as the degree increases." }
       ]
+    },
+    {
+      "id": "u-geometric-series",
+      "stage": "university",
+      "chapter": { "zh": "大学 · 无穷级数", "en": "University · Infinite series" },
+      "title": { "zh": "等比级数的部分和", "en": "Partial sums of a geometric series" },
+      "formula": { "zh": "Sₙ = Σ(k=0…n) rᵏ，S∞ = 1/(1 − r)", "en": "Sₙ = Σ(k=0…n) rᵏ, S∞ = 1/(1 − r)" },
+      "family": "geometricSeries",
+      "sliders": ["r", "n"],
+      "values": { "r": 0.5, "n": 5 },
+      "summary": { "zh": "观察公比的大小和正负如何影响部分和趋近极限。", "en": "Observe how the magnitude and sign of the ratio affect convergence of partial sums." },
+      "keyPoints": [
+        { "zh": "只有 |r| < 1 时，无穷等比级数才收敛到 1/(1 − r)。", "en": "The infinite geometric series converges to 1/(1 − r) only when |r| < 1." },
+        { "zh": "负公比使部分和在极限两侧交替。", "en": "A negative ratio makes partial sums alternate around the limit." }
+      ]
     }
   ]
 }
