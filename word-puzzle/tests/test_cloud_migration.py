@@ -101,10 +101,13 @@ class FakeHost:
         self.calls = base / "calls.log"
         self.state = base / "state"
         self.state.mkdir()
-        self.write("systemctl", 'echo "systemctl $*" >> "%s"\n'
-                                'case "$1" in stop) echo stopped > "%s/service";; start) '
-                                '[ -e "%s/start-fails" ] && exit 1; echo running > "%s/service";; esac\nexit 0'
-                   % (self.calls, self.state, self.state, self.state))
+        self.write("systemctl", 'action="$1"; shift\n'
+                   'for unit in "$@"; do\n'
+                   'echo "systemctl $action $unit" >> "%s"\n'
+                   '[ "$unit" = word-puzzle-family ] || continue\n'
+                   'case "$action" in stop) echo stopped > "%s/service";; start) '
+                   '[ -e "%s/start-fails" ] && exit 1; echo running > "%s/service";; esac\n'
+                   'done\nexit 0' % (self.calls, self.state, self.state, self.state))
         self.write("runuser", 'while [ "$1" != "--" ]; do shift; done; shift; exec "$@"')
         self.write("curl", 'url=""; for a in "$@"; do case "$a" in http*) url="$a";; esac; done\n'
                            'echo "curl $url" >> "%s"\n'
@@ -181,6 +184,65 @@ class TestMigrateData(unittest.TestCase):
         self.assertLess(log.index("systemctl stop word-puzzle-family"), log.index("systemctl start word-puzzle-family"))
         self.assertFalse((self.data / "app.db.incoming").exists())
 
+    def add_recording(self, db: Path, directory: Path, name: str, audio: bytes):
+        directory.mkdir(exist_ok=True)
+        (directory / name).write_bytes(audio)
+        con = sqlite3.connect(db)
+        try:
+            con.execute("INSERT INTO recordings(bank_id,item_ord,file,bytes,created_at) VALUES(1,0,?,?,1)",
+                        (name, len(audio)))
+            con.commit()
+        finally:
+            con.close()
+
+    def test_database_and_recordings_are_replaced_and_snapshotted_together(self):
+        incoming = self.base / "incoming-audio"
+        self.add_recording(self.home, incoming, "home.mp3", b"home recording")
+        self.add_recording(self.cloud_db, self.data / "recordings", "cloud.mp3", b"trial recording")
+        done = self.run_script(self.home, "--recordings-dir", incoming, "--apply")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual((self.data / "recordings/home.mp3").read_bytes(), b"home recording")
+        self.assertFalse((self.data / "recordings/cloud.mp3").exists())
+        snap = next(self.snaps.glob("*.db.recordings"))
+        self.assertEqual((snap / "cloud.mp3").read_bytes(), b"trial recording")
+        self.assertEqual(dbcheck.check_recordings(self.cloud_db, self.data / "recordings"), {"recordings": 1})
+        log = self.host.log()
+        self.assertIn("systemctl stop nginx", log)
+        self.assertIn("systemctl start nginx", log)
+        self.assertIn("systemctl stop lexica-watchdog.timer", log)
+        self.assertIn("curl http://127.0.0.1:8766/api/health", log, "绕过 nginx 时必须用后端路径")
+        self.assertIn("curl http://127.0.0.1:8766/api/banks", log)
+        self.assertFalse((self.data / ".migration-lock").exists())
+
+    def test_missing_or_unsafe_recordings_abort_before_stopping_services(self):
+        incoming = self.base / "incoming-audio"
+        self.add_recording(self.home, incoming, "home.mp3", b"home recording")
+        (incoming / "home.mp3").unlink()
+        done = self.run_script(self.home, "--recordings-dir", incoming, "--apply")
+        self.assertNotEqual(done.returncode, 0)
+        self.assertFalse(any(c.startswith("systemctl stop") for c in self.host.log()))
+        (incoming / "home.mp3").symlink_to(self.home)
+        with self.assertRaises(SystemExit):
+            dbcheck.check_recordings(self.home, incoming)
+
+    def test_failed_check_restores_both_trial_database_and_recordings(self):
+        incoming = self.base / "incoming-audio"
+        self.add_recording(self.home, incoming, "home.mp3", b"home recording")
+        self.add_recording(self.cloud_db, self.data / "recordings", "cloud.mp3", b"trial recording")
+        before = self.counts(self.cloud_db)
+        (self.host.state / "banks-code").write_text("200", encoding="utf-8")
+        done = self.run_script(self.home, "--recordings-dir", incoming, "--apply")
+        self.assertNotEqual(done.returncode, 0)
+        self.assertEqual(self.counts(self.cloud_db), before)
+        self.assertEqual((self.data / "recordings/cloud.mp3").read_bytes(), b"trial recording")
+        self.assertFalse((self.data / "recordings/home.mp3").exists())
+        self.assertIn("已回滚", done.stderr + done.stdout)
+
+    def test_snapshot_is_taken_only_after_cloud_writes_have_stopped(self):
+        text = (CLOUD / "migrate-data.sh").read_text(encoding="utf-8")
+        self.assertLess(text.index('systemctl stop lexica-watchdog.timer'),
+                        text.index('as_service snapshot "$DB"'))
+
     def test_stale_wal_files_of_the_old_database_are_removed(self):
         (self.data / "app.db-wal").write_bytes(b"stale")
         (self.data / "app.db-shm").write_bytes(b"stale")
@@ -229,7 +291,7 @@ class TestMigrateData(unittest.TestCase):
         (self.host.state / "banks-code").write_text("200", encoding="utf-8")   # 换完之后未登录竟然能读题库
         done = self.run_script(self.home, "--apply")
         self.assertNotEqual(done.returncode, 0)
-        self.assertIn("已回滚", done.stderr)
+        self.assertIn("已回滚", done.stdout + done.stderr)
         self.assertEqual(self.counts(self.cloud_db), old, "回滚之后应该是换之前的库")
 
     def test_if_the_health_check_never_passes_it_rolls_back(self):
@@ -303,6 +365,98 @@ class TestSyncFromHome(unittest.TestCase):
 
     def test_the_backup_is_taken_after_the_service_is_stopped_in_a_cutover(self):
         self.assertLess(self.TEXT.index("systemctl stop $SERVICE"), self.TEXT.index("backup.py"))
+
+
+class TestLocalHomeTransfer(unittest.TestCase):
+    """用假的 pct / SSH 运行宿主机脚本；绝不连接真实服务器。"""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.base = Path(self.tmp.name)
+        self.host = FakeHost(self.base)
+        self.host.write("flock", "exit 0")
+        self.host.write("sha256sum", 'exec shasum -a 256 "$@"')
+        archive = self.base / "fixture.tgz"
+        archive.write_bytes(b"fixture archive")
+        self.host.write("pct", r'''
+echo "pct $*" >> "$CALLS"
+last=""; for arg in "$@"; do last="$arg"; done
+if [ "$1" = pull ]; then cp "$FIXTURE" "$last"; exit; fi
+case "$*" in
+  *mktemp*) echo /backup/cloud-transfer.Test001;;
+  *"systemctl is-active --quiet word-puzzle-family"*) [ "$(cat "$SERVICE_STATE")" = running ]; exit;;
+  *"systemctl stop"*) echo stopped > "$SERVICE_STATE";;
+  *"systemctl start word-puzzle-family"*) echo running > "$SERVICE_STATE";;
+esac
+exit 0
+''')
+        self.host.write("ssh", r'''
+last=""; for arg in "$@"; do last="$arg"; done
+echo "ssh $last" >> "$CALLS"
+case "$last" in
+  *mktemp*) echo /root/migration/home-transfer.Test001;;
+  *"bash /srv/word-puzzle-family/deploy/cloud/migrate-data.sh"*) [ "${MIGRATE_FAIL:-0}" = 0 ] || exit 42;;
+esac
+exit 0
+''')
+        self.host.write("scp", 'echo scp >> "$CALLS"; [ "${TRANSFER_FAIL:-0}" = 0 ]')
+        text = (ROOT.parent / "sync-home-to-cloud.sh").read_text(encoding="utf-8")
+        text = (text.replace("[[ $(id -u) -eq 0 ]] ||", "true ||")
+                .replace("/run/lock/lexica-home-cutover.lock", str(self.base / "lock"))
+                .replace("/var/tmp/lexica-transfer.XXXXXXXX", str(self.base / "transfer.XXXXXXXX")))
+        self.script = self.base / "sync-home-to-cloud.sh"
+        self.script.write_text(text, encoding="utf-8")
+        self.env = dict(os.environ, PATH="%s:%s" % (self.host.bin, os.environ["PATH"]),
+                        LEXICA_CTID="1", CLOUD_SSH="cloud.example.test",
+                        CALLS=str(self.host.calls), FIXTURE=str(archive),
+                        SERVICE_STATE=str(self.host.state / "service"))
+        (self.host.state / "service").write_text("running", encoding="utf-8")
+
+    def run_script(self, *args, **env):
+        return subprocess.run(["bash", str(self.script), *args], env=dict(self.env, **env),
+                              capture_output=True, text=True)
+
+    def test_default_checks_only_without_stopping_home_or_applying_cloud(self):
+        done = self.run_script()
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        log = "\n".join(self.host.log())
+        self.assertNotIn("systemctl stop", log)
+        self.assertNotIn("--apply", log)
+        self.assertIn("recordings", log)
+        self.assertIn("sha256sum -c", log)
+
+    def test_both_confirmation_flags_are_required_before_any_host_operation(self):
+        for flag in ("--apply", "--yes", "--force"):
+            self.assertNotEqual(self.run_script(flag).returncode, 0)
+        self.assertEqual(self.host.log(), [])
+
+    def test_success_stops_home_before_snapshot_and_leaves_it_disabled(self):
+        done = self.run_script("--apply", "--yes")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        log = "\n".join(self.host.log())
+        self.assertLess(log.index("systemctl stop"), log.index("snapshot /var/lib"))
+        self.assertIn("systemctl disable word-puzzle-family lexica-watchdog.timer", log)
+        self.assertIn("--recordings-dir", log)
+        self.assertIn("--apply", log)
+        self.assertNotIn("systemctl start word-puzzle-family", log)
+        self.assertEqual((self.host.state / "service").read_text().strip(), "stopped")
+
+    def test_transfer_failure_before_cloud_apply_restores_home(self):
+        done = self.run_script("--apply", "--yes", TRANSFER_FAIL="1")
+        self.assertNotEqual(done.returncode, 0)
+        log = "\n".join(self.host.log())
+        self.assertIn("systemctl enable word-puzzle-family", log)
+        self.assertIn("systemctl start word-puzzle-family", log)
+        self.assertIn("systemctl start lexica-watchdog.timer", log)
+
+    def test_failure_after_apply_starts_keeps_home_stopped_and_reports_uncertainty(self):
+        done = self.run_script("--apply", "--yes", MIGRATE_FAIL="1")
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIn("结果可能不确定", done.stderr)
+        self.assertNotIn("systemctl start word-puzzle-family", "\n".join(self.host.log()))
+        self.assertNotIn("ssh rm -rf", "\n".join(self.host.log()), "不确定时不能删除远端仍可能在用的备份")
+        self.assertFalse(list(self.base.glob("transfer.*")), "本机临时数据必须清理")
 
 
 if __name__ == "__main__":

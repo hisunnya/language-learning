@@ -4,6 +4,7 @@
     dbcheck.py inspect  <库文件>                  完整性检查 + 各表行数 + 最近一次活动（只读）
     dbcheck.py open     <库文件> <代码目录>        用要运行的这版代码，在一份临时副本上打开它（会做表结构升级），看能不能用
     dbcheck.py snapshot <库文件> <目标文件>        用 SQLite 在线备份接口存一份（库在使用中也能得到一致的副本）
+    dbcheck.py recordings <库文件> <录音目录>     核对数据库引用的录音文件及大小
 
 出问题一律以非 0 退出并在 stderr 说原因；成功时 stdout 是一份 JSON，方便脚本和人看。
 """
@@ -18,7 +19,7 @@ from pathlib import Path
 
 # 迁移前后要对得上的表（不存在的表跳过：老库可能没有后来加的表）
 COUNTED = ("users", "banks", "scores", "page_views", "login_events", "teacher_students",
-           "materials", "audit_log", "subject_records")
+           "materials", "audit_log", "subject_records", "recordings")
 
 
 def _connect_ro(path: Path) -> sqlite3.Connection:
@@ -108,6 +109,30 @@ def snapshot(src: Path, dst: Path) -> dict:
     return {"snapshot": str(dst), "bytes": dst.stat().st_size, "counts": info["counts"]}
 
 
+def check_recordings(db_path: Path, directory: Path) -> dict:
+    """录音随数据库迁移，拒绝缺文件、大小不符、路径穿越和符号链接。"""
+    if not directory.is_dir() or directory.is_symlink():
+        raise SystemExit("录音目录不存在或是符号链接")
+    for path in directory.rglob("*"):
+        if path.is_symlink() or not (path.is_file() or path.is_dir()):
+            raise SystemExit("录音目录含有符号链接或特殊文件")
+    con = _connect_ro(db_path)
+    try:
+        if not con.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='recordings'").fetchone():
+            return {"recordings": 0}
+        rows = con.execute("SELECT file, bytes FROM recordings").fetchall()
+        for name, size in rows:
+            relative = Path(name)
+            if not name or relative.is_absolute() or ".." in relative.parts:
+                raise SystemExit("数据库中的录音路径无效")
+            target = directory / relative
+            if not target.is_file() or target.stat().st_size != size:
+                raise SystemExit("录音文件缺失或大小不符：%s" % name)
+        return {"recordings": len(rows)}
+    finally:
+        con.close()
+
+
 def main(argv: list[str]) -> int:
     try:
         if len(argv) == 3 and argv[1] == "inspect":
@@ -116,6 +141,8 @@ def main(argv: list[str]) -> int:
             result = open_with_app(Path(argv[2]), Path(argv[3]))
         elif len(argv) == 4 and argv[1] == "snapshot":
             result = snapshot(Path(argv[2]), Path(argv[3]))
+        elif len(argv) == 4 and argv[1] == "recordings":
+            result = check_recordings(Path(argv[2]), Path(argv[3]))
         else:
             print(__doc__, file=sys.stderr)
             return 2

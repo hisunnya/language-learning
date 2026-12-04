@@ -24,7 +24,7 @@ PAGES_ADD = sorted((REPO / "word-puzzle" / "web").glob("*.html")) + [
     REPO / "nvidia-exam" / "index.html",
 ]
 # 只改已有的 ?v=
-PAGES_UPDATE = [REPO / p for p in ("hub/index.html", "hub/privacy.html", "chemistry/index.html", "physics/index.html",
+PAGES_UPDATE = [REPO / p for p in ("hub/index.html", "hub/privacy.html", "hub/cutover.html", "chemistry/index.html", "physics/index.html",
                                    "math/index.html",
                                    "topic-app/topic-app/index.html", "ham-exam/index.html")]
 REF = re.compile(r'(?P<attr>src|href)="(?P<url>(?:/(?:word-puzzle|shared)/)?[^"?#\s]+\.(?:js|css))(?:\?v=(?P<v>[^"]*))?"')

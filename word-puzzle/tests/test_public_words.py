@@ -19,6 +19,20 @@ CONF = (ROOT / "deploy" / "family" / "nginx" / "word-puzzle-family.conf").read_t
 INSTALL = (ROOT / "deploy" / "family" / "install.sh").read_text(encoding="utf-8")
 
 
+class TestMigrationNotice(unittest.TestCase):
+    def test_home_notice_is_bilingual_and_does_not_reveal_or_link_a_new_address(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        from build_public_web import public_page
+        source = (WEB / "index.html").read_text(encoding="utf-8")
+        for page in (source, public_page(source)):
+            notice = re.search(r'<aside[^>]+id="migrationNotice".*?</aside>', page, re.S)
+            self.assertIsNotNone(notice)
+            text = notice.group()
+            self.assertIn('data-module-zh="近期将会转到新网址，敬请期待。"', text)
+            self.assertIn('data-module-en="We will be moving to a new web address soon. Stay tuned!"', text)
+            self.assertNotRegex(text, r"https?://|href=|location|data-target-url")
+
+
 def words(*pairs):
     return [{"unit": "U1", "en": en, "cn": cn} for en, cn in pairs]
 

@@ -48,7 +48,7 @@ say "部署五个前端项目"
 [[ -f "$REPO_DIR/physics/index.html" ]] || die "缺少物理探秘页面"
 [[ -f "$REPO_DIR/math/index.html" ]] || die "缺少数学探微页面"
 install -d "$HUB_ROOT" "$HUB_ROOT/shared" "$HUB_ROOT/backends" "$TOPICS_ROOT" "$HAM_ROOT" "$CHEM_ROOT" "$PHYS_ROOT" "$MATH_ROOT" "$NX_ROOT"
-cp -a "$REPO_DIR/hub/index.html" "$REPO_DIR/hub/privacy.html" "$REPO_DIR/hub/css" "$REPO_DIR/hub/js" "$HUB_ROOT/"
+cp -a "$REPO_DIR/hub/index.html" "$REPO_DIR/hub/privacy.html" "$REPO_DIR/hub/cutover.html" "$REPO_DIR/hub/css" "$REPO_DIR/hub/js" "$HUB_ROOT/"
 cp -a "$REPO_DIR/hub/shared/." "$HUB_ROOT/shared/"
 cp -a "$REPO_DIR/backends/." "$HUB_ROOT/backends/"
 # 每次部署给 css/js 链接打上新版本号，浏览器一定会重新取。

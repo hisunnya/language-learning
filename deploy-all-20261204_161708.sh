@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 在生产服务器上 git pull 后运行：sudo bash deploy-all-20261204_152000.sh
+# 在生产服务器上 git pull 后运行：sudo bash deploy-all-20261204_161708.sh
 #
 # 这个仓库是公开的：服务器地址、内网地址、公网网址这类私有信息一律不写进仓库，
 # 放在仓库根目录下不进 git 的 deploy.local.env（见 deploy.local.env.example），也可以用同名环境变量覆盖：
@@ -49,6 +49,7 @@ fi
 command -v curl >/dev/null 2>&1 || die "缺少 curl，请先安装 curl"
 
 for path in \
+  sync-home-to-cloud.sh \
   word-puzzle/deploy/install.sh \
   word-puzzle/deploy/family/install.sh \
   word-puzzle/deploy/cloud/install.sh \
@@ -58,6 +59,7 @@ for path in \
   word-puzzle/deploy/cloud/migrate-data.sh \
   word-puzzle/deploy/cloud/dbcheck.py \
   word-puzzle/deploy/cloud/sync-from-home.sh \
+  word-puzzle/deploy/cloud/prepare-cutover-page.py \
   word-puzzle/web/img/icon.svg \
   word-puzzle/web/js/release-presets.js \
   word-puzzle/web/js/i18n.js \
@@ -102,6 +104,8 @@ for path in \
   hub/deploy/lingua-grove.conf \
   hub/deploy/site-proxy.conf \
   hub/privacy.html \
+  hub/cutover.html \
+  hub/js/cutover.js \
   hub/shared/site-footer.js \
   hub/shared/lab.js \
   hub/shared/lab-render.js \
@@ -246,6 +250,7 @@ check_path() {
 
 check_path /
 check_path /privacy.html
+check_path /cutover.html
 check_path /shared/module-header.css
 check_path /shared/site-footer.js
 check_path /shared/wechat.js
@@ -317,6 +322,7 @@ cat <<EOF
 整站部署完成：
   词境主页：http://$SERVER_NAME/
   隐私说明：http://$SERVER_NAME/privacy.html
+  迁移提示预览：http://$SERVER_NAME/cutover.html   （未配置目标，不会跳转）
   词境公开版：http://$SERVER_NAME/words/   （不用登录，只有初中、高中）
   每日话题：http://$SERVER_NAME/topics/
   无线电执照：http://$SERVER_NAME/ham/
