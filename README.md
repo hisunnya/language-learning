@@ -20,7 +20,7 @@
 [OpenStax 大学物理 RC 电路](https://openstax.org/books/university-physics-volume-2/pages/10-5-rc-circuits)及
 [OpenStax 化学酸碱平衡](https://openstax.org/books/chemistry-2e/pages/14-7-acid-base-titrations)确定范围；
 图形与说明为自行编写的简化模型，并非对大学课程的完整覆盖。
-每日话题的内容双语及 NVIDIA 题库部分中文解析仍待完善；现有 513 道题的中文解析只有参考答案提示，
+每日话题的内容双语及 NVIDIA 题库部分中文解析仍待完善；现有 507 道题的中文解析只有参考答案提示，
 不等同于完整解析。无线电原题和教师上传的题库按原文保留。
 
 > 产品现在叫**词境 Lexica**，目录名 `word-puzzle/` 保持不变（改了会打断服务器上

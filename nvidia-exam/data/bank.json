@@ -118,7 +118,7 @@
      ],
      "multi": false,
      "e": "Training focuses on optimizing throughput and efficiency for large datasets, while inference prioritizes reducing latency to deliver fast real-time predictions.",
-     "eZh": "参考答案：C（训练架构侧重于优化性能，而推理架构侧重于降低延迟。）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "训练侧重于优化大型数据集处理的吞吐量和效率；推理则常以降低延迟为优先，以便快速提供实时预测。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/d07eae64409393bb517aae9f32346001954816/"
@@ -144,7 +144,7 @@
      ],
      "multi": false,
      "e": "Recommender systems (RecSys) are unique because they often involve massive amounts of tabular data and \"sparse\" features (like user IDs and item IDs) that require massive embedding tables. Merlin addresses these specific challenges through its core components: NVTabular: A library for fast feature engineering and preprocessing that can handle terabytes of data. HugeCTR: A high-efficiency neural network training framework specifically designed for the large embedding tables found in recommender models. Merlin Models: A library of standard, high-quality implementations for popular recommender architectures (like Two-Tower or DLRM).Integration with Triton: It seamlessly deploys models to the Triton Inference Server to ensure low-latency recommendations in production.",
-     "eZh": "参考答案：A（推荐系统）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "推荐系统常涉及海量表格数据和用户 ID、商品 ID 等稀疏特征，需要大型嵌入表。Merlin 的组件针对这些挑战：NVTabular 用于大规模特征工程和预处理；HugeCTR 用于训练具有大型嵌入表的推荐模型；Merlin Models 提供双塔、DLRM 等常见架构的实现；与 Triton 集成可部署模型以提供低延迟推荐。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/e8251be7ef940e7966fb576245b66960954817/"
@@ -227,7 +227,7 @@
      ],
      "multi": false,
      "e": "Training involves feeding a model large volumes of data so it can learn patterns and adjust its internal parameters. This process is computationally intensive and data-heavy, but it does not usually need to happen in real time. Inference is when the trained model is used to make predictions on new data. In many applications (like chatbots, fraud detection, or recommendation systems), inference must happen quickly or in real time, but it typically processes much smaller amounts of data at once.",
-     "eZh": "参考答案：B（训练需要海量数据，而推理需要实时处理。）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "训练用大量数据让模型学习规律并调整参数，计算和数据需求高，但通常不要求实时进行。推理则用训练好的模型预测新数据；聊天机器人、欺诈检测和推荐等应用往往要求快速或实时响应，每次处理的数据量通常较小。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/33aac82fc16ae8d5271d7b2eeea72888954820/"
@@ -364,7 +364,7 @@
      ],
      "multi": false,
      "e": "NVIDIA NIM (NVIDIA Inference Microservices) are designed to make it easy and fast to deploy optimized AI models in production environments. They provide: Pre-packaged, optimized inference containers Standard APIs for easy integration Enterprise-grade performance and scalability GPU-optimized runtime environments",
-     "eZh": "参考答案：A（它们提供快速而简单的 AI 模型部署。）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "NVIDIA NIM（推理微服务）旨在简化优化后的 AI 模型在生产环境中的部署，提供预打包的优化推理容器、便于集成的标准 API、面向企业的性能和扩展能力，以及 GPU 优化的运行时。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/24d3baf8427b4605b2f0b87ed51fd637954825/"
@@ -390,7 +390,7 @@
      ],
      "multi": false,
      "e": "DGX OS is built on Ubuntu. NVIDIA customizes Ubuntu to create DGX OS, optimizing it for: GPU performance AI and deep learning workloads NVIDIA drivers and CUDA integration Enterprise-grade reliability on DGX systems",
-     "eZh": "参考答案：A（Ubuntu）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "DGX OS 基于 Ubuntu。NVIDIA 对其进行定制，以优化 DGX 系统的 GPU 性能、AI 和深度学习工作负载、驱动与 CUDA 集成，以及企业级可靠性。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/94d9c4e2fd7c0c2e3d3e2b9b10104446954826/"
@@ -416,7 +416,7 @@
      ],
      "multi": false,
      "e": "cuDNN is a GPU-accelerated library specifically for deep neural networks, used primarily for deep learning, but RAPIDS focuses more broadly on accelerating machine learning and data science workflows.",
-     "eZh": "参考答案：B（RAPIDS）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "cuDNN 是专用于深度神经网络的 GPU 加速库，主要服务于深度学习；RAPIDS 则更广泛地加速机器学习和数据科学工作流程。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/8ebbaae76812d8c29aa1f4ae0a7a832b954827/"

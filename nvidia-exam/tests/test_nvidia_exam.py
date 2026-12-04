@@ -443,6 +443,13 @@ class TestBankData(unittest.TestCase):
             self.assertTrue(sources[src].get("zh") and sources[src].get("en"),
                             f"来源 {src} 的名字没有中英双语")
 
+    def test_selected_explanations_are_translated_without_inventing_missing_ones(self) -> None:
+        exam = next(e for e in self.exams if e["code"] == "NCA-AIIO")
+        questions = {q["id"]: q for q in exam["questions"]}
+        for number in (1, 2, 5, 10, 11, 12):
+            self.assertNotIn("原题未附中文解析", questions[number]["eZh"])
+        self.assertIn("原题未附中文解析", questions[4]["eZh"])
+
     def test_the_collected_bank_is_big_enough(self) -> None:
         """采集到的题目量（1224 道）不能因为整理脚本出错而缩水。"""
         total = sum(len(e["questions"]) for e in self.exams)
