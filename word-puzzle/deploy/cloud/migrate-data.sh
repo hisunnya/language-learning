@@ -136,7 +136,7 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 systemctl stop lexica-watchdog.timer lexica-watchdog.service "$SERVICE"
 if [[ "$NGINX_ACTIVE" == 1 ]]; then systemctl stop nginx; fi
-# 先停写入再备份，否则回滚会丢掉快照之后、停服务之前的云端试用数据。
+# 先停写入再备份，否则回滚会丢掉快照之后、停服务之前的云端数据。
 as_service snapshot "$DB" "$SNAP" >/dev/null || die "快照没做成：不换"
 chmod 0640 "$SNAP"
 if [[ -n "$RECORDINGS" ]]; then

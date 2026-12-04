@@ -339,8 +339,10 @@ titles, headers, README and the hub.
 
 ### 5.2 Deployment layout on the server
 
-**What runs where today (2026-11-28).** The production site is served by one unprivileged LXC container
-(hostname `lexica`, on PVE03; private identifiers and addresses are in `AGENTS.local.md`). Inside it:
+**What runs where today (2026-12-04).** The cloud server is production. The unprivileged LXC container
+(hostname `lexica`, on PVE03; private identifiers and addresses are in `AGENTS.local.md`) is the final acceptance
+environment. Its backend and watchdog are intentionally stopped and disabled; nginx serves the bilingual cutover
+page and returns 503 for old API routes. Inside the container:
 
 | Inside the container | What |
 |---|---|
@@ -351,19 +353,22 @@ titles, headers, README and the hub.
 | backup directory | daily at 03:00 Beijing time, `lexica-backup.timer` → `backup.py`: consistent database copies (30 kept) and a mirror of the recordings; also a bind mount, on another disk |
 | `/opt/word-puzzle-family/asr-venv` | separate venv with faster-whisper and the `base.en` model for speech recognition (offline at run time) |
 
-URL map of the one nginx entrance: `/` homepage (`hub/`), `/privacy.html`, `/topics/`, `/ham/`, `/chemistry/`,
+When the application is enabled for final acceptance, the URL map of its one nginx entrance is: `/` homepage (`hub/`), `/privacy.html`, `/topics/`, `/ham/`, `/chemistry/`,
 `/physics/`, `/math/`, `/nvidia-exam/` (static, no login), `/word-puzzle/` (Lexica, login required for everything), `/words/` (public Lexica,
 no login, see 9.2). Public access continues through Tailscale Funnel → `127.0.0.1:8081`; the host's port 80 forwards
 everything to the container too (`hub/deploy/site-proxy.conf`), so the LAN sees exactly the same site.
 
-**Deploying**: test first on the development VM (6.2.1), then deploy to PVE03 production (as root):
+**Deploying**: develop and run unit tests on the MacBook, run tests and QA on the development VM (6.2.1), then
+perform final acceptance on PVE03 (6.2) before deploying to cloud production (6.4). The PVE03 deploy sequence is
 `bash pre-deploy.sh` → `git pull` → `bash deploy-all-<timestamp>.sh`. With `LEXICA_CTID` and `LEXICA_PUBLIC_URL`
 in `deploy.local.env`, deploy-all packs `word-puzzle hub topic-app/topic-app ham-exam chemistry physics math nvidia-exam` into a
 tarball, `pct push`es it into the container, unpacks it next to the old checkout, swaps it in and runs
 `word-puzzle/deploy/family/install.sh` there (dependencies, code sync, systemd units, nginx config, health check).
 It then updates the host's forwarding (`hub/deploy/install.sh`). The database is never touched by a deploy; schema
 changes are migrations in `server/db.py` (`PRAGMA user_version`, now 5) that run at backend start.
-The cloud trial is independent; do not copy production data into it during the trial.
+Cloud production is the source of truth after the 2026-12-04 data migration. Do not run PVE03's `deploy-all` just
+to update code while the cutover page is active: it enables the backend again. Restore the cutover page after any
+approved final-acceptance run.
 
 The older host-level layout (`/srv/word-puzzle`, `/var/www/<module>`, `word-puzzle/deploy/install.sh`) is the retired
 home edition. Its installers still exist and deploy-all still runs them on the host when `LEXICA_CTID` is not set,
@@ -378,21 +383,20 @@ but nothing public is served from there any more.
 - A full handover overview (architecture, how to test and deploy, private files, open items) is
   `docs/交接说明.md`.
 
-### 5.3 Environments: workstation, development VM, PVE03 production, cloud trial
+### 5.3 Environments: MacBook, development VM, PVE03 final acceptance, cloud production
 
 | Environment | Where | Used for |
 |---|---|---|
-| Workstation + development VM (6.2.1) | macOS, Ubuntu arm64 | development, tests, and deployment rehearsal |
-| **Test** | development VM (6.2.1) | test the actual deployment scripts before production |
-| **Production** | home PVE03 (6.2) | real student edition, reached through the existing Tailscale Funnel |
-| **Cloud trial** | cloud server (6.4) | independent, writable public trial with its own database |
+| **Development** | MacBook | implementation and local unit tests |
+| **Test / QA** | development VM (6.2.1) | unit tests, deployment checks, and QA |
+| **Final acceptance** | home PVE03 (6.2) | final pre-production verification; currently serves the cutover page |
+| **Production** | cloud server (6.4) | public Lexica service and authoritative database |
 
-`word-puzzle/deploy/cloud/` manages the cloud trial (`部署说明.md` there is the runbook):
+`word-puzzle/deploy/cloud/` manages cloud production (`部署说明.md` there is the runbook):
 `install.sh` reuses `deploy/family/install.sh` (with `WP_CLOUD=1`) for the backend, database, systemd units,
-`harden.sh` limits SSH to keys and installs fail2ban. The existing Tailscale Funnel on PVE03 remains the production
-entrance. The owner has authorized public HTTPS and independent writes on the cloud, but not a production cutover.
-Do not run `sync-from-home.sh rehearse --apply` or `cutover` during the trial: either would replace the cloud database.
-The owner must explicitly approve the later cutover after reviewing and backing up both datasets.
+`harden.sh` limits SSH to keys and installs fail2ban. Public HTTPS is the production entrance. The 2026-12-04
+cutover copied the home database and recordings to cloud production; PVE03 now serves a forced-migration page.
+Do not rerun a home-to-cloud cutover or replace production data without the owner's explicit approval and a verified backup.
 Live databases are only opened by the service account, never by root (a root-owned `-shm` next
 to a WAL database stops the service from opening it).
 
@@ -404,14 +408,12 @@ to a WAL database stops the service from opening it).
   back on a home machine.
 - Code is copied from the workstation to the cloud with a tarball, not pulled from GitHub there (6.4).
 
-**The cloud trial and PVE03 production have independent databases.** Their passwords, permissions and records can
-diverge. A future database replacement would overwrite trial data; do not merge or replace them implicitly.
-To update cloud code:
+**Cloud production is authoritative; PVE03 is not a writable production copy.** To update cloud code:
 
 1. **Code**: pack the same tarball PVE03 receives (`word-puzzle hub topic-app/topic-app ham-exam
    chemistry physics math nvidia-exam backends`) and `scp` it to the cloud, then run `deploy/cloud/install.sh` there.
    The cloud's own `deploy-all` script does not exist — the cloud is deployed from the workstation.
-2. **Check**: verify HTTPS and authentication without exposing student data in logs or reports.
+2. **Check**: verify public HTTPS, authentication, and service health without exposing student data in logs or reports.
 
 **Every commit ships a new `deploy-all-<YYYYMMDD_HHMMSS>.sh`.** Rename the
 previous one with `git mv` to the new timestamp (never keep two side by side),
@@ -451,10 +453,12 @@ fails on private-looking addresses, tailnet host names and e-mail addresses.
   network and from a phone on mobile data. Funnel's bandwidth is limited and its
   reachability from China is not guaranteed.
 
-### 6.2 The home server (PVE03): production
+### 6.2 The home server (PVE03): final acceptance environment
 
-A PVE (Proxmox VE) host on the home network. The container `lexica` on this host is the production site, reached
-through the existing Tailscale Funnel (5.2). It remains production while the cloud server is a private copy.
+A PVE (Proxmox VE) host on the home network. The container `lexica` is reserved for final acceptance before cloud
+production releases. After the 2026-12-04 cutover, its backend and watchdog are disabled and its site entries show
+the bilingual countdown page through the existing Tailscale Funnel (5.2). Its frozen data is retained for rollback;
+cloud production is authoritative.
 
 It runs **Debian 13 (trixie)**, not Ubuntu — PVE is built on Debian. Anything
 that names a distribution must use `debian`/`trixie` there: the nginx.org apt
@@ -465,7 +469,7 @@ do not restart those services as a side effect of a deploy.
 - nginx is **already installed and configured** — **1.30.6 (stable)**, the same
   version as the development VM (6.2.1). Both are meant to stay on the
   nginx.org stable line; upgrade them together so a config that passes on the
-  VM means the same thing in production. Site configs go in `conf.d/`; the
+  VM means the same thing in final acceptance. Site configs go in `conf.d/`; the
   nginx.org package has no `sites-enabled/`. Put site configs in
   `/etc/nginx/conf.d/<name>.conf`, then run
   `nginx -t && systemctl reload nginx`. Create `conf.d/` if it is missing.
@@ -479,19 +483,20 @@ do not restart those services as a side effect of a deploy.
 - Deploy is `bash pre-deploy.sh`, `git pull` in the checkout (`/root/language-learning`), then
   `bash deploy-all-<timestamp>.sh` (as root): the script reads its target from
   `deploy.local.env`, pushes the site into the container and reinstalls it there (5.2). The
-  checkout itself is never what nginx serves.
+  checkout itself is never what nginx serves. This reinstalls and enables the backend; do not run it while the
+  cutover page is meant to remain active. After approved final testing, re-enable the cutover page.
 
 ### 6.2.1 The development VM
 
-An Ubuntu 26.04 arm64 VM used as the test environment and target for deployment-script verification. It is
+An Ubuntu 26.04 arm64 VM used for unit testing, QA, and deployment-script verification. It is
 reachable over SSH with passwordless `sudo`, so `sudo bash deploy-all-<timestamp>.sh`
-(with its own `deploy.local.env`) runs there for real before applying the same release to production. Never grant
-passwordless `sudo` on the production host.
+(with its own `deploy.local.env`) runs there for real before final acceptance and cloud production. Never grant
+passwordless `sudo` on PVE03 or cloud production.
 
-### 6.4 The cloud trial (mainland China)
+### 6.4 Cloud production (mainland China)
 
-Unlike the home network (6.1), a server in a mainland data centre does **not** reach everything directly. This server
-is authorized for an independent public trial; it is not the active production site:
+Unlike the home network (6.1), a server in a mainland data centre does **not** reach everything directly. This is
+the public production service:
 
 - **GitHub is slow and unreliable** (a single request took about 8 s when measured): push code from the workstation
   or the development VM, never `git pull` on the server.
@@ -499,16 +504,15 @@ is authorized for an independent public trial; it is not the active production s
 - **Edge TTS works from there** (measured: `en-US-AriaNeural`, about 2–3 s for the first synthesis of a word, about 13 KB
   per clip, then served from the cache). Edge Neural TTS stays mandatory (7); espeak-ng remains the fallback only.
 - The instance is a lightweight-server plan whose bandwidth peak is a ceiling, not a promise. Traffic is not limited.
-- Public HTTPS is authorized for the trial. SSH access remains key-only (`harden.sh`).
+- Public HTTPS is the production entrance. SSH access remains key-only (`harden.sh`).
 - Backups: the daily database backup lands in a directory on the same machine, so it protects against mistakes, not
-  against losing the machine. Do not overwrite trial data with production data until the owner approves cutover.
+  against losing the machine. The cloud database and backups contain production student data.
 
 ### 6.3 Where the work happens
 
-Development happens on a macOS workstation and on the development VM (6.2.1). Test and rehearse deployment on the
-development VM, then deploy to PVE03 production (6.2) while retaining Tailscale Funnel. The cloud trial is deployed
-separately and its data stays independent (6.4). A change verified only on the workstation or development VM has **not** been
-verified in production — say so.
+Develop and run unit tests on the MacBook; run unit tests and QA on the development VM (6.2.1); perform final
+acceptance on PVE03 (6.2); then deploy to cloud production (6.4). PVE03 retains the cutover page and Tailscale Funnel.
+A change verified only on the workstation, development VM, or PVE03 has **not** been verified in production — say so.
 
 ---
 
