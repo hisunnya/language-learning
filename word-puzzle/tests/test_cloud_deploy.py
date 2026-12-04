@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CLOUD = ROOT / "deploy" / "cloud"
 FAMILY = ROOT / "deploy" / "family"
-SCRIPTS = ("install.sh", "render-nginx.sh", "enable-tls.sh", "harden.sh")  # 加 migrate-data.sh / sync-from-home.sh 另见各自的测试
+SCRIPTS = ("install.sh", "render-nginx.sh", "enable-tls.sh", "harden.sh", "install-rustdesk.sh")  # 迁移脚本另见各自测试
 DOMAIN = "lexica.example.test"
 
 
@@ -299,6 +299,29 @@ class TestRenderNginx(unittest.TestCase):
         self.assertEqual([args[i + 1] for i, arg in enumerate(args) if arg == "-d"],
                          [DOMAIN, "www.example.test", "connect.example.test"])
         self.assertEqual(args[args.index("--cert-name") + 1], DOMAIN)
+
+    def test_rustdesk_is_persistent_and_only_in_its_tls_no_web_vhost(self):
+        (self.etc_dir / "lexica-rustdesk-domain").write_text("connect.example.test\n")
+        (self.etc_dir / "rustdesk-wss.inc").write_text(read("rustdesk-wss.inc"))
+        env = dict(WP_EXTRA_DOMAINS="connect.example.test empty.example.test",
+                   WP_NO_WEB_DOMAINS="connect.example.test empty.example.test")
+        self.assertEqual(self.render(**env).returncode, 0)
+        self.assertNotIn("rustdesk-wss.inc", self.conf())
+        self.add_certificate()
+        self.assertEqual(self.render(**env).returncode, 0)
+        blocks = self.conf().split("\nserver {")
+        for block in blocks:
+            self.assertEqual("rustdesk-wss.inc" in block,
+                             "server_name connect.example.test;" in block)
+        before = self.conf()
+        for invalid in ("", DOMAIN, "missing.example.test", "bad;name"):
+            (self.etc_dir / "lexica-rustdesk-domain").write_text(invalid)
+            self.assertNotEqual(self.render(**env).returncode, 0)
+            self.assertEqual(self.conf(), before)
+        (self.etc_dir / "lexica-rustdesk-domain").write_text("connect.example.test")
+        (self.etc_dir / "rustdesk-wss.inc").unlink()
+        self.assertNotEqual(self.render(**env).returncode, 0)
+        self.assertEqual(self.conf(), before)
 
     def test_the_site_part_comes_from_the_family_config_so_both_stay_in_step(self):
         self.add_certificate()

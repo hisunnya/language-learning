@@ -141,6 +141,9 @@ class TestRealNginx(unittest.TestCase):
             install = tmp / "srv"
             (install / "web").mkdir(parents=True)
             (install / "shared").mkdir()
+            nginx_dir = install / "deploy" / "family" / "nginx"
+            nginx_dir.mkdir(parents=True)
+            shutil.copyfile(FAMILY / "nginx" / "security-headers.inc", nginx_dir / "security-headers.inc")
             (tmp / "proxy.inc").write_text(proxy, encoding="utf-8")
             # 和 install.sh 里一模一样的变换
             lan_proxy = re.sub(r"(?m)^proxy_set_header X-Forwarded-Proto .*$", "proxy_set_header X-Forwarded-Proto http;", proxy)

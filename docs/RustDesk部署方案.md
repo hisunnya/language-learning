@@ -1,11 +1,11 @@
 # RustDesk 入口与部署状态
 
-## 一、最新需求（2026-12-04）
+## 一、需求与验收范围（2026-12-04）
 
 - DNS 不修改。远程连接子域名不发布网页，不再返回词境主页，也不提供网站 API。
 - RustDesk 对公网只使用 TLS 443，不开放 TCP / UDP 21114–21119。
-- 控制端和被控端包括 Windows 11、Windows Server、macOS、Ubuntu；均尚未安装客户端，
-  需选择并实测支持 WSS 的版本，不能仅凭“最新版本”认定兼容。
+- 控制端和被控端包括 Windows 11、Windows Server、macOS、Ubuntu；均尚未安装客户端。
+  主人本次明确选择先完成服务端部署及协议验证，客户端跨网远控随后验收，不能仅凭“最新版本”认定兼容。
 - 主人接受 WSS 模式下远控会话走中继、不能使用常规 TCP / UDP 打洞的取舍。
 - 保留 80 上的 ACME 令牌验证供现有证书续期；其他普通 HTTP / HTTPS 请求返回 204 空响应。
 - 不修改词境主域名、数据库、SSH 或现有安全组规则。
@@ -24,7 +24,8 @@
 4. 使用现有证书，不修改 DNS。
 
 此处的“空响应”指正常 HTTP 请求；不把 HTTP 204 伪称成已经可用的 RustDesk API。
-目前 `/ws/id` 和 `/ws/relay` 同样返回 204，**尚未接入 RustDesk**。
+`/ws/id` 和 `/ws/relay` 已接入 RustDesk：仅 HTTPS 上的 GET WebSocket 升级请求进入后端；
+普通请求及明文 WebSocket 升级仍返回 204。
 
 ### 持久配置
 
@@ -38,7 +39,7 @@
   渲染器明确报错并保留原配置。
 
 `install.sh` 和 `enable-tls.sh` 共用渲染器；本次只更新渲染器与 nginx 入口，
-没有运行整站安装或数据库迁移。未提交或推送代码。
+没有运行整站安装或数据库迁移。
 
 ### 验证
 
@@ -51,7 +52,12 @@
 - `certbot renew --cert-name <证书名> --dry-run` 已通过全部三个域名的模拟续期，
   验证使用测试 CA，未替换正式证书。
 
-## 三、尚未部署：仅 443 的 RustDesk
+## 三、已部署但不可用：仅 443 的 RustDesk
+
+> **2026-12-04 客户端实测发现阻塞：** OSS 1.1.16 不支持通过 WebSocket 注册设备。
+> macOS 客户端虽能建立 WSS，却收到 `NOT_SUPPORT` 并断开，设备未注册；
+> 因此当前部署**不能用于仅 443 的客户端远控**。下面的中继协议测试不包含设备注册，
+> 不能代表完整方案可用。不要以重配客户端或看到 101 / Ready 代替验收。
 
 以前的“开放 21115 / 21116 / 21117”方案已被本次需求取代，**不得据此开放端口**。
 
@@ -60,12 +66,12 @@
 `allow-websocket=Y`；它不能证明所有平台的普通 OSS 客户端都已满足要求。
 没有必要为此发布浏览器网页或 Web 控制台。
 
-拟议链路：
+实际链路：
 
 ```text
 兼容客户端 ── WSS 443 ── TLS 入口
-                         ├── /ws/id    → 本机 hbbs WebSocket
-                         └── /ws/relay → 本机 hbbr WebSocket
+                         ├── /ws/id    → 回环 socket → 隔离网络中的 hbbs
+                         └── /ws/relay → 回环 socket → 隔离网络中的 hbbr
 
 普通浏览器请求 ── HTTP / HTTPS ── 204 空正文
 ACME 验证请求   ── HTTP        ── 验证令牌
@@ -75,18 +81,117 @@ ACME 验证请求   ── HTTP        ── 验证令牌
 自用 RustDesk 中继（hbbs/hbbr，仅 443 WSS），可以启动中继与上述反向代理。
 服务商许可与备案审核是两回事：许可只覆盖远控中继本身，网站对公众开放仍以备案通过为准。
 
-后续实施的必要条件：
+### 3.1 版本与隔离
 
-1. 明确可部署中继与反向代理的目标环境。
-2. 实测每种系统的客户端 WSS 支持、配置方法及服务端版本兼容性。
-3. 核对 hbbs / hbbr 的 Key 参数并强制正确密钥；两端实测错误 Key 和缺失 Key 被拒绝。
-   公钥用于服务器校验，不应把它当作用户账户、访问控制列表或设备端远控密码的替代品。
-4. 服务使用专用系统账号；私钥和数据库位于非 Web 目录，不进 Git，不通过网页分发私钥。
-5. 原生端口及 WebSocket 后端端口不能直接从公网访问；前置入口覆盖来源 IP 转发头。
-6. 设备端启用人工确认或独立强密码，只控制获得授权的设备。
-7. 跨网实际建立中继会话，验证图像、输入、断线重连、正确／错误密钥及稳定性；
-   只看到 TCP 连接成功或 WebSocket 101 不能算远控验收。
-8. 中继按实际带宽设置限额与告警，不假定流量仍主要走 P2P。
+- 使用官方 **RustDesk Server OSS 1.1.16** 的 amd64 二进制，开发 VM 使用同版 arm64。
+  工作站下载官方发布的 zip，再经 SSH 上传；安装器内固定两种架构的 SHA-256，并在写入前校验。
+- [`install-rustdesk.sh`](../word-puzzle/deploy/cloud/install-rustdesk.sh) 安装独立的
+  `rustdesk-hbbs`、`rustdesk-hbbr` 服务，使用无登录权限的 `rustdesk` 系统账号。
+  二进制在 `/opt/rustdesk-server/1.1.16`，数据和密钥在 `/var/lib/rustdesk-server`；
+  数据目录 0700、私钥 0600，均不在 Web 目录。
+- 两服务共享 systemd `PrivateNetwork` 网络命名空间，原生端口只存在于该隔离网络。
+  宿主机仅有 `127.0.0.1:21118`、`127.0.0.1:21119` 两个 socket，
+  由 `systemd-socket-proxyd` 转入隔离网络。没有开放公网原生 TCP/UDP 端口，也未改防火墙。
+- hbbs 会在启动时解析中继域名；它独有的 `/etc/hosts` 挂载把该名称指向同机回环，
+  避免隔离网络没有 DNS 导致上游悄悄丢弃中继地址。系统 hosts、公网 DNS 均不改。
+  健康检查还会核对 hbbs 实际广播的地址，不能只检查进程存在。
+- 两服务均使用 `-k _`（从同一密钥文件读取公钥并强制校验），hbbs 设置 `ALWAYS_USE_RELAY=Y`。
+  密钥检查发生在 hbbs 的会话请求、hbbr 的配对请求，不在 WebSocket 握手阶段；
+  不应把公钥当作用户账号、设备注册访问控制列表或设备端远控密码。
+
+### 3.2 持久 WSS 配置
+
+[`rustdesk-wss.inc`](../word-puzzle/deploy/cloud/rustdesk-wss.inc) 只代理两个精确路径，
+覆盖 `X-Real-IP`、`X-Forwarded-For`，清空客户端的 `Forwarded` 和 `X-Forwarded-Host`。
+不转发网页，不提供 Web 控制台或管理 API。
+
+`/etc/nginx/lexica-rustdesk-domain` 保存唯一启用的域名；
+渲染器验证它属于无网页域名、片段文件存在，有证书才包含片段。
+该持久标记让后续整站部署或重新渲染保留 WSS；错误标记会报错，不覆盖原配置。
+其他无网页域名不会顺带启用中继。
+
+已有证书和无网页入口的服务器，可按以下顺序部署（真实变量从私有记录获取）：
+
+```bash
+# 在工作站从官方 release 下载对应架构的 zip 后，经 scp 上传；不要在云端拉 GitHub。
+# 以下在服务器以 root 执行，先备份 nginx 配置、渲染器及已有 RustDesk 数据。
+RD_DOMAIN="$REMOTE_DOMAIN" RD_TOTAL_MBPS=20 RD_SINGLE_MBPS=10 \
+  bash word-puzzle/deploy/cloud/install-rustdesk.sh /path/to/rustdesk-server-linux-amd64.zip
+WP_DOMAIN="$SITE_DOMAIN" WP_EXTRA_DOMAINS="$ALL_EXTRA_DOMAINS" \
+  bash word-puzzle/deploy/cloud/render-nginx.sh
+python3 word-puzzle/tools/check_rustdesk.py --host "$REMOTE_DOMAIN" \
+  --connect 127.0.0.1 --key-file /var/lib/rustdesk-server/id_ed25519.pub
+```
+
+安装器不运行整站安装、不签证书、不操作网站数据库；已有密钥保留。
+重新运行会重启 RustDesk，正在远控时应先安排维护窗口。
+
+### 3.3 带宽与告警
+
+主人确认服务器峰值为 200 Mbit/s，本次中继限制为**总计 20 Mbit/s、单会话 10 Mbit/s**。
+上游参数使用 1024² bit/s，安装器把十进制 Mbit/s 换算后写入 `/etc/rustdesk/server.env`；
+`LIMIT_SPEED` 也设为单会话限额，避免上游默认降级限速反而高于所设上限。
+这是双向有效载荷的合计上限，不是每个方向各有 10 Mbit/s，也不包含全部 TLS/TCP 开销。
+
+`rustdesk-monitor.timer` 每分钟检查实际广播地址、实际限额及两个 WebSocket 后端；
+隔离回环计数用于估算中继速率，达到总限额 80% 写 warning，检查失败写 error 并退出失败。
+这不是精确计费统计。**告警目前仅写 systemd journal，未配置邮件、短信或其他外部通知渠道。**
+
+```bash
+systemctl status rustdesk-hbbs rustdesk-hbbr rustdesk-monitor.timer
+journalctl -u rustdesk-monitor --since today
+journalctl -u rustdesk-monitor -p warning --since today
+```
+
+10 Mbit/s 不能保证高动态 4K / 32 位色深 / 60 Hz。远控传输的是压缩视频，不是原始像素流；
+静态桌面可能足够，实际画质和帧率仍需用两端编码能力和真实画面测试。
+
+### 3.4 本次验证结果
+
+[`check_rustdesk.py`](../word-puzzle/tools/check_rustdesk.py) 使用 Python 标准库实际发送
+TLS、WebSocket 和 RustDesk protobuf 消息，无新增运行依赖：
+
+- 本机云部署回归测试 35 项通过。
+- 开发 VM 和云端回环均通过 48 项普通 HTTP/HTTPS 空 204 检查，明文升级被拒绝；
+  正确／错误／缺失密钥的会话请求、双向二进制中继及重新配对均通过。
+- 开发 VM 单会话约 9.07 Mbit/s，三会话合计约 19.44 Mbit/s；
+  云端回环分别约 9.29 和 19.95 Mbit/s，均未超过限额。
+- 工作站经公网 443 重复通过协议验证，不仅是得到 WebSocket 101。
+  伪造来源头没有进入 hbbs/hbbr 日志，记录的是 nginx 看到的实际连接来源。
+- 工作站直连公网 TCP 21114–21119 全部不可达；宿主机无原生 TCP/UDP 监听，
+  WebSocket 后端仅回环可达。
+- 开发 VM 实测服务重启后命名空间及配对恢复；云端服务与监控已启用开机启动，
+  重新运行 nginx 渲染器后 WSS 仍可用。没有为验收重启云服务器。
+- VM 实际中继流量触发 80% warning（估算 18.72 Mbit/s）。
+- 云端 HTTP/HTTPS 的 ACME 令牌检查通过。主站及 www 仍为 200，
+  受保护 `/word-puzzle/api/banks` 匿名为 401；
+  `/word-puzzle/api/auth/me` 按现有设计是 200、`user: null`，不是保护失效。
+- 网站后端 PID 和启动时间未变，原网站回环 nginx 配置及 SSH 配置校验和未变；
+  没有打开、复制或修改网站数据库。
+
+### 3.5 后续客户端验收
+
+macOS 已安装 1.5.3，配置 WSS 并实测设备注册失败；Windows 设备也未在云端 ID 库注册。
+此前服务端协议测试遗漏真实设备注册。没有通过远程图像、键鼠输入、4K/60Hz 或四种系统兼容性验收。
+官方客户端 1.5.3 的源码含 `allow-websocket=Y`，其域名模式根据 `api-server` 是否以
+`https` 开头选择 WSS；因此不能只填 ID 域名便断言会使用 TLS。
+候选配置为：ID 服务器填远控域名、Relay 填同域名、公钥从服务器公钥文件取得，
+启用 `allow-websocket=Y`，API 地址填 `https://<远控域名>` 以选择 WSS。
+这里的 API 地址仅用于客户端传输选择，本 OSS 入口没有账户 API，不能用于官网登录。
+这些只是后续实测起点，不是已验证的各平台操作步骤。
+
+后续必须在 Windows 11、Windows Server、macOS、Ubuntu 实机确认设置生效，
+跨网建立真实远控会话，验证图像、输入、断线重连、错误密钥、稳定性与资源占用。
+被控端启用人工确认或独立强密码，只控制明确授权的设备。
+
+OSS 1.1.16 的 `handle_tcp` 对 `RegisterPk` 返回 `NOT_SUPPORT`，设备发现及控制消息
+还依赖 UDP 路由；只删除这一拒绝分支并不足以实现 WSS。若研究免费修复，须同时设计
+注册、保活、断线清理、同一来源多设备的路由及中继协商，保留原有身份冲突校验，
+并在开发 VM 完成真实客户端跨网验收和安全审查后才考虑生产部署。
+上游源码采用 AGPL-3.0，修改并通过网络提供服务时须核对对应源码提供义务。
+上游曾有 [WebSocket 注册与可达性方案](https://github.com/rustdesk/rustdesk-server/pull/657)，
+未合并，维护者关闭时说明这属于 Pro 功能；其中使用来源 IP 与端口 0 识别连接，
+同一公网 IP 下多个设备和连接生命周期仍需独立核验，不能直接当作已验证修复部署。
 
 ## 四、证书与回滚
 
@@ -94,7 +199,13 @@ ACME 验证请求   ── HTTP        ── 验证令牌
 - 本次变更前已备份 nginx 配置、代理头配置和被替换的渲染器；真实备份位置放在私有部署记录。
 - 若恢复到变更前：恢复备份中的渲染器与 nginx 配置，移除本次新增的无网页域名配置文件，
   执行 `nginx -t` 成功后重载。这样会重新显示原主页，须由主人明确决定，不能自动用于日常部署。
-- 未修改数据库，也未部署 RustDesk 服务，因此本次回滚不涉及数据库、密钥或 RustDesk 服务。
+- **本次 RustDesk 回滚不恢复网页**：停止并禁用 `rustdesk-monitor.timer`、
+  `rustdesk-ws@.socket` 模板的 21118、21119 实例、对应代理服务、
+  `rustdesk-hbbr` 和 `rustdesk-hbbs`，移除 `/etc/nginx/lexica-rustdesk-domain`，
+  保留 `/etc/nginx/lexica-no-web-domains`，用现有变量重新渲染、`nginx -t` 后重载。
+  两个 WSS 路径恢复为空 204。数据和密钥目录保留，避免将来重装丢失服务器身份。
+- 如需回退本次渲染器本身，使用此次备份的两份渲染器和 nginx 配置（具体位置在私有记录）。
+  不要拿更早的“恢复主页”备份代替。无需恢复或迁移网站数据库。
 
 ## 五、资料
 

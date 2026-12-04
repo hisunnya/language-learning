@@ -483,6 +483,9 @@ class TestRealNginxHeaders(unittest.TestCase):
             install = tmp / "srv"
             (install / "web").mkdir(parents=True)
             (install / "shared").mkdir()
+            nginx_dir = install / "deploy" / "family" / "nginx"
+            nginx_dir.mkdir(parents=True)
+            shutil.copyfile(FAMILY / "nginx" / "security-headers.inc", nginx_dir / "security-headers.inc")
             inc = tmp / "proxy.inc"
             inc.write_text((FAMILY / "nginx" / "proxy.inc").read_text(encoding="utf-8"), encoding="utf-8")
             conf = (conf_text.replace("@INSTALL_DIR@", str(install)).replace("@PORT@", str(backend.server_address[1]))

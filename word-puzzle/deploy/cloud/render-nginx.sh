@@ -60,6 +60,18 @@ if [[ -n "${NO_WEB_DOMAINS//[[:space:]]/}" ]]; then
     DOMAINS=("${WEB_NAMES[@]}")
   done
 fi
+RUSTDESK_DOMAIN=""
+if [[ -f "$ETC_DIR/lexica-rustdesk-domain" ]]; then
+  RUSTDESK_DOMAIN="$(cat "$ETC_DIR/lexica-rustdesk-domain")"
+  [[ "$RUSTDESK_DOMAIN" =~ $DOMAIN_PATTERN ]] || die "RustDesk 域名格式无效"
+  [[ "${#NO_WEB_NAMES[@]}" -gt 0 ]] || die "RustDesk 域名必须是持久无网页入口"
+  found=0
+  for name in "${NO_WEB_NAMES[@]}"; do
+    [[ "$name" != "$RUSTDESK_DOMAIN" ]] || found=1
+  done
+  [[ "$found" -eq 1 ]] || die "RustDesk 域名必须是持久无网页入口"
+  [[ -s "$ETC_DIR/rustdesk-wss.inc" ]] || die "缺少 RustDesk WSS 配置"
+fi
 [[ -f "$FAMILY_CONF" && -f "$FAMILY_PROXY" ]] || die "找不到 family 的 nginx 配置：先运行 deploy/cloud/install.sh"
 
 install -d "$WEBROOT" "$CONF_DIR"
@@ -106,6 +118,7 @@ trap 'rm -f "$TMP"' EXIT
   echo "    }"
   echo "}"
   if [[ "${#NO_WEB_NAMES[@]}" -gt 0 ]]; then
+  for name in "${NO_WEB_NAMES[@]}"; do
     echo
     echo "# 独立协议入口：只保留 ACME 令牌验证，不提供页面、静态资源或网站 API。"
     echo "server {"
@@ -116,7 +129,10 @@ trap 'rm -f "$TMP"' EXIT
       echo "    ssl_certificate_key $LIVE_DIR/privkey.pem;"
       echo "    ssl_protocols TLSv1.2 TLSv1.3;"
     fi
-    echo "    server_name ${NO_WEB_NAMES[*]};"
+    echo "    server_name $name;"
+    if [[ "$have_cert" -eq 1 && "$name" == "$RUSTDESK_DOMAIN" ]]; then
+      echo "    include $ETC_DIR/rustdesk-wss.inc;"
+    fi
     echo "    location ^~ /.well-known/acme-challenge/ {"
     echo "        root $WEBROOT;"
     echo "        default_type text/plain;"
@@ -127,6 +143,7 @@ trap 'rm -f "$TMP"' EXIT
     echo "        return 204;"
     echo "    }"
     echo "}"
+  done
   fi
   if [[ "$have_cert" -eq 1 ]]; then
     echo

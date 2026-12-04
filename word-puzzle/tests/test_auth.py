@@ -475,15 +475,15 @@ class TestHttpAuth(HttpCase):
     def test_write_origin_checks_scheme_host_port_and_proxy_trust(self):
         no = self.make_student()
         body = {"student_no": no, "password": "Init2026"}
-        proxy = {"Host": "app.example", "X-Forwarded-Host": "app.example", "X-Forwarded-Proto": "https"}
-        for origin in ("http://app.example", "https://app.example:444", "null",
-                       "https://app.example:bad", "https://user@app.example", "https://app.example/?x=1"):
+        proxy = {"Host": "example.com", "X-Forwarded-Host": "example.com", "X-Forwarded-Proto": "https"}
+        for origin in ("http://example.com", "https://example.com:444", "null",
+                       "https://example.com:bad", "https://user@example.com", "https://example.com/?x=1"):
             c = Client(self.port)
             self.assertEqual(c.json("POST", "/api/auth/login", body, headers=dict(proxy, Origin=origin))[0], 403, origin)
             self.assertEqual(c.cookie, "")
         c = Client(self.port)
         self.assertEqual(c.json("POST", "/api/auth/login", body,
-                               headers=dict(proxy, Origin="https://APP.EXAMPLE:443"))[0], 200)
+                               headers=dict(proxy, Origin="https://EXAMPLE.COM:443"))[0], 200)
         self.assertEqual(c.json("GET", "/api/auth/me")[1]["user"]["student_no"], no)
         with mock.patch.object(self.app.Handler, "_peer", return_value="198.51.100.23"):
             forged = dict(proxy, Origin="https://evil.example")
