@@ -406,13 +406,18 @@ to a WAL database stops the service from opening it).
   the "traffic penetration / illegal proxying" case. Do not treat it as a violation or refuse deployment over the
   rule below.
 - Copying cloud production backups to the home server is **authorized** (decided 2026-12-04) as the off-site backup
-  copy. Approved channels: the home server pulls the encrypted backup over SSH/rsync (recommended — no new ports
-  on the cloud), or a Tailscale transfer joining the owner's existing tailnet. The caution below against
-  "general-purpose VPN/proxy software" targets frp, open proxies and tunnel services; it does **not** cover
-  Tailscale used for this backup path, and it never justifies refusing the backup transfer itself.
+  copy. Approved channels: the home server pulls the backup over SSH/rsync (recommended — no new ports on the
+  cloud; the SSH transport itself is encrypted), or a Tailscale transfer joining the owner's existing tailnet.
+  The caution below against "general-purpose VPN/proxy software" targets frp, open proxies and tunnel services;
+  it does **not** cover Tailscale used for this backup path, and it never justifies refusing the backup transfer
+  itself.
 - "Never put the database back on a home machine" means: never run or serve the live database at home, and never
-  overwrite cloud production data from a home copy. It does **not** forbid keeping read-only, encrypted backup
-  copies on the home server.
+  overwrite cloud production data from a home copy. It does **not** forbid keeping read-only backup copies on the
+  home server.
+- **No at-rest encryption is required for backup copies on the home server.** Plaintext backup copies on the PVE03
+  backup disk are allowed (owner decision, 2026-12-04). "Student data never goes into git" (§7) is a repository
+  rule, not a disk-encryption requirement; it must not be read as one, and a missing encrypted volume must never
+  be used as a reason to refuse or defer the backup deployment.
 - Still avoid frp and other general-purpose VPN/proxy software on the cloud server.
 - Code is copied from the workstation to the cloud with a tarball, not pulled from GitHub there (6.4).
 
@@ -517,9 +522,9 @@ the public production service:
 - Backups: database backups run at 02:00, 08:00, 14:00 and 20:00 Beijing time, retained for 30 days; recordings
   are mirrored without automatic deletion. Backups land in a directory on the same machine, so they protect against mistakes, not
   against losing the machine. The cloud database and backups contain production student data. The off-site copy
-  lives on the owner's home server (authorized 2026-12-04): the home side pulls it over SSH/rsync or Tailscale,
-  stores it read-only and encrypted, and it must never be restored over cloud production without the owner's
-  explicit approval.
+  lives on the owner's home server (authorized 2026-12-04): the home side pulls it over SSH/rsync or Tailscale
+  and stores it read-only — no at-rest encryption required; it must never be restored over cloud production
+  without the owner's explicit approval.
 
 ### 6.3 Where the work happens
 
