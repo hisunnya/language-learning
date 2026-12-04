@@ -1,10 +1,422 @@
 {
   "stages": [
+    { "id": "primary", "zh": "小学", "en": "Primary school" },
     { "id": "junior", "zh": "初中", "en": "Middle school" },
     { "id": "high", "zh": "高中", "en": "High school" },
     { "id": "university", "zh": "大学", "en": "University" }
   ],
   "topics": [
+    {
+      "id": "p-addsub",
+      "stage": "primary",
+      "chapter": { "zh": "一年级上册 · 数与加减法", "en": "Grade 1 · Numbers, addition and subtraction" },
+      "title": { "zh": "加减法与整数四则运算", "en": "Addition, subtraction and the four operations" },
+      "formula": { "zh": "a + b，a − b，a × b，a ÷ b", "en": "a + b, a − b, a × b, a ÷ b" },
+      "family": "primaryOperation",
+      "sliders": ["a", "b", "c"],
+      "values": { "a": 3, "b": 4, "c": 5 },
+      "summary": {
+        "zh": "把整数摆成小方格，用面积模型看清两个数相乘到底得到多少。",
+        "en": "Lay the integers out as unit squares and use an area model to see what multiplying two numbers really gives."
+      },
+      "keyPoints": [
+        { "zh": "加法是合起来，减法是去掉其中一部分。", "en": "Addition puts together, subtraction takes a part away." },
+        { "zh": "乘法是几个相同加数的和：3 × 4 就是四个 3 相加。", "en": "Multiplication adds equal groups: 3 × 4 is four threes." },
+        { "zh": "除法是平均分：12 ÷ 3 表示把 12 平均分成 3 份，每份 4。", "en": "Division shares equally: 12 ÷ 3 splits 12 into three equal parts of 4." },
+        { "zh": "算之前先估一估结果大约是多少，能少犯很多错。", "en": "Estimate the size of the answer first; it catches most mistakes." }
+      ],
+      "extraFacts": [
+        { "label": { "zh": "运算符号", "en": "Operation signs" }, "value": { "zh": "＋ − × ÷", "en": "＋ − × ÷" } },
+        { "label": { "zh": "小学阶段的数", "en": "Numbers at this stage" }, "value": { "zh": "正整数和 0，以及它们的和与差", "en": "Positive whole numbers and 0, plus their sums and differences" } }
+      ]
+    },
+    {
+      "id": "p-multiply",
+      "stage": "primary",
+      "chapter": { "zh": "二年级 · 乘法的意义", "en": "Grade 2 · What multiplication means" },
+      "title": { "zh": "乘法的意义（相同加数相加）", "en": "What multiplication means (adding equal groups)" },
+      "formula": { "zh": "a × b = a + a + …（b 个 a）", "en": "a × b = a + a + … (b copies of a)" },
+      "family": "primaryOperation",
+      "sliders": ["a", "b", "c"],
+      "values": { "a": 4, "b": 3, "c": 6 },
+      "summary": {
+        "zh": "把两个长方形拼在一起，看乘法怎样把重复的加法变简单。",
+        "en": "Put two rectangles side by side and watch multiplication turn repeated addition into one step."
+      },
+      "keyPoints": [
+        { "zh": "因数 × 因数 = 积，读作「几乘几等于几」。", "en": "factor × factor = product, read as 'times'." },
+        { "zh": "乘法口诀表就是把所有小九九背下来。", "en": "The multiplication table is all the small products memorised." },
+        { "zh": "交换两个因数的位置，积不变（乘法交换律）。", "en": "Swapping the factors leaves the product unchanged (commutative law)." },
+        { "zh": "0 乘任何数都得 0；1 乘任何数都得它本身。", "en": "0 times anything is 0; 1 times anything is that number." }
+      ],
+      "extraFacts": [
+        { "label": { "zh": "图上的两个长方形", "en": "The two rectangles" }, "value": { "zh": "左边一块表示第一个因数乘第三个因数，右边一块表示第二个因数乘第三个因数", "en": "the left block is the first factor times the third, the right block the second factor times the third" } }
+      ]
+    },
+    {
+      "id": "p-divide",
+      "stage": "primary",
+      "chapter": { "zh": "二年级 · 除法的意义", "en": "Grade 2 · What division means" },
+      "title": { "zh": "除法的意义（平均分与包含除）", "en": "What division means (sharing and grouping)" },
+      "formula": { "zh": "a ÷ b = 商，a = 商 × b + 余数", "en": "a ÷ b = quotient, a = quotient × b + remainder" },
+      "family": "primaryFraction",
+      "sliders": ["num", "den"],
+      "values": { "num": 3, "den": 4 },
+      "summary": {
+        "zh": "把一条线段平均分成若干份，每份的长度就是除法的商。",
+        "en": "Split a bar into equal parts; the length of one part is the quotient."
+      },
+      "keyPoints": [
+        { "zh": "平均分：每份分得同样多，才叫平均分。", "en": "Sharing equally means every part is the same size." },
+        { "zh": "除法和乘法互为逆运算：商 × 除数 = 被除数。", "en": "Division undoes multiplication: quotient × divisor = dividend." },
+        { "zh": "有余数时，余数一定要比除数小。", "en": "With a remainder, the remainder is always smaller than the divisor." },
+        { "zh": "分数 a/b 就是 a ÷ b 的结果。", "en": "The fraction a/b is the result of a ÷ b." }
+      ],
+      "extraFacts": [
+        { "label": { "zh": "被除数", "en": "Dividend" }, "value": { "zh": "要分的总数", "en": "the total being shared" } },
+        { "label": { "zh": "除数", "en": "Divisor" }, "value": { "zh": "平均分成几份", "en": "how many equal parts" } },
+        { "label": { "zh": "商", "en": "Quotient" }, "value": { "zh": "每一份是多少", "en": "how much is in each part" } }
+      ]
+    },
+    {
+      "id": "p-laws",
+      "stage": "primary",
+      "chapter": { "zh": "四年级 · 运算律与简便计算", "en": "Grade 4 · Operation laws and quick calculation" },
+      "title": { "zh": "运算律与简便计算", "en": "Operation laws and quick calculation" },
+      "formula": { "zh": "(a + b) × c = a × c + b × c", "en": "(a + b) × c = a × c + b × c" },
+      "family": "primaryOperation",
+      "sliders": ["a", "b", "c"],
+      "values": { "a": 3, "b": 4, "c": 5 },
+      "summary": {
+        "zh": "用面积模型证明：两个长方形拼起来，和先拼后算的结果一样。",
+        "en": "Use the area model to show that joining two rectangles gives the same total either way round."
+      },
+      "keyPoints": [
+        { "zh": "加法交换律：a + b = b + a。", "en": "Commutative law of addition: a + b = b + a." },
+        { "zh": "加法结合律：(a + b) + c = a + (b + c)。", "en": "Associative law of addition: (a + b) + c = a + (b + c)." },
+        { "zh": "乘法交换律：a × b = b × a。", "en": "Commutative law of multiplication: a × b = b × a." },
+        { "zh": "乘法结合律：(a × b) × c = a × (b × c)。", "en": "Associative law of multiplication: (a × b) × c = a × (b × c)." },
+        { "zh": "乘法分配律：(a + b) × c = a × c + b × c。", "en": "Distributive law: (a + b) × c = a × c + b × c." }
+      ],
+      "extraFacts": [
+        { "label": { "zh": "简便计算的思路", "en": "How to work faster" }, "value": { "zh": "先看能不能凑整，再看能不能拆出一个熟悉的数", "en": "look for round numbers first, then for a factor you know well" } },
+        { "label": { "zh": "减法的性质", "en": "Property of subtraction" }, "value": { "zh": "a − b − c = a − (b + c)", "en": "a − b − c = a − (b + c)" } }
+      ]
+    },
+    {
+      "id": "p-fraction",
+      "stage": "primary",
+      "chapter": { "zh": "三年级上册 · 分数与分数条", "en": "Grade 3 · Fractions and fraction bars" },
+      "title": { "zh": "分数与分数条", "en": "Fractions and fraction bars" },
+      "formula": { "zh": "a/b = a ÷ b", "en": "a/b = a ÷ b" },
+      "family": "primaryFraction",
+      "sliders": ["num", "den"],
+      "values": { "num": 3, "den": 4 },
+      "summary": {
+        "zh": "把整体平均分成同样多的份，取其中几份，就是一个分数。",
+        "en": "Split a whole into equal parts and take some of them: that is a fraction."
+      },
+      "keyPoints": [
+        { "zh": "分母表示平均分成几份，分子表示取了几份。", "en": "The denominator says into how many parts, the numerator how many are taken." },
+        { "zh": "分数一定要「平均分」，否则不是分数。", "en": "The parts must be equal, otherwise it is not a fraction." },
+        { "zh": "分子比分母大，分数就大于 1；分子等于分母，正好是 1。", "en": "A numerator larger than the denominator gives a fraction above 1; equal gives exactly 1." },
+        { "zh": "分数化小数：分子 ÷ 分母。", "en": "Fraction to decimal: divide the numerator by the denominator." }
+      ],
+      "extraFacts": [
+        { "label": { "zh": "单位「1」", "en": "The unit one" }, "value": { "zh": "被平均分的那个整体", "en": "the whole that was shared" } },
+        { "label": { "zh": "真分数与假分数", "en": "Proper and improper fractions" }, "value": { "zh": "分子小于分母是真分数，不小于分母是假分数", "en": "numerator below the denominator gives a proper fraction, at or above it an improper one" } }
+      ]
+    },
+    {
+      "id": "p-decimal",
+      "stage": "primary",
+      "chapter": { "zh": "五年级 · 小数与数位", "en": "Grade 5 · Decimals and place value" },
+      "title": { "zh": "小数与数位（十分位、百分位）", "en": "Decimals and place value (tenths, hundredths)" },
+      "formula": { "zh": "0.1 = 1/10，0.01 = 1/100", "en": "0.1 = 1/10, 0.01 = 1/100" },
+      "family": "primaryDecimal",
+      "sliders": ["x"],
+      "values": { "x": 3.6 },
+      "summary": {
+        "zh": "把小数放在数轴上看，百分位就是再往右分十份。",
+        "en": "Put the decimal on a number line: the hundredths place is ten more steps to the right."
+      },
+      "keyPoints": [
+        { "zh": "小数点右边第一个数位是十分位，第二个是百分位。", "en": "The first digit after the point is the tenths, the second the hundredths." },
+        { "zh": "十分位上的 6 表示 6 个 0.1，也就是 0.6。", "en": "A 6 in the tenths place means six tenths, that is 0.6." },
+        { "zh": "小数末尾添 0 大小不变，去掉 0 大小也不变。", "en": "Adding or removing trailing zeros does not change a decimal's value." },
+        { "zh": "把小数扩大 10 倍，小数点向右移一位。", "en": "Multiplying a decimal by 10 moves the point one place right." }
+      ],
+      "extraFacts": [
+        { "label": { "zh": "小数与分数", "en": "Decimals and fractions" }, "value": { "zh": "3.6 = 36/10 = 18/5", "en": "3.6 = 36/10 = 18/5" } },
+        { "label": { "zh": "数位顺序", "en": "Order of places" }, "value": { "zh": "个位 · 十分位 · 百分位 · 千分位", "en": "ones · tenths · hundredths · thousandths" } }
+      ]
+    },
+    {
+      "id": "p-percent",
+      "stage": "primary",
+      "chapter": { "zh": "六年级 · 百分数", "en": "Grade 6 · Percentages" },
+      "title": { "zh": "百分数（求一个数的百分之几）", "en": "Percentages (finding a percentage of a number)" },
+      "formula": { "zh": "部分量 = 总量 × 百分之几", "en": "part = whole × percentage" },
+      "family": "primaryPercent",
+      "sliders": ["p", "base"],
+      "values": { "p": 25, "base": 200 },
+      "summary": {
+        "zh": "百分数表示把整体平均分成 100 份，取其中几份。",
+        "en": "A percentage says how many parts out of a hundred equal parts are taken."
+      },
+      "keyPoints": [
+        { "zh": "25% = 25/100 = 0.25 = 1/4。", "en": "25% = 25/100 = 0.25 = 1/4." },
+        { "zh": "求一个数的百分之几，用乘法：200 × 25% = 50。", "en": "To find a percentage of a number, multiply: 200 × 25% = 50." },
+        { "zh": "「比……多百分之几」和「是……的百分之几」问的不是一回事。", "en": "'What percent more than' and 'what percent of' ask different questions." },
+        { "zh": "百分数只表示倍比关系，后面不能带单位名称。", "en": "A percentage states a ratio only, so no unit name follows it." }
+      ],
+      "extraFacts": [
+        { "label": { "zh": "常见百分数", "en": "Common percentages" }, "value": { "zh": "50% 是一半，25% 是四分之一，10% 是十分之一", "en": "50% is a half, 25% a quarter, 10% a tenth" } },
+        { "label": { "zh": "折扣", "en": "Discounts" }, "value": { "zh": "八折就是原价的 80%", "en": "20% off means paying 80% of the price" } }
+      ]
+    },
+    {
+      "id": "p-ratio",
+      "stage": "primary",
+      "chapter": { "zh": "六年级 · 比和比例", "en": "Grade 6 · Ratios and proportion" },
+      "title": { "zh": "比和比例", "en": "Ratios and proportion" },
+      "formula": { "zh": "a : b = a/b", "en": "a : b = a/b" },
+      "family": "primaryRatio",
+      "sliders": ["a", "b", "k"],
+      "values": { "a": 3, "b": 4, "k": 2 },
+      "summary": {
+        "zh": "两个数同时放大同样的倍数，比值不变——这就是比的基本性质。",
+        "en": "Scale both numbers by the same factor and the ratio stays: that is the basic property of a ratio."
+      },
+      "keyPoints": [
+        { "zh": "比的前项和后项都不能是 0。", "en": "Neither term of a ratio may be 0." },
+        { "zh": "比的前项和后项同时乘或除以同一个不为 0 的数，比值不变。", "en": "Multiplying or dividing both terms by the same non-zero number keeps the ratio." },
+        { "zh": "比与除法、分数是一回事：a : b = a ÷ b = a/b。", "en": "A ratio, a division and a fraction are the same thing: a : b = a ÷ b = a/b." },
+        { "zh": "在比例 a : b = c : d 中，外项之积等于内项之积。", "en": "In a proportion a : b = c : d the products of the outer and inner terms are equal." }
+      ],
+      "extraFacts": [
+        { "label": { "zh": "最简整数比", "en": "Simplest integer ratio" }, "value": { "zh": "把前项后项同时除以它们的最大公因数", "en": "divide both terms by their greatest common divisor" } },
+        { "label": { "zh": "图上的四根条", "en": "The four bars" }, "value": { "zh": "右边两根是左边两根同时放大 k 倍", "en": "the two bars on the right are the two on the left scaled by k" } }
+      ]
+    },
+    {
+      "id": "p-rect",
+      "stage": "primary",
+      "chapter": { "zh": "三年级下册 · 长方形与正方形的面积", "en": "Grade 3 · Area of rectangles and squares" },
+      "title": { "zh": "长方形的面积与周长", "en": "Area and perimeter of a rectangle" },
+      "formula": { "zh": "S = 长 × 宽，C = (长 + 宽) × 2", "en": "S = length × width, C = (length + width) × 2" },
+      "family": "primaryRectangle",
+      "sliders": ["w", "h"],
+      "values": { "w": 6, "h": 4 },
+      "summary": {
+        "zh": "数一数方格：面积是里面有多少个单位正方形，周长是四条边一共多长。",
+        "en": "Count the squares: the area is how many unit squares fit inside, the perimeter how long the border is."
+      },
+      "keyPoints": [
+        { "zh": "面积单位是平方单位，周长单位是长度单位。", "en": "Area is measured in square units, perimeter in length units." },
+        { "zh": "长和宽都扩大到原来的 2 倍，面积就变成 4 倍。", "en": "Doubling both sides multiplies the area by 4." },
+        { "zh": "周长相同的长方形，面积不一定相同。", "en": "Rectangles with the same perimeter can have different areas." },
+        { "zh": "正方形是长和宽相等的长方形。", "en": "A square is a rectangle whose sides are all equal." }
+      ],
+      "extraFacts": [
+        { "label": { "zh": "图上的方格", "en": "The grid" }, "value": { "zh": "每一条细线之间是 1 个单位正方形", "en": "each small square is one unit square" } },
+        { "label": { "zh": "常见面积单位", "en": "Common area units" }, "value": { "zh": "平方厘米 · 平方分米 · 平方米", "en": "cm² · dm² · m²" } }
+      ]
+    },
+    {
+      "id": "p-square",
+      "stage": "primary",
+      "chapter": { "zh": "三年级下册 · 长方形与正方形的面积", "en": "Grade 3 · Area of rectangles and squares" },
+      "title": { "zh": "正方形的面积与周长", "en": "Area and perimeter of a square" },
+      "formula": { "zh": "S = 边长²，C = 边长 × 4", "en": "S = side², C = side × 4" },
+      "family": "primarySquare",
+      "sliders": ["s"],
+      "values": { "s": 5 },
+      "summary": {
+        "zh": "四条边一样长的长方形，面积就是边长的平方。",
+        "en": "In a rectangle with four equal sides the area is the side length squared."
+      },
+      "keyPoints": [
+        { "zh": "边长 1 厘米的正方形，面积是 1 平方厘米。", "en": "A square of side 1 cm has area 1 cm²." },
+        { "zh": "边长扩大到 3 倍，面积变成 9 倍。", "en": "Tripling the side multiplies the area by 9." },
+        { "zh": "周长是边长的 4 倍，面积是边长的平方。", "en": "The perimeter is four times the side, the area its square." },
+        { "zh": "正方形的对角线约是边长的 1.41 倍。", "en": "The diagonal of a square is about 1.41 times its side." }
+      ],
+      "extraFacts": [
+        { "label": { "zh": "单位换算", "en": "Unit conversion" }, "value": { "zh": "1 平方米 = 100 平方分米 = 10000 平方厘米", "en": "1 m² = 100 dm² = 10000 cm²" } },
+        { "label": { "zh": "周长与面积的关系", "en": "Perimeter and area" }, "value": { "zh": "周长一样时，正方形的面积最大", "en": "among rectangles with the same perimeter, the square has the largest area" } }
+      ]
+    },
+    {
+      "id": "p-triangle",
+      "stage": "primary",
+      "chapter": { "zh": "五年级 · 三角形的面积", "en": "Grade 5 · Area of a triangle" },
+      "title": { "zh": "三角形的面积", "en": "Area of a triangle" },
+      "formula": { "zh": "S = 底 × 高 ÷ 2", "en": "S = base × height ÷ 2" },
+      "family": "primaryTriangleArea",
+      "sliders": ["base", "height"],
+      "values": { "base": 8, "height": 5 },
+      "summary": {
+        "zh": "两个完全一样的三角形能拼成一个长方形，所以面积要除以 2。",
+        "en": "Two identical triangles make one rectangle, so the area is halved."
+      },
+      "keyPoints": [
+        { "zh": "平行四边形的面积是底 × 高，三角形是它的一半。", "en": "A parallelogram has area base × height, a triangle half of that." },
+        { "zh": "高必须是底边上的高，也就是垂直的那一条。", "en": "The height is the perpendicular one drawn to the base." },
+        { "zh": "底和高必须互相对应，不能随便选。", "en": "Base and height must match each other." },
+        { "zh": "等底等高的三角形面积相等。", "en": "Triangles with the same base and height have the same area." }
+      ],
+      "extraFacts": [
+        { "label": { "zh": "虚线长方形", "en": "The dashed rectangle" }, "value": { "zh": "它就是两个三角形拼成的那个长方形", "en": "it is the rectangle the two triangles make" } },
+        { "label": { "zh": "常见的底高组合", "en": "Familiar base-height pairs" }, "value": { "zh": "底 4 高 3 → 面积 6", "en": "base 4, height 3 → area 6" } }
+      ]
+    },
+    {
+      "id": "p-parallelogram",
+      "stage": "primary",
+      "chapter": { "zh": "四年级 · 平行四边形与梯形", "en": "Grade 4 · Parallelograms and trapeziums" },
+      "title": { "zh": "平行四边形的面积", "en": "Area of a parallelogram" },
+      "formula": { "zh": "S = 底 × 高", "en": "S = base × height" },
+      "family": "primaryParallelogram",
+      "sliders": ["base", "height", "shear"],
+      "values": { "base": 6, "height": 4, "shear": 2 },
+      "summary": {
+        "zh": "把倾斜的那块三角形剪下来平移，就变成了底乘高的长方形。",
+        "en": "Cut the slanting triangle off and slide it across: the parallelogram becomes a base × height rectangle."
+      },
+      "keyPoints": [
+        { "zh": "平行四边形的面积等于底乘高。", "en": "The area of a parallelogram is base × height." },
+        { "zh": "高是两条平行边之间的垂直距离。", "en": "The height is the perpendicular distance between the parallel sides." },
+        { "zh": "倾斜得再厉害，面积也不变——底和高没变。", "en": "However much it leans, the area stays: base and height did not change." },
+        { "zh": "同底等高的平行四边形面积相等。", "en": "Parallelograms with the same base and height have the same area." }
+      ],
+      "extraFacts": [
+        { "label": { "zh": "常见的高", "en": "The usual height" }, "value": { "zh": "从一条底边向对边画垂线", "en": "draw a perpendicular from one base to the opposite side" } },
+        { "label": { "zh": "长方形的特例", "en": "A special case" }, "value": { "zh": "长方形是四个角都是直角的平行四边形", "en": "a rectangle is a parallelogram with four right angles" } }
+      ]
+    },
+    {
+      "id": "p-trapezoid",
+      "stage": "primary",
+      "chapter": { "zh": "四年级 · 平行四边形与梯形", "en": "Grade 4 · Parallelograms and trapeziums" },
+      "title": { "zh": "梯形的面积", "en": "Area of a trapezium" },
+      "formula": { "zh": "S = (上底 + 下底) × 高 ÷ 2", "en": "S = (top base + bottom base) × height ÷ 2" },
+      "family": "primaryTrapezoid",
+      "sliders": ["a", "b", "h"],
+      "values": { "a": 4, "b": 8, "h": 5 },
+      "summary": {
+        "zh": "两个完全一样的梯形能拼成一个平行四边形，底变成上底加下底。",
+        "en": "Two identical trapeziums make one parallelogram whose base is the sum of the two bases."
+      },
+      "keyPoints": [
+        { "zh": "只有一组对边平行的四边形叫梯形。", "en": "A quadrilateral with just one pair of parallel sides is a trapezium." },
+        { "zh": "面积 = (上底 + 下底) × 高 ÷ 2。", "en": "Area = (top base + bottom base) × height ÷ 2." },
+        { "zh": "上底和下底是那两条平行的边。", "en": "The top and bottom bases are the parallel sides." },
+        { "zh": "等高时，上底加下底相等的两个梯形面积相等。", "en": "With equal heights, trapeziums whose bases add up equally have equal areas." }
+      ],
+      "extraFacts": [
+        { "label": { "zh": "上底与下底", "en": "The two bases" }, "value": { "zh": "上面的那条和下面的那条", "en": "the upper side and the lower side" } },
+        { "label": { "zh": "拼成的平行四边形", "en": "The parallelogram made" }, "value": { "zh": "底是上底加下底，高不变", "en": "its base is the sum of the bases and the height is unchanged" } }
+      ]
+    },
+    {
+      "id": "p-circle",
+      "stage": "primary",
+      "chapter": { "zh": "六年级 · 圆的周长与面积", "en": "Grade 6 · Circumference and area of a circle" },
+      "title": { "zh": "圆的周长与面积", "en": "Circumference and area of a circle" },
+      "formula": { "zh": "C = 2πr，S = πr²", "en": "C = 2πr, S = πr²" },
+      "family": "primaryCircle",
+      "sliders": ["r"],
+      "values": { "r": 3 },
+      "summary": {
+        "zh": "把圆包在正方形里比一比，就知道圆的面积比正方形少多少。",
+        "en": "Fit the circle inside a square to see how much smaller its area is."
+      },
+      "keyPoints": [
+        { "zh": "直径 d = 2r，周长 C = πd = 2πr。", "en": "The diameter d = 2r, and the circumference C = πd = 2πr." },
+        { "zh": "面积 S = πr²，圆心面积大约是正方形面积的四分之三。", "en": "The area S = πr², roughly three quarters of the surrounding square." },
+        { "zh": "π ≈ 3.14，是圆周长与直径的比值。", "en": "π ≈ 3.14 is the ratio of circumference to diameter." },
+        { "zh": "半径扩大到 2 倍，周长变成 2 倍，面积变成 4 倍。", "en": "Doubling the radius doubles the circumference and quadruples the area." }
+      ],
+      "extraFacts": [
+        { "label": { "zh": "虚线正方形", "en": "The dashed square" }, "value": { "zh": "边长是直径，面积为 4r²", "en": "its side is the diameter, so its area is 4r²" } },
+        { "label": { "zh": "常用半径", "en": "Familiar radii" }, "value": { "zh": "1 厘米、2 分米、3 米", "en": "1 cm, 2 dm, 3 m" } }
+      ]
+    },
+    {
+      "id": "p-equation",
+      "stage": "primary",
+      "chapter": { "zh": "五年级 · 简易方程", "en": "Grade 5 · Simple equations" },
+      "title": { "zh": "简易方程（用字母表示数）", "en": "Simple equations (letters for numbers)" },
+      "formula": { "zh": "a × x + b = c", "en": "a × x + b = c" },
+      "family": "primaryEquation",
+      "sliders": ["a", "b", "x"],
+      "values": { "a": 2, "b": 5, "x": 6 },
+      "summary": {
+        "zh": "解方程就是找出一个数，代入后等式两边一样重。",
+        "en": "Solving an equation means finding the number that makes both sides balance."
+      },
+      "keyPoints": [
+        { "zh": "等式两边同时加、减、乘、除同一个数（除数不为 0），等式仍然成立。", "en": "Adding, subtracting, multiplying or dividing both sides by the same number (not zero) keeps the equality true." },
+        { "zh": "解 ax + b = c：先两边减 b，再两边除以 a。", "en": "For ax + b = c: subtract b from both sides, then divide both sides by a." },
+        { "zh": "解完要检验：把 x 代回原式，两边应该相等。", "en": "Always check: put x back and both sides must match." },
+        { "zh": "方程的解是使等式成立的那个数。", "en": "The solution is the number that makes the equality true." }
+      ],
+      "extraFacts": [
+        { "label": { "zh": "解方程的口诀", "en": "A handy rule" }, "value": { "zh": "先减、后乘、再除，顺序不能乱", "en": "subtract, then multiply, then divide — keep the order" } },
+        { "label": { "zh": "等式与方程", "en": "Equality and equation" }, "value": { "zh": "等式是关系，方程是含有未知数的等式", "en": "an equality is a relation, an equation is an equality with an unknown" } }
+      ]
+    },
+    {
+      "id": "p-average",
+      "stage": "primary",
+      "chapter": { "zh": "四年级下册 · 统计与平均数", "en": "Grade 4 · Statistics and averages" },
+      "title": { "zh": "条形统计图与平均数", "en": "Bar charts and the average" },
+      "formula": { "zh": "平均数 = 总数 ÷ 个数", "en": "average = total ÷ number of items" },
+      "family": "primaryAverage",
+      "sliders": ["h1", "h2", "h3", "h4"],
+      "values": { "h1": 80, "h2": 60, "h3": 90, "h4": 70 },
+      "summary": {
+        "zh": "把四个数画成条形图，那条横线就是它们的平均数。",
+        "en": "Draw the four values as bars and the horizontal line is their average."
+      },
+      "keyPoints": [
+        { "zh": "平均数 = 总数 ÷ 个数。", "en": "average = total ÷ number of items." },
+        { "zh": "平均数能代表一组数的整体水平。", "en": "The average represents the general level of the data." },
+        { "zh": "极差 = 最大数 − 最小数，它反映数据相差有多大。", "en": "The range (largest − smallest) shows how spread out the data is." },
+        { "zh": "中位数是排在中间的数（偶数个时取中间两个的平均数）。", "en": "The median is the middle value (the mean of the middle two when there are an even number)." },
+        { "zh": "条形统计图用条的高低表示数量多少。", "en": "In a bar chart the height of each bar shows the quantity." }
+      ],
+      "extraFacts": [
+        { "label": { "zh": "虚线", "en": "The dashed line" }, "value": { "zh": "它的高度就是平均数", "en": "its height is the average" } },
+        { "label": { "zh": "常见统计图", "en": "Common charts" }, "value": { "zh": "条形统计图 · 折线统计图 · 扇形统计图", "en": "bar chart · line chart · pie chart" } }
+      ]
+    },
+    {
+      "id": "p-unit",
+      "stage": "primary",
+      "chapter": { "zh": "四年级 · 单位换算", "en": "Grade 4 · Units and conversions" },
+      "title": { "zh": "长度、质量与时间的单位换算", "en": "Converting length, mass and time" },
+      "formula": { "zh": "1 米 = 100 厘米，1 千克 = 1000 克", "en": "1 m = 100 cm, 1 kg = 1000 g" },
+      "family": "primaryUnit",
+      "sliders": ["m"],
+      "values": { "m": 3.5 },
+      "summary": {
+        "zh": "同一把尺子上刻度不同，换算就是数一数中间隔了几格。",
+        "en": "On the same ruler the ticks differ, so converting is counting the gaps between them."
+      },
+      "keyPoints": [
+        { "zh": "1 米 = 100 厘米 = 1000 毫米。", "en": "1 m = 100 cm = 1000 mm." },
+        { "zh": "1 千克 = 1000 克，1 吨 = 1000 千克。", "en": "1 kg = 1000 g, 1 t = 1000 kg." },
+        { "zh": "1 时 = 60 分，1 分 = 60 秒。", "en": "1 h = 60 min, 1 min = 60 s." },
+        { "zh": "1 平方米 = 100 平方分米 = 10000 平方厘米。", "en": "1 m² = 100 dm² = 10000 cm²." },
+        { "zh": "大单位换小单位用乘法，小单位换大单位用除法。", "en": "Multiply to go down the scale, divide to go up it." }
+      ],
+      "extraFacts": [
+        { "label": { "zh": "尺子上的刻度", "en": "The ticks on the ruler" }, "value": { "zh": "整米用长刻度，中间还有半分的小刻度", "en": "whole metres use long ticks, with half-metre ticks between them" } },
+        { "label": { "zh": "容易错的地方", "en": "A common slip" }, "value": { "zh": "面积单位要换两次（米 → 厘米 → 平方厘米）", "en": "area units need two steps (m → cm → cm²)" } }
+      ]
+    },
     {
       "id": "j-concept",
       "stage": "junior",

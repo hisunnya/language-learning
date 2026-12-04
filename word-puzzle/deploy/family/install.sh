@@ -150,7 +150,7 @@ fi
 install -d "$INSTALL_DIR/shared"
 cp -a "$REPO_DIR/hub/shared/." "$INSTALL_DIR/shared/"
 
-say "生成词境公开版 /words/（只有初中、高中，不用登录）"
+say "生成词境公开版 /words/（只有小学、初中、高中，不用登录）"
 python3 "$INSTALL_DIR/tools/build_public_web.py" "$INSTALL_DIR/web" "$INSTALL_DIR/web-public.new.$$"
 rm -rf "$INSTALL_DIR/web-public.old"
 [[ ! -d "$INSTALL_DIR/web-public" ]] || mv "$INSTALL_DIR/web-public" "$INSTALL_DIR/web-public.old"
@@ -367,10 +367,10 @@ for _ in 1 2 3 4 5 6 7 8 9 10; do
 done
 [[ "$home_body" == *词境* ]] || die "根路径不是词境主页"
 echo "    OK 主页、隐私说明和六个模块都能打开"
-# 公开版：不登录能拿到题库，而且只有初中、高中；管理页、管理接口、离线页都打不开
+# 公开版：不登录能拿到题库，而且只有小学、初中、高中；管理页、管理接口、离线页都打不开
 pub="$(curl --noproxy '*' -fsS --max-time 5 "http://127.0.0.1:$NGINX_PORT/words/api/banks")" || die "公开版 /words/api/banks 打不开"
-python3 -c 'import json,sys; b=json.load(sys.stdin)["banks"]; sys.exit(0 if b and all(x["level1"] in ("初中","高中") for x in b) else 1)' <<<"$pub" \
-  || die "公开版的题库不对（应该只有内置的初中、高中，而且不能是空的）"
+python3 -c 'import json,sys; b=json.load(sys.stdin)["banks"]; sys.exit(0 if b and all(x["level1"] in ("小学","初中","高中") for x in b) else 1)' <<<"$pub" \
+  || die "公开版的题库不对（应该只有内置的小学、初中、高中，而且不能是空的）"
 for page in /words/ /words/play.html /words/practice.html /words/stats.html; do
   code="$(curl --noproxy '*' -s -o /dev/null -w '%{http_code}' --max-time 5 "http://127.0.0.1:$NGINX_PORT$page")"
   [[ "$code" == "200" ]] || die "公开版页面打不开：$page（HTTP $code）"
@@ -379,7 +379,7 @@ for page in /words/admin.html /words/login.html /words/api/admin/users /words/ap
   code="$(curl --noproxy '*' -s -o /dev/null -w '%{http_code}' --max-time 5 "http://127.0.0.1:$NGINX_PORT$page")"
   [[ "$code" == "404" ]] || die "公开版不该能打开 $page（HTTP $code）—— 不要对外开放！"
 done
-echo "    OK 公开版 /words/：不登录能用，只有初中、高中；管理页、登录、积分榜、离线页都打不开"
+echo "    OK 公开版 /words/：不登录能用，只有小学、初中、高中；管理页、登录、积分榜、离线页都打不开"
 
 cat <<EOF2
 

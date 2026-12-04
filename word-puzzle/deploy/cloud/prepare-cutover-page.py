@@ -26,7 +26,6 @@ def render(repo: Path, url: str, enabled: bool = False) -> str:
         page = page.replace('data-redirect-enabled="false"', 'data-redirect-enabled="true"')
     assets = {
         "/shared/module-header.css": repo / "hub/shared/module-header.css",
-        "/shared/module-header.js": repo / "hub/shared/module-header.js",
         "js/cutover.js": repo / "hub/js/cutover.js",
         "/shared/site-footer.js": repo / "hub/shared/site-footer.js",
     }
@@ -36,8 +35,6 @@ def render(repo: Path, url: str, enabled: bool = False) -> str:
             page = re.sub(r'<link rel="stylesheet" href="' + re.escape(url_path) + r'\?v=[^"]+">',
                           lambda _: "<style>%s</style>" % text, page)
         else:
-            if path.name == "module-header.js":
-                text = text.replace("if (/MicroMessenger/i.test(navigator.userAgent || '')) {", "if (false) {")
             page = re.sub(r'<script src="' + re.escape(url_path) + r'\?v=[^"]+"></script>',
                           lambda _: "<script>%s</script>" % text, page)
     wechat = (repo / "hub/shared/wechat.js").read_text(encoding="utf-8")

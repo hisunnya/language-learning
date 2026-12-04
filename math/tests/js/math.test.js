@@ -52,6 +52,121 @@ for (const [kind, expected] of [[0, '0'], [1, '2'], [2, '1/2'], [3, '2'], [4, '2
   assert.ok(DATA.topics.some((topic) => topic.stage === 'university' && topic.family === 'geometricSeries'));
 }
 
+// ---------- 小学：函数族 ----------
+{
+  const factsOf = (family, values) => Object.fromEntries(
+    Core.scene(family, values).facts.map((f) => [f.label.zh, f.value.zh]));
+
+  // 分数条：3/4 = 3 ÷ 4，分成 4 份涂 3 份
+  const fraction = Core.scene('primaryFraction', { num: 3, den: 4 });
+  const ff = Object.fromEntries(fraction.facts.map((f) => [f.label.zh, f.value.zh]));
+  assert.strictEqual(ff['这个分数'], '3/4');
+  assert.strictEqual(ff['分数与除法'], '3 ÷ 4 = 3/4');
+  assert.strictEqual(ff['带分数'], '3/4 = 0 又 3/4');
+  assert.strictEqual(fraction.shapes.length, 4, '分数条要分成 4 份');
+  assert.strictEqual(fraction.shapes.filter((s) => s.fill).length, 3, '要涂 3 份');
+  // 分子大于分母时是假分数
+  const improper = Object.fromEntries(
+    Core.scene('primaryFraction', { num: 7, den: 4 }).facts.map((f) => [f.label.zh, f.value.zh]));
+  assert.strictEqual(improper['带分数'], '7/4 = 1 又 3/4');
+  assert.ok(improper['与 1 比'].includes('大'));
+
+  // 小数：3.6 的整数部分是 3，十分位是 6
+  const df = factsOf('primaryDecimal', { x: 3.6 });
+  assert.strictEqual(df['整数部分'], '3');
+  assert.strictEqual(df['小数部分'], '0.6');
+  assert.strictEqual(df['十分位上的数'], '6');
+  assert.ok(df['化成分数'].includes('36/10'));
+  assert.strictEqual(df['扩大 10 倍'], '36');
+
+  // 百分数：200 的 25% 是 50
+  const pf = factsOf('primaryPercent', { p: 25, base: 200 });
+  assert.ok(pf['求部分量'].includes('50'), pf['求部分量']);
+  assert.strictEqual(pf['写成小数'], '25% = 0.25');
+  assert.ok(pf['写成分数'].includes('25/100'));
+
+  // 比：同时扩大 k 倍，比值不变
+  const rf = factsOf('primaryRatio', { a: 3, b: 4, k: 2 });
+  assert.strictEqual(rf['比'], '3 : 4');
+  assert.ok(rf['比值'].includes('0.75'));
+  assert.strictEqual(rf['最简整数比'], '3 : 4');
+
+  // 面积与周长
+  assert.ok(factsOf('primaryRectangle', { w: 6, h: 4 })['面积'].includes('24'));
+  assert.ok(factsOf('primaryRectangle', { w: 6, h: 4 })['周长'].includes('20'));
+  assert.ok(factsOf('primarySquare', { s: 5 })['面积'].includes('25'));
+  assert.ok(factsOf('primarySquare', { s: 5 })['周长'].includes('20'));
+  assert.ok(factsOf('primaryTriangleArea', { base: 8, height: 5 })['面积'].includes('20'));
+  assert.ok(factsOf('primaryParallelogram', { base: 6, height: 4 })['面积'].includes('24'));
+  assert.ok(factsOf('primaryTrapezoid', { a: 4, b: 8, h: 5 })['面积'].includes('30'));
+
+  // 圆：周长 2πr，面积 πr²（取 π ≈ 3.14）
+  const cf = factsOf('primaryCircle', { r: 3 });
+  assert.ok(cf['周长'].includes('18.84'), cf['周长']);
+  assert.ok(cf['面积'].includes('28.26'), cf['面积']);
+  assert.strictEqual(cf['直径'], 'd = 2r = 6');
+
+  // 简易方程：2 × 6 + 5 = 17
+  const ef = factsOf('primaryEquation', { a: 2, b: 5, x: 6 });
+  assert.strictEqual(ef['方程'], '2 × x + 5 = 17');
+  assert.strictEqual(ef['解'], 'x = 6');
+  assert.ok(ef['检验'].includes('等式成立'));
+
+  // 统计与平均数
+  const af = factsOf('primaryAverage', { h1: 80, h2: 60, h3: 90, h4: 70 });
+  assert.ok(af['平均数'].includes('= 75'), af['平均数']);
+  assert.strictEqual(af['最高'], '90');
+  assert.strictEqual(af['最低'], '60');
+  assert.ok(af['极差'].includes('30'));
+  assert.ok(af['中位数'].includes('= 75'));
+
+  // 运算律：(3 + 4) × 5 = 35 = 15 + 20
+  const of = factsOf('primaryOperation', { a: 3, b: 4, c: 5 });
+  assert.ok(of['乘法分配律'].includes('35'), of['乘法分配律']);
+  assert.ok(of['乘法分配律'].includes('15 + 20'));
+
+  // 单位换算：3.5 米 = 350 厘米
+  assert.ok(factsOf('primaryUnit', { m: 3.5 })['换成厘米'].includes('350'));
+}
+
+// ---------- 练习题：按学段出题 ----------
+{
+  const stages = ['primary', 'junior', 'high', 'university'];
+  for (const stage of stages) {
+    const kinds = new Set();
+    for (let i = 0; i < 400; i++) {
+      const question = Core.practiceQuestion(() => Math.random(), stage);
+      assert.strictEqual(question.stage, stage, `${stage} 的题标错了学段`);
+      assert.ok(question.title.zh && question.title.en, `${stage} 缺中文题干或英文题干`);
+      assert.ok(question.explanation.zh && question.explanation.en, `${stage} 缺中文解析或英文解析`);
+      assert.strictEqual(question.choices.length, 4, `${stage} 的选项不是四个`);
+      assert.strictEqual(new Set(question.choices).size, 4, `${stage} 的选项有重复`);
+      assert.strictEqual(question.choices.filter((c) => c === question.answer).length, 1,
+        `${stage} 的选项里只有一个正确答案`);
+      assert.ok(question.choices.includes(question.answer), `${stage} 的选项里没有正确答案`);
+      kinds.add(question.kind);
+    }
+    assert.ok(kinds.size >= 5, `${stage} 的题型太少：${[...kinds]}`);
+  }
+
+  // 不给学段时还是大学题（向后兼容）
+  const legacy = Core.practiceQuestion(() => 0.1);
+  assert.strictEqual(legacy.stage, 'university');
+  assert.ok(legacy.kind >= 0 && legacy.kind <= 4);
+
+  // 小学题和大学题不是一回事：题干风格不同
+  const primary = Core.practiceQuestion(() => Math.random(), 'primary');
+  assert.ok(primary.explanation.zh.length > 0);
+  assert.notStrictEqual(primary.stage, 'university');
+
+  // 小学：整数四则运算、分数比较、面积与周长、百分数、方程、比例、单位换算都要能出到
+  const primaryKinds = new Set();
+  for (let i = 0; i < 600; i++) {
+    primaryKinds.add(Core.practiceQuestion(() => Math.random(), 'primary').kind);
+  }
+  assert.strictEqual(primaryKinds.size, 7, '小学的七种题型都要能出到');
+}
+
 // ---------- 每个知识点都能算出场景 ----------
 const families = new Set(Object.keys(Core.FAMILIES));
 

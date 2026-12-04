@@ -35,7 +35,7 @@ DATA = json.loads((ROOT / "data" / "functions.json").read_text(encoding="utf-8")
 HEADER = (REPO / "hub" / "shared" / "module-header.js").read_text(encoding="utf-8")
 
 HOUSE_PALETTES = ("indigo", "ink", "amber", "lotus", "obsidian")
-STAGES = ("junior", "high", "university")
+STAGES = ("primary", "junior", "high", "university")
 
 # CORE 里定义的函数族
 FAMILIES = set(re.findall(r"FAMILIES\.(\w+)\s*=", CORE))
@@ -96,12 +96,31 @@ class TestKnowledgeData(unittest.TestCase):
                 self.assertIn(key, params, "%s 的取值 %s 不在 %s 里" % (topic["id"], key, topic["family"]))
 
     def test_both_stages_cover_the_whole_curriculum(self):
-        """初中、高中都要有足够多的知识点，且覆盖各章节。"""
-        for stage in ("junior", "high"):
+        """小学、初中、高中都要有足够多的知识点，且覆盖各章节。"""
+        for stage in ("primary", "junior", "high"):
             topics = [t for t in DATA["topics"] if t["stage"] == stage]
             self.assertGreaterEqual(len(topics), 8, "%s 知识点太少" % stage)
             chapters = {t["chapter"]["zh"] for t in topics}
             self.assertGreaterEqual(len(chapters), 4, "%s 章节覆盖太少" % stage)
+
+    def test_the_primary_stage_covers_the_core_curriculum(self):
+        """小学要覆盖数与运算、比和比例、图形与几何、分数百分数、方程、统计。"""
+        topics = [t for t in DATA["topics"] if t["stage"] == "primary"]
+        self.assertGreaterEqual(len(topics), 12, "小学知识点太少")
+        chapters = {t["chapter"]["zh"] for t in topics}
+        self.assertGreaterEqual(len(chapters), 6, "小学章节覆盖太少")
+        titles = " ".join(t["title"]["zh"] for t in topics)
+        for key in ("乘", "除", "运算律", "比", "比例", "面积", "周长", "三角形",
+                    "平行四边形", "梯形", "圆", "分数", "百分数", "小数", "方程",
+                    "平均数", "单位"):
+            self.assertIn(key, titles, "小学缺少「%s」相关的知识点" % key)
+
+    def test_the_primary_topics_use_the_primary_families(self):
+        """小学的图形演示要用小学自己的函数族，不能拿初中的函数凑数。"""
+        families = {t["family"] for t in DATA["topics"] if t["stage"] == "primary"}
+        self.assertTrue(families)
+        for family in families:
+            self.assertTrue(family.startswith("primary"), "%s 不是小学的函数族" % family)
 
     def test_the_data_set_covers_the_main_function_families(self):
         """正比例、一次、二次、反比例、幂、指数、对数这些主角都要在。"""
@@ -155,9 +174,11 @@ class TestBilingualPage(unittest.TestCase):
     def test_no_hardcoded_user_visible_text_in_the_markup(self):
         """按钮、标题、段落里的字都必须走 data-module-zh/en。"""
         offenders = []
-        for tag in re.findall(r"<(?:button|h1|h2|h3|p|label|li|span)\b[^>]*>([^<]+)<", HTML):
-            text = tag[1].strip()
+        for match in re.finditer(r"<(?:button|h1|h2|h3|p|label|li|span)\b([^>]*)>([^<]+)<", HTML):
+            attrs, text = match.group(1), match.group(2).strip()
             if not re.search(r"[一-鿿A-Za-z]{2,}", text):
+                continue
+            if "data-module-zh=" in attrs and "data-module-en=" in attrs:
                 continue
             offenders.append(text)
         self.assertEqual(offenders, [], "这些文字没有走双语属性：%s" % offenders)
@@ -171,17 +192,47 @@ class TestSliders(unittest.TestCase):
     """滑块：步进要细，默认值必须落在步进格上（否则浏览器会把它吸附到别的位置）。"""
 
     def _params(self):
+        """列出所有滑块：(函数族, 参数名, 最小, 最大, 步进, 默认值, 单位)。
+
+        参数表里的字段顺序不固定（``value`` 可以在 ``unit`` 前，也可以在后），
+        所以先切出每个 ``{ key: ... }`` 小块再逐个字段读。
+        """
         for name, spec in re.findall(r"FAMILIES\.(\w+)\s*=\s*\{(.*?)\n  \};", CORE, re.S):
-            for key, lo, hi, step, value, unit in re.findall(
-                    r"\{ key: '(\w+)', min: (-?[\d.]+), max: (-?[\d.]+), step: ([\d.]+), value: (-?[\d.]+)"
-                    r"(?:, unit: '(\w+)')?", spec):
-                yield name, key, float(lo), float(hi), float(step), float(value), unit
+            for block in re.findall(r"\{ key: '\w+',[^{}]*\}", spec):
+                if "options:" in block:
+                    continue          # 离散取值另有一套检查
+                def number(field):
+                    found = re.search(field + r":\s*(-?[\d.]+)", block)
+                    return float(found.group(1)) if found else None
+                unit = re.search(r"unit:\s*'(\w+)'", block)
+                yield (name, re.search(r"key: '(\w+)'", block).group(1),
+                       number("min"), number("max"), number("step"), number("value"),
+                       unit.group(1) if unit else None)
+
+    def test_every_discrete_default_is_one_of_its_options(self):
+        """离散取值的滑块，默认值必须在选项里，否则滑块停的位置对不上。"""
+        for name, spec in re.findall(r"FAMILIES\.(\w+)\s*=\s*\{(.*?)\n  \};", CORE, re.S):
+            for block in re.findall(r"\{ key: '\w+',[^{}]*\}", spec):
+                options = re.search(r"options:\s*\[([^\]]*)\]", block)
+                if not options:
+                    continue
+                value = re.search(r"value:\s*(-?[\d.]+)", block)
+                self.assertIsNotNone(value, name)
+                values = [item.strip() for item in options.group(1).split(",")]
+                self.assertIn(value.group(1), values,
+                              "%s 的默认值 %s 不在选项里" % (name, value.group(1)))
 
     def test_no_slider_uses_a_coarse_step(self):
         """代数参数的步进要细（拖起来才顺滑）；角度按度走，1° 已经够细了。"""
         for name, key, lo, hi, step, value, unit in self._params():
-            limit = 1.0 if unit == "deg" else 0.1
+            limit = 1.0 if unit in ("deg", "count") else 0.1
             self.assertLessEqual(step, limit, "%s 的 %s 步进太粗（%s）" % (name, key, step))
+
+    def test_angles_and_counts_step_by_whole_numbers(self):
+        """角度和个数本来就是这个粒度（AGENTS.md §9.8）。"""
+        for name, key, lo, hi, step, value, unit in self._params():
+            if unit in ("deg", "count"):
+                self.assertEqual(step, int(step), "%s 的 %s 步进应当是整数（%s）" % (name, key, step))
 
     def test_every_default_sits_on_its_step_grid(self):
         for name, key, lo, hi, step, value, unit in self._params():
@@ -219,6 +270,43 @@ class TestPalettes(unittest.TestCase):
             body = re.sub(r'html\[data-theme="[a-z]+"\]\s*\{.*?\}', "", source, flags=re.S)
             self.assertEqual(re.findall(r"#[0-9a-fA-F]{3,8}\b", body), [],
                              "%s：颜色应该写在 [data-theme] 变量里" % name)
+
+
+class TestPractice(unittest.TestCase):
+    """练习题：按学段出题，标题和说明随学段变化。"""
+
+    def _copy(self) -> str:
+        block = re.search(r"var PRACTICE_COPY = \{(.*?)\n  \};", UI, re.S)
+        self.assertIsNotNone(block, "math.js 里缺少 PRACTICE_COPY")
+        return block.group(1)
+
+    def test_every_stage_has_a_title_and_a_note_in_both_languages(self):
+        copy = self._copy()
+        for stage in STAGES:
+            section = re.search(r"['\"]?%s['\"]?\s*:\s*\{(.*?)\n    \}" % stage, copy, re.S)
+            self.assertIsNotNone(section, "缺少 %s 的练习文案" % stage)
+            body = section.group(1)
+            for lang in ("zh", "en"):
+                pair = re.search(r"%s:\s*\{\s*title:\s*'([^']+)',\s*note:\s*'([^']+)'\s*\}" % lang, body)
+                self.assertIsNotNone(pair, "%s 的 %s 文案不完整" % (stage, lang))
+                self.assertTrue(pair.group(1).strip(), stage)
+                self.assertTrue(pair.group(2).strip(), stage)
+
+    def test_the_practice_follows_the_lab_stage(self):
+        """练习区要按实验室当前的学段出题。"""
+        self.assertIn("Core.practiceQuestion(practiceStage())", UI)
+        self.assertIn("explorer.state", UI)
+        self.assertIn("syncPracticeStage", UI)
+
+    def test_the_heading_and_note_are_rewritten_when_the_language_changes(self):
+        """切语言时标题和说明要跟着重画，否则还是另一种语言的学段名。"""
+        self.assertIn("portal-lang-change", UI)
+        self.assertIn("updatePracticeHeading", UI)
+        self.assertIn("updatePracticeLanguage", UI)
+
+    def test_the_page_has_the_heading_and_the_note(self):
+        self.assertIn('id="mathPracticeHeading"', HTML)
+        self.assertIn('id="mathPracticeNote"', HTML)
 
 
 class TestPageStructure(unittest.TestCase):
@@ -265,6 +353,14 @@ class TestPageStructure(unittest.TestCase):
         self.assertIn("/shared/lab-render.js", HTML)
         self.assertIn("/shared/lab.css", HTML)
         self.assertIn("LabExplorer", UI)
+
+    def test_the_stage_buttons_match_the_data_order(self):
+        """学段按钮的顺序要和数据里的 stages 一致（小学排在最前）。"""
+        block = re.search(r"var STAGES = \[(.*?)\n  \];", UI, re.S)
+        self.assertIsNotNone(block)
+        ids = re.findall(r"id: '(\w+)'", block.group(1))
+        self.assertEqual(ids, [s["id"] for s in DATA["stages"]])
+        self.assertEqual(ids[0], "primary", "小学应该排在最前")
 
 
 if __name__ == "__main__":

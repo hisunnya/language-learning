@@ -6,7 +6,7 @@
 <meta name="wp-module" content="math">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>数学探微 · Math Quest</title>
-<meta name="description" content="初中、高中函数与几何知识点速查：拖动滑块改变参数，函数图象与几何图形跟着变。">
+<meta name="description" content="小学到大学的数学知识点速查：拖动滑块改变参数，图象与几何图形跟着变；练习题按学段出题。">
 <link rel="stylesheet" href="/shared/module-header.css">
 <link rel="stylesheet" href="/shared/lab.css">
 <link rel="stylesheet" href="css/math.css?v=a2b27253">
@@ -29,9 +29,9 @@
 
   <section class="intro-band">
     <div>
-      <p class="eyebrow" data-module-zh="初中 · 高中 · 大学 · 函数与几何" data-module-en="MIDDLE · HIGH · UNIVERSITY · FUNCTIONS & GEOMETRY">初中 · 高中 · 大学 · 函数与几何</p>
+      <p class="eyebrow" data-module-zh="小学 · 初中 · 高中 · 大学 · 数与函数" data-module-en="PRIMARY · MIDDLE · HIGH · UNIVERSITY · NUMBERS & FUNCTIONS">小学 · 初中 · 高中 · 大学 · 数与函数</p>
       <h1 data-module-zh="把函数画出来，就懂了。" data-module-en="Graph it, and it clicks.">把函数画出来，就懂了。</h1>
-      <p class="intro-copy" data-module-zh="选择知识点，拖动滑块观察图形与结论；大学阶段还可练习微积分和线性代数的基础题。" data-module-en="Choose a topic and move the sliders to explore; university learners can also practise introductory calculus and linear algebra.">选择知识点，拖动滑块观察图形与结论；大学阶段还可练习微积分和线性代数的基础题。</p>
+      <p class="intro-copy" data-module-zh="选择知识点，拖动滑块观察图形与结论；练习题会跟着你选的学段变化，小学从数与图形开始，大学练到微积分与线性代数。" data-module-en="Choose a topic and move the sliders to explore; the practice questions follow the stage you pick, from primary arithmetic to university calculus and linear algebra.">选择知识点，拖动滑块观察图形与结论；练习题会跟着你选的学段变化，小学从数与图形开始，大学练到微积分与线性代数。</p>
     </div>
     <div class="score-strip" aria-live="polite">
       <div><span data-module-zh="知识点" data-module-en="TOPICS">知识点</span><strong id="topicCount">0</strong></div>
@@ -42,8 +42,8 @@
   <div id="mathLab"></div>
 
   <section class="math-practice" aria-labelledby="mathPracticeHeading">
-    <h2 id="mathPracticeHeading" data-module-zh="大学基础练习" data-module-en="University fundamentals practice">大学基础练习</h2>
-    <p data-module-zh="微积分与线性代数 · 每题 10 分" data-module-en="Calculus and linear algebra · 10 points per question">微积分与线性代数 · 每题 10 分</p>
+    <h2 id="mathPracticeHeading" data-module-zh="小学基础练习" data-module-en="Primary school practice">小学基础练习</h2>
+    <p id="mathPracticeNote" data-module-zh="数与运算 · 图形与测量 · 每题 10 分" data-module-en="Numbers · Shapes and measurement · 10 points per question">数与运算 · 图形与测量 · 每题 10 分</p>
     <p><span data-module-zh="得分：" data-module-en="Score: ">得分：</span><strong id="mathPracticeScore">0</strong></p>
     <h3 id="mathPracticeQuestion"></h3>
     <div id="mathPracticeChoices" class="math-practice-choices" role="group" aria-labelledby="mathPracticeQuestion"></div>
@@ -62,8 +62,8 @@
 <script src="/shared/module-progress.js"></script>
 <script src="/shared/lab-render.js"></script>
 <script src="/shared/lab.js?v=eb61a683"></script>
-<script src="js/math-core.js?v=84be0735"></script>
-<script src="js/math.js?v=7795dcfe"></script>
+<script src="js/math-core.js?v=39e452d0"></script>
+<script src="js/math.js?v=e6ad7e6a"></script>
 <script src="/shared/site-footer.js"></script>
 </body>
 </html>

@@ -7,7 +7,7 @@
   别人共享过来的 ``teacher_banks``、所有人共用的内置题库 ``owner_id IS NULL``）、自己上传的词表，以及这些学生的成绩和访问记录。
 * **学生**：看得到的题库 = 某位老师给他和这个题库打了同一个标签（标签按老师分开，见 db.py 的 user_tags / bank_tags）。
 * **家庭版访客**（内网入口、不登录）：内置题库 + 超级管理员的题库；成绩只有没登录时按设备记的那些。
-* **公开版访客**（``/words/``，不登录，谁都能访问）：只有内置题库里的初中、高中；成绩按设备记，只看得到自己这台设备的。
+* **公开版访客**（``/words/``，不登录，谁都能访问）：只有内置题库里的小学、初中、高中；成绩按设备记，只看得到自己这台设备的。
 * 没有账号体系的家庭版（``auth is None``）：等同超级管理员，标签记在 teacher_id = 0 下。
 
 删除一律是软删除：打上 ``deleted_at``，老师和学生都看不到，超级管理员能看到并恢复。
@@ -25,7 +25,7 @@ from .db import Database
 
 ALL, SUPER, TEACHER, STUDENT, GUEST, NOBODY = "all", "super", "teacher", "student", "guest", "nobody"
 PUBLIC = "public"                       # /words/ 公开版：不登录，谁都能访问
-PUBLIC_STAGES = ("初中", "高中")         # 公开版只给这两个学段的内置题库
+PUBLIC_STAGES = ("小学", "初中", "高中")   # 公开版只给这三个学段的内置题库
 
 
 @dataclass(frozen=True)

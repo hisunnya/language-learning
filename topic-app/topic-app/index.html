@@ -8,7 +8,7 @@
   <title>每日话题 · 分龄讨论</title>
   <meta name="theme-color" content="#8B5A3C">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-  <link rel="stylesheet" href="./styles.css?v=64890665">
+  <link rel="stylesheet" href="./styles.css?v=8bbfbd71">
   <link rel="stylesheet" href="/shared/module-header.css?v=c2f015ff">
 </head>
 <body>
@@ -16,7 +16,7 @@
     <header class="portal-topbar">
       <a class="portal-brand" href="/" aria-label="词境 Lexica">
         <span class="portal-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14.5h4.5"/></svg></span>
-          <span class="portal-brand-copy"><strong><span data-module-zh="每日话题" data-module-en="Daily Topics">每日话题</span></strong><small data-module-zh="初中、高中与大学话题" data-module-en="Topics across ages">初中、高中与大学话题</small></span>
+          <span class="portal-brand-copy"><strong><span data-module-zh="每日话题" data-module-en="Daily Topics">每日话题</span></strong><small data-module-zh="小学、初中、高中与大学话题" data-module-en="Topics across ages">小学、初中、高中与大学话题</small></span>
       </a>
       <nav class="portal-nav portal-nav--compact"><a href="/" data-module-zh="返回主页" data-module-en="Website home">返回主页</a></nav>
       <div class="portal-topbar-right">
@@ -31,7 +31,9 @@
       </div>
     </header>
 
+    <!-- 学段按钮：四个学段（小学 / 初中 / 高中 / 大学） -->
     <div class="audience-tabs" id="audienceTabs" role="group" aria-label="话题集">
+      <button type="button" class="audience-btn" data-audience="primary" aria-pressed="false" data-module-zh="小学生" data-module-en="Primary school">小学生</button>
       <button type="button" class="audience-btn active" data-audience="middle" aria-pressed="true" data-module-zh="初中生" data-module-en="Middle school">初中生</button>
       <button type="button" class="audience-btn" data-audience="high" aria-pressed="false" data-module-zh="高中生" data-module-en="High school">高中生</button>
       <button type="button" class="audience-btn" data-audience="university" aria-pressed="false" data-module-zh="大学生" data-module-en="University">大学生</button>
@@ -118,7 +120,7 @@
   <script src="/shared/module-header.js?v=0b00f0ec"></script>
 <script src="/word-puzzle/js/tracker.js?v=72afc496"></script>
 <script src="/shared/module-progress.js?v=39535ddd"></script>
-  <script type="module" src="./app.js?v=2bbf622e"></script>
+  <script type="module" src="./app.js?v=c461e6a4"></script>
 <script src="/shared/site-footer.js?v=cfd281d8"></script>
 </body>
 </html>

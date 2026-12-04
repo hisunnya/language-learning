@@ -3,12 +3,18 @@
 
 原始数据来源
 ------------
+* 小学：``DennisGuo/ps-english`` 的 ``public/data/words/vocabulary.json``
+  （整理自人教版 PEP 小学英语课本，词条含 grade / semester / unit / english / chinese /
+  partOfSpeech）
 * 初中：``henry1786580051-lang/english-test`` 的 ``src/data/grade{7a,7b,8a,8b,9}.json``
   （整理自人教版 PEP 初中英语课本，词条含 unit / english / chinese / partOfSpeech）
 * 高中：``lfcypo/pep-senior-eng-vocab-json`` 的 ``vocabulary.json``
   （人教版普通高中英语新教材七册词表，词条含 book / unit / english / meanings）
 
-两者都已随仓库放进 ``data/raw/``，本脚本只做整理，不联网。
+三者都已随仓库放进 ``data/raw/``，本脚本只做整理，不联网。
+
+> 小学来源里也有一个 ``phonetic`` 字段，但那是英式 / 混合音标，本仓库**不用**，
+> 收录进 ``data/raw/pep_primary.json`` 时已经去掉。音标一律用下面的美式音标表。
 
 可选：音标
 ----------
@@ -38,6 +44,21 @@ from server import ipa as ipa_mod  # noqa: E402
 
 RAW = ROOT / "data" / "raw"
 OUT = ROOT / "data" / "pep_curriculum.json"
+
+# ---------------------------------------------------------------- 小学
+
+# 人教版 PEP 小学英语三～六年级，共 8 册（每年级上下册）。
+# 来源数据里 semester 是 1 / 2，这里对上册 / 下册。
+PRIMARY_BOOKS = [
+    ("3a", 3, "三年级", "上册", 1),
+    ("3b", 3, "三年级", "下册", 2),
+    ("4a", 4, "四年级", "上册", 1),
+    ("4b", 4, "四年级", "下册", 2),
+    ("5a", 5, "五年级", "上册", 1),
+    ("5b", 5, "五年级", "下册", 2),
+    ("6a", 6, "六年级", "上册", 1),
+    ("6b", 6, "六年级", "下册", 2),
+]
 
 # ---------------------------------------------------------------- 初中
 
@@ -95,6 +116,70 @@ def unit_sort_key(name: str):
 
 def clean_cn(text: str) -> str:
     return " ".join(str(text).split()).strip()
+
+
+def norm_primary() -> list[dict]:
+    """人教版 PEP 小学英语三～六年级，上下册共 8 册。
+
+    来源是一张平表（每条带 grade / semester / unit），这里按册分组：
+    * 缺英文或缺中文释义的条目丢掉；
+    * 同一册里英文重复（小写比较）的只留第一次出现的；
+    * 单元名上游只有数字，这里统一写成 ``Unit N``。
+    """
+    path = RAW / "pep_primary.json"
+    if not path.exists():
+        sys.stderr.write(f"!! 缺少 {path}\n")
+        return []
+
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    buckets: dict[tuple[int, int], dict[int, list[dict]]] = {}
+    for item in raw.get("words", []):
+        try:
+            grade = int(item.get("grade"))
+            semester = int(item.get("semester"))
+            unit = int(item.get("unit"))
+        except (TypeError, ValueError):
+            continue
+        en = str(item.get("english", "")).strip()
+        cn = clean_cn(item.get("chinese", ""))
+        if not en or not cn:
+            continue
+        buckets.setdefault((grade, semester), {}).setdefault(unit, []).append({
+            "en": en,
+            "cn": cn,
+            "pos": str(item.get("partOfSpeech") or "").strip(),
+            "ipa": "",
+        })
+
+    volumes = []
+    for key, grade_no, grade, term, semester in PRIMARY_BOOKS:
+        unit_map = buckets.get((grade_no, semester), {})
+        units = []
+        seen: set[str] = set()
+        for unit_no in sorted(unit_map):
+            words = []
+            for w in unit_map[unit_no]:
+                low = w["en"].lower()
+                if low in seen:          # 同一册里同一个英文只留第一次出现的
+                    continue
+                seen.add(low)
+                words.append(w)
+            if words:
+                units.append({"name": f"Unit {unit_no}", "words": words})
+        if not units:
+            continue
+        volumes.append({
+            "key": f"primary-{key}",
+            "name": f"{grade}{term}",
+            "stage": "小学",
+            "grade": grade,
+            "grade_key": f"p{grade_no}",   # 和初中九年级的 "j9" 一个路子：中文年级名 slug 出来是空的
+            "term": term,
+            "book": f"{grade}{term}",
+            "split_note": "",
+            "units": units,
+        })
+    return volumes
 
 
 def norm_junior() -> list[dict]:
@@ -284,7 +369,7 @@ def main() -> int:
                     help="美式音标表路径（默认 data/raw/us_ipa.tsv）")
     args = ap.parse_args()
 
-    volumes = norm_junior() + norm_senior()
+    volumes = norm_primary() + norm_junior() + norm_senior()
     if not volumes:
         sys.stderr.write("没有解析到任何词表\n")
         return 1
@@ -295,12 +380,19 @@ def main() -> int:
 
     doc = {
         "meta": {
-            "title": "人教版 PEP 英语词汇（初中 + 高中）",
+            "title": "人教版 PEP 英语词汇（小学 + 初中 + 高中）",
             "generated": "2026-11-04",
             "word_total": sum(len(u["words"]) for v in volumes for u in v["units"]),
             "unit_total": sum(len(v["units"]) for v in volumes),
             "ipa_coverage": f"{hit}/{total}",
             "sources": [
+                {
+                    "name": "人教版 PEP 小学英语课本词汇（三～六年级）",
+                    "repo": "DennisGuo/ps-english",
+                    "path": "public/data/words/vocabulary.json",
+                    "license": "见原仓库",
+                    "note": "整理自人教版课本，词条含 grade/semester/unit/english/chinese/partOfSpeech",
+                },
                 {
                     "name": "人教版 PEP 初中英语课本词汇",
                     "repo": "henry1786580051-lang/english-test",

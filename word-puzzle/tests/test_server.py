@@ -489,12 +489,15 @@ class TestBank(TempDB):
         second = bank_mod.seed_curriculum_banks(self.db)
         banks = [b for b in self.db.list_banks() if b["source"] == "seed"]
 
-        self.assertEqual(len(first), 12)
+        # 内置题库 = 除默认册外的每一册：小学 8 册 + 初中 8 册 + 高中 7 册
+        self.assertEqual(len(first), 20)
         self.assertEqual(first, second)
-        self.assertEqual(len(banks), 13)
+        self.assertEqual(len(banks), 21)
         self.assertEqual(self.db.get_bank(default_id)["title"],
                          "人教版初中九年级上册")
         titles = {b["title"] for b in banks}
+        self.assertIn("人教版小学三年级上册", titles)
+        self.assertIn("人教版小学六年级下册", titles)
         self.assertIn("人教版初中七年级上册", titles)
         self.assertIn("人教版高中高一必修第一册", titles)
         self.assertTrue(all(b["word_count"] > 0 for b in banks))

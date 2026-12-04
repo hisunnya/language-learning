@@ -35,7 +35,7 @@
 
       "lexica.name": "词境",
       "lexica.en": "Lexica",
-      "lexica.tagline": "初中、高中英语词汇",
+      "lexica.tagline": "小学、初中、高中英语词汇",
       "lexica.desc": "人教版初中、高中英语课本里的单词：听美式发音，完成中英配对闯关，也可以逐个单元练读音。不用注册，成绩记在你自己的设备上。",
       "lexica.f1": "初中 · 高中",
       "lexica.f2": "美式女声发音",
@@ -45,8 +45,8 @@
 
       "topics.name": "每日话题",
       "topics.en": "Daily Topics",
-      "topics.tagline": "初中、高中与大学分龄话题",
-      "topics.desc": "选择初中、高中或大学话题集，按分类抽题并查看讨论方向；记录交流历史，积分可解锁提示。",
+      "topics.tagline": "小学、初中、高中与大学分龄话题",
+      "topics.desc": "选择小学、初中、高中或大学话题集，按分类抽题并查看讨论方向；记录交流历史，积分可解锁提示。",
       "topics.f1": "随机抽题",
       "topics.f2": "参考方向",
       "topics.f3": "历史记录",
@@ -86,7 +86,7 @@
       "math.name": "数学探微",
       "math.en": "Math Quest",
       "math.tagline": "初中 · 高中函数可视化",
-      "math.desc": "初中、高中的函数知识点一次收齐：拖动滑块改变参数，抛物线、双曲线、指数曲线当场跟着变，顶点、交点、单调区间实时算给你看。",
+      "math.desc": "小学、初中、高中的知识点一次收齐：拖动滑块改变参数，抛物线、双曲线、指数曲线当场跟着变，顶点、交点、单调区间实时算给你看。",
       "math.f1": "初中 · 一次 · 二次",
       "math.f2": "高中 · 幂指数对数",
       "math.f3": "滑块驱动图象",
@@ -134,7 +134,7 @@
 
       "lexica.name": "Lexica",
       "lexica.en": "词境",
-      "lexica.tagline": "Middle and high school English words",
+      "lexica.tagline": "Primary, middle and high school English words",
       "lexica.desc": "Words from the PEP middle and high school English textbooks: hear the American pronunciation, match each word with its meaning level by level, or practise pronunciation unit by unit. No sign-up; scores stay with your own device.",
       "lexica.f1": "Middle · High school",
       "lexica.f2": "American female voice",
@@ -144,8 +144,8 @@
 
       "topics.name": "Daily Topics",
       "topics.en": "每日话题",
-      "topics.tagline": "Topics for middle school, high school and university",
-      "topics.desc": "Choose an age group, draw a prompt by category and explore its discussion hints. Track past conversations and use points to reveal guidance.",
+      "topics.tagline": "Topics for primary school, middle school, high school and university",
+      "topics.desc": "Choose a primary, middle, high school or university topic set, draw a prompt by category and explore its discussion hints. Track past conversations and use points to reveal guidance.",
       "topics.f1": "Random prompt",
       "topics.f2": "Guidance hints",
       "topics.f3": "History",

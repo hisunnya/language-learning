@@ -5,7 +5,7 @@
 * 只拷学生玩得到的四个页面（首页、游戏、读音练习、我的成绩）和它们的样式、脚本、图片；
   管理页、登录页、积分榜不拷，打开就是 404。
 * 页面里写死的 /word-puzzle/ 换成 /words/（wp-base 也是），接口就走 /words/api/ —— nginx 把它转给后端的公开入口，
-  后端只开放白名单里的接口，只给内置题库里的初中、高中（server/app.py 的 handle_public、server/tenancy.py 的 PUBLIC）。
+  后端只开放白名单里的接口，只给内置题库里的小学、初中、高中（server/app.py 的 handle_public、server/tenancy.py 的 PUBLIC）。
 
     python3 tools/build_public_web.py <web 目录> <输出目录>
 """

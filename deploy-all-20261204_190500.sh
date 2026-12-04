@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 在生产服务器上 git pull 后运行：sudo bash deploy-all-20261204_161708.sh
+# 在生产服务器上 git pull 后运行：sudo bash deploy-all-20261204_190500.sh
 #
 # 这个仓库是公开的：服务器地址、内网地址、公网网址这类私有信息一律不写进仓库，
 # 放在仓库根目录下不进 git 的 deploy.local.env（见 deploy.local.env.example），也可以用同名环境变量覆盖：
@@ -60,6 +60,9 @@ for path in \
   word-puzzle/deploy/cloud/dbcheck.py \
   word-puzzle/deploy/cloud/sync-from-home.sh \
   word-puzzle/deploy/cloud/prepare-cutover-page.py \
+  word-puzzle/deploy/cutover/nginx-cutover.conf \
+  word-puzzle/deploy/cutover/switch-site.sh \
+  word-puzzle/data/raw/pep_primary.json \
   word-puzzle/web/img/icon.svg \
   word-puzzle/web/js/release-presets.js \
   word-puzzle/web/js/i18n.js \
@@ -323,12 +326,12 @@ cat <<EOF
   词境主页：http://$SERVER_NAME/
   隐私说明：http://$SERVER_NAME/privacy.html
   迁移提示预览：http://$SERVER_NAME/cutover.html   （未配置目标，不会跳转）
-  词境公开版：http://$SERVER_NAME/words/   （不用登录，只有初中、高中）
+  词境公开版：http://$SERVER_NAME/words/   （不用登录，只有小学、初中、高中）
   每日话题：http://$SERVER_NAME/topics/
   无线电执照：http://$SERVER_NAME/ham/
   化学探秘：http://$SERVER_NAME/chemistry/
   物理探秘：http://$SERVER_NAME/physics/
-  数学探微：http://$SERVER_NAME/math/
+  数学探微：http://$SERVER_NAME/math/   （小学、初中、高中、大学）
   NVIDIA 认证模拟考试：http://$SERVER_NAME/nvidia-exam/
   总后台：http://$SERVER_NAME/backends/   （要老师账号，不放在主页上）
   词境学生版：http://$SERVER_NAME/word-puzzle/   （要登录，不放在主页上）

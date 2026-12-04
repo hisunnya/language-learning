@@ -34,10 +34,35 @@ class TestTopicSets(unittest.TestCase):
         ids = [topic["id"] for topic in original + added]
         self.assertEqual(len(ids), len(set(ids)))
 
-    def test_supplemental_sets_cover_all_three_audiences(self):
+    def test_supplemental_sets_cover_all_audiences(self):
         added = export_array(APP / "supplemental_topics.js", "SUPPLEMENTAL_TOPICS")
         counts = Counter(topic["level"] for topic in added)
-        self.assertEqual(counts, {"middle": 30, "high": 30, "university": 30})
+        self.assertEqual(counts, {"primary": 30, "middle": 30, "high": 30, "university": 30})
+
+    def test_every_audience_has_topics_and_owns_its_id_range(self):
+        original = export_array(APP / "topics.js", "TOPICS")
+        added = export_array(APP / "supplemental_topics.js", "SUPPLEMENTAL_TOPICS")
+        by_level = Counter(topic["level"] for topic in added)
+        for level in ("primary", "middle", "high", "university"):
+            self.assertGreater(by_level[level], 0, f"学段 {level} 没有补充话题")
+        # 各学段（补充集 + 基础集按默认初中计算）的 id 不能互相撞车
+        seen = {}
+        for topic in original + added:
+            level = topic.get("level", "middle")
+            self.assertNotIn(topic["id"], seen,
+                             f"id {topic['id']} 同时出现在 {seen.get(topic['id'])} 和 {level}")
+            seen[topic["id"]] = level
+        # 小学生话题用独立的 id 段，和另外三个学段不重叠
+        primary_ids = {topic["id"] for topic in added if topic["level"] == "primary"}
+        other_ids = {topic["id"] for topic in added if topic["level"] != "primary"}
+        self.assertFalse(primary_ids & other_ids, "小学生话题的 id 和其它学段撞了")
+
+    def test_audience_tabs_cover_every_level(self):
+        html = (APP / "index.html").read_text(encoding="utf-8")
+        js = (APP / "app.js").read_text(encoding="utf-8")
+        for level in ("primary", "middle", "high", "university"):
+            self.assertIn(f'data-audience="{level}"', html, f"页面上缺少学段按钮 {level}")
+        self.assertIn("'primary'", js, "app.js 的学段白名单里没有 primary")
 
     def test_every_topic_has_a_category_and_useful_hints(self):
         original = export_array(APP / "topics.js", "TOPICS")

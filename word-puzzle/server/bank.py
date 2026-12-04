@@ -490,7 +490,9 @@ def seed_curriculum_banks(db: Database) -> list[int]:
         if default_volume:
             continue
 
-        title = (f"人教版{stage}{grade}{term}" if stage == "初中"
+        # 小学、初中的册名就是「学段 + 年级 + 册别」（人教版小学三年级上册 / 人教版初中七年级上册）；
+        # 高中的册名自带「必修第一册」这样的书名，所以要另外拼。
+        title = (f"人教版{stage}{grade}{term}" if stage in ("小学", "初中")
                  else f"人教版高中{grade}{volume['name']}")
         units = [{
             "name": unit["name"],

@@ -17,8 +17,10 @@ function load(file) {
 
 const Phys = load(path.join(REPO, 'physics', 'js', 'physics-lab-core.js')).PhysicsLabCore;
 const Chem = load(path.join(REPO, 'chemistry', 'js', 'chemistry-lab-core.js')).ChemistryLabCore;
+const MathCore = load(path.join(REPO, 'math', 'js', 'math-core.js')).MathCore;
 const PhysData = JSON.parse(fs.readFileSync(path.join(REPO, 'physics', 'data', 'physics-lab.json'), 'utf8'));
 const ChemData = JSON.parse(fs.readFileSync(path.join(REPO, 'chemistry', 'data', 'chemistry-lab.json'), 'utf8'));
+const MathData = JSON.parse(fs.readFileSync(path.join(REPO, 'math', 'data', 'functions.json'), 'utf8'));
 
 // ---------- 每个知识点都要能算出场景 ----------
 function checkTopics(core, data, label) {
@@ -68,6 +70,37 @@ function checkTopics(core, data, label) {
 }
 checkTopics(Phys, PhysData, '物理');
 checkTopics(Chem, ChemData, '化学');
+checkTopics(MathCore, MathData, '数学');
+
+// ---------- 数学：小学的函数族在边界值上也要画得出来 ----------
+{
+  const primary = MathData.topics.filter((topic) => topic.stage === 'primary');
+  assert.ok(primary.length >= 12, '小学知识点太少');
+  for (const topic of primary) {
+    assert.ok(String(topic.family).startsWith('primary'),
+      `${topic.id} 应该用小学自己的函数族，而不是 ${topic.family}`);
+    for (const p of MathCore.params(topic.family)) {
+      for (const value of [p.min, p.max]) {
+        const scene = MathCore.scene(topic.family, { ...MathCore.defaults(topic.family), [p.key]: value }, 0);
+        assert.ok(scene, `${topic.id} 在 ${p.key}=${value} 时算不出场景`);
+        for (const shape of scene.shapes || []) {
+          for (const point of shape.points || []) {
+            assert.ok(point.every(Number.isFinite), `${topic.family}.${p.key} 边界值产生非法图形点`);
+          }
+          if (shape.type === 'circle' || shape.type === 'arc') {
+            assert.ok(Number.isFinite(shape.radius) && shape.radius > 0, `${topic.family}.${p.key} 半径非法`);
+          }
+        }
+        for (const marker of scene.markers || []) {
+          assert.ok(Number.isFinite(marker.x) && Number.isFinite(marker.y), `${topic.family}.${p.key} 边界值产生非法点`);
+        }
+        for (const label of scene.labels || []) {
+          assert.ok(label.label && label.label.zh && label.label.en, `${topic.family}.${p.key} 点的名字缺一种语言`);
+        }
+      }
+    }
+  }
+}
 
 for (const [core, data, families] of [
   [Phys, PhysData, ['rcCharging', 'quantumWell', 'isothermalGas']],
@@ -145,6 +178,7 @@ function checkSliders(core, label) {
 }
 checkSliders(Phys, '物理');
 checkSliders(Chem, '化学');
+checkSliders(MathCore, '数学');
 
 // ---------- 物理：数值要算对 ----------
 {
@@ -249,4 +283,5 @@ checkSliders(Chem, '化学');
   assert.notDeepStrictEqual(i0.markers[0].x, i1.markers[0].x, '离子没有动');
 }
 
-console.log('lab 行为测试通过（物理 ' + PhysData.topics.length + ' 个、化学 ' + ChemData.topics.length + ' 个知识点）');
+console.log('lab 行为测试通过（物理 ' + PhysData.topics.length + ' 个、化学 ' + ChemData.topics.length +
+  ' 个、数学 ' + MathData.topics.length + ' 个知识点）');

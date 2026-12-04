@@ -3,41 +3,57 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title data-module-zh="新网址提示 · 词境" data-module-en="New website · Lexica">新网址提示 · 词境</title>
+<title>我们搬家啦 · 词境 Lexica</title>
 <link rel="stylesheet" href="/shared/module-header.css?v=c2f015ff">
 <style>
+  /* 搬家提示页：固定用第一套配色（靛蓝 · 雪白），不做语言切换和配色选择。
+     中英文同时显示、字号一样大，中文在上英文在下；手机上也能一眼看清。 */
   body { margin: 0; background: var(--mh-bg); color: var(--mh-ink); font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
-  .cutover-wrap { max-width: 820px; margin: auto; padding: 18px 16px 30px; }
-  .cutover-card { margin-top: 24px; padding: 28px; border: 1px solid var(--mh-line); border-radius: 18px; background: var(--mh-card); line-height: 1.8; }
-  .cutover-card h1 { margin-top: 0; }
-  .cutover-url { display: block; overflow-wrap: anywhere; color: var(--mh-accent); font-size: 20px; }
-  .cutover-actions { display: flex; gap: 12px; flex-wrap: wrap; }
-  .cutover-actions a, .cutover-actions button { padding: 8px 16px; border: 1px solid var(--mh-line); border-radius: 8px; background: var(--mh-bg); color: var(--mh-accent); font: inherit; text-decoration: none; cursor: pointer; }
-  .cutover-actions [aria-disabled="true"] { color: var(--mh-muted); cursor: not-allowed; }
+  .cutover-wrap { max-width: 760px; margin: auto; padding: 14px 12px 30px; }
+  .cutover-card { margin-top: 18px; padding: 26px 20px; border: 1px solid var(--mh-line); border-radius: 18px; background: var(--mh-card); line-height: 1.7; }
+  .cutover-brand { display: flex; align-items: center; gap: 10px; color: inherit; }
+  .cutover-brand strong { font-size: 17px; font-weight: 800; }
+  .cutover-brand em { margin-left: 4px; color: var(--mh-accent); font-size: 10px; font-style: normal; letter-spacing: 1px; }
+  .cutover-brand small { color: var(--mh-muted); font-size: 12.5px; }
+  .cutover-shout { margin: 0 0 12px; font-weight: 800; }
+  /* 中英文两行同一个字号：中文在上，英文在下 */
+  .cutover-shout span { display: block; font-size: 30px; line-height: 1.35; }
+  .cutover-shout .cutover-shout-en { color: var(--mh-accent); }
+  .cutover-note { margin: 0 0 4px; color: var(--mh-muted); font-size: 15px; }
+  /* 英文那句跟在中文下面，和中文同一个字号 */
+  .cutover-note .cutover-note-en { display: block; margin-top: 2px; }
+  .cutover-url { display: block; overflow-wrap: anywhere; color: var(--mh-accent); font-size: 19px; margin: 8px 0 0; }
+  .cutover-status { margin: 10px 0 0; color: var(--mh-muted); }
+  .cutover-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+  .cutover-actions a { padding: 9px 16px; border: 1px solid var(--mh-line); border-radius: 8px; background: var(--mh-bg); color: var(--mh-accent); font: inherit; text-decoration: none; }
+  .cutover-actions [aria-disabled="true"] { color: var(--mh-muted); pointer-events: none; }
+  @media (max-width: 480px) {
+    .cutover-wrap { padding: 10px 10px 22px; }
+    .cutover-card { margin-top: 12px; padding: 20px 15px; border-radius: 14px; }
+    .cutover-shout span { font-size: 22px; }
+    .cutover-url { font-size: 16px; }
+    .cutover-note { font-size: 14px; }
+  }
 </style>
 </head>
 <body>
 <div class="cutover-wrap">
-  <header class="portal-topbar">
-    <div class="portal-brand">
-      <span class="portal-brand-copy"><strong><span data-module-zh="词境" data-module-en="Lexica">词境</span><em>LEXICA</em></strong><small data-module-zh="学习，换一个更稳定的入口" data-module-en="A more reliable home for learning">学习，换一个更稳定的入口</small></span>
-    </div>
-    <div class="portal-topbar-right" id="portalHeaderControls"></div>
+  <header class="cutover-brand">
+    <span class="cutover-brand-copy"><strong>词境<em>LEXICA</em></strong><small>学习，换一个更稳定的入口</small></span>
   </header>
   <main class="cutover-card" id="cutover" data-target-url="" data-redirect-enabled="false" data-delay="10">
-    <h1 data-module-zh="词境的新网址已准备好" data-module-en="Lexica's new address is ready">词境的新网址已准备好</h1>
-    <p data-module-zh="正式切换后，请使用下面的新网址，并更新收藏夹。账号与历史记录以迁移后的云端数据为准，可能需要重新登录。" data-module-en="After the move, use the new address below and update your bookmarks. Your account and history will come from the migrated cloud data; you may need to sign in again.">正式切换后，请使用下面的新网址，并更新收藏夹。账号与历史记录以迁移后的云端数据为准，可能需要重新登录。</p>
+    <h1 class="cutover-shout"><span class="cutover-shout-zh">我们搬家啦！</span><span class="cutover-shout-en">We&#39;ve moved to faster home!</span></h1>
+    <p class="cutover-note">新网站更快也更稳。旧网址会自动跳过去，你也可以直接点下面的链接。<span class="cutover-note-en">The new site is faster and more stable. Old addresses redirect on their own, or use the link below.</span></p>
     <strong class="cutover-url" id="cutoverUrl"></strong>
-    <p id="cutoverStatus" role="status" aria-live="polite"></p>
+    <p class="cutover-status" id="cutoverStatus" role="status" aria-live="polite"></p>
     <div class="cutover-actions">
-      <a id="cutoverGo" href="#" aria-disabled="true" data-module-zh="前往新网站" data-module-en="Open the new website">前往新网站</a>
-      <button id="cutoverCancel" type="button" data-module-zh="取消倒计时" data-module-en="Cancel countdown">取消倒计时</button>
+      <a id="cutoverGo" href="#" aria-disabled="true">前往新网站 / Go to the new site</a>
     </div>
-    <noscript><p data-module-zh="浏览器未启用 JavaScript，不会自动跳转。请在正式切换后手动打开新网址。" data-module-en="JavaScript is disabled, so automatic redirection is unavailable. Open the new address manually after the move.">浏览器未启用 JavaScript，不会自动跳转。请在正式切换后手动打开新网址。</p></noscript>
+    <noscript><p class="cutover-note">浏览器未启用 JavaScript，不会自动跳转。请直接打开上面的新网址。</p></noscript>
   </main>
 </div>
-<script src="/shared/module-header.js?v=0b00f0ec"></script>
-<script src="js/cutover.js?v=c82219cd"></script>
+<script>try { localStorage.setItem('lx_notice_ok', '1'); } catch (e) { /* 隐私模式下忽略 */ }</script>
+<script src="js/cutover.js?v=5ebde53d"></script>
 <script src="/shared/site-footer.js?v=cfd281d8"></script>
 </body>
 </html>

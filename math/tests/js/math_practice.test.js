@@ -1,4 +1,4 @@
-// 大学练习切换语言时保留同题、答案、反馈和得分。
+// 练习跟着实验室的学段走：换学段要换标题、说明和题目。
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
@@ -22,7 +22,8 @@ class Element {
 }
 const ids = {};
 for (const id of ['mathPracticeScore', 'mathPracticeQuestion', 'mathPracticeChoices',
-  'mathPracticeFeedback', 'mathPracticeExplanation', 'mathPracticeNext', 'topicCount', 'seenCount']) {
+  'mathPracticeFeedback', 'mathPracticeExplanation', 'mathPracticeNext', 'topicCount', 'seenCount',
+  'mathPracticeHeading', 'mathPracticeNote']) {
   ids[id] = new Element();
 }
 const events = {};
@@ -32,18 +33,30 @@ const question = {
   answer: '2', choices: ['1', '2', '3', '4']
 };
 let generated = 0;
+const stagesUsed = [];
 let savedSummary;
 let reports = 0;
+const labState = { stage: null };
+let labOptions = null;
 const window = {
-  MathCore: { practiceQuestion: () => { generated++; return question; } },
+  MathCore: {
+    practiceQuestion: (stage) => {
+      generated++;
+      stagesUsed.push(stage);
+      return question;
+    }
+  },
   WPModule: {
     setSummary: fn => { savedSummary = fn; },
     reportNow: () => { reports++; }
   },
-  LabExplorer: () => ({
-    data: { topics: [] }, seen: {}, state: {},
-    start: () => Promise.resolve()
-  }),
+  LabExplorer: (options) => {
+    labOptions = options;
+    return {
+      data: { topics: [] }, seen: {}, state: labState,
+      start: () => Promise.resolve()
+    };
+  },
   addEventListener: (name, callback) => { events[name] = callback; }
 };
 const document = {
@@ -83,4 +96,26 @@ for (let i = 0; i < 8; i++) {
 assert.strictEqual(reports, 1);
 assert.strictEqual(savedSummary().score, 10);
 assert.strictEqual(savedSummary().questions, 10);
-console.log('大学练习行为测试通过');
+
+// ---------- 学段变了，练习区要跟着变 ----------
+const before = generated;
+document.documentElement.lang = 'zh-CN';
+labState.stage = 'primary';
+labOptions.onProgress();
+assert.strictEqual(generated, before + 1, '换学段要换一题');
+assert.strictEqual(stagesUsed[stagesUsed.length - 1], 'primary', '出题要用当前的学段');
+assert.strictEqual(ids.mathPracticeHeading.textContent, '小学基础练习');
+assert.strictEqual(ids.mathPracticeNote.textContent, '数与运算 · 图形与测量 · 每题 10 分');
+
+document.documentElement.lang = 'en';
+events['portal-lang-change']();
+assert.strictEqual(ids.mathPracticeHeading.textContent, 'Primary school practice');
+assert.strictEqual(ids.mathPracticeNote.textContent, 'Numbers · Shapes and measurement · 10 points per question');
+
+labState.stage = 'university';
+labOptions.onProgress();
+assert.strictEqual(ids.mathPracticeHeading.textContent, 'University fundamentals practice');
+assert.strictEqual(ids.mathPracticeNote.textContent, 'Calculus and linear algebra · 10 points per question');
+assert.strictEqual(stagesUsed[stagesUsed.length - 1], 'university');
+
+console.log('分学段练习行为测试通过');

@@ -53,6 +53,9 @@ const POINTS = {
   startBonus: 30,
 };
 
+// 可选的学段（按年龄从小到大）；默认仍是初中。
+const AUDIENCES = ['primary', 'middle', 'high', 'university'];
+
 const state = {
   topics: [],
   categories: [],
@@ -108,7 +111,7 @@ async function init() {
     ...supplemental.SUPPLEMENTAL_TOPICS,
   ];
   const savedLevel = storage.get(STORAGE_KEYS.level, 'middle');
-  state.level = ['middle', 'high', 'university'].includes(savedLevel) ? savedLevel : 'middle';
+  state.level = AUDIENCES.includes(savedLevel) ? savedLevel : 'middle';
 
   // 初始化积分
   if (storage.get(STORAGE_KEYS.points, null) === null) {
@@ -158,7 +161,7 @@ function renderAudienceTabs() {
 }
 
 function selectAudience(level) {
-  if (!['middle', 'high', 'university'].includes(level) || state.level === level) return;
+  if (!AUDIENCES.includes(level) || state.level === level) return;
   state.level = level;
   storage.set(STORAGE_KEYS.level, level);
   state.currentCategory = '__all__';

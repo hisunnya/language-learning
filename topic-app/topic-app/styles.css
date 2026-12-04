@@ -248,9 +248,10 @@ header {
 }
 
 /* ====== 适龄话题集 ====== */
+/* 四个学段按钮（小学 / 初中 / 高中 / 大学）：宽屏一行四个，窄屏排成两行两列 */
 .audience-tabs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
   padding: 5px;
   margin-bottom: 16px;
@@ -771,6 +772,7 @@ header {
 
 /* ====== 响应式 ====== */
 @media (max-width: 640px) {
+  .audience-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .app { padding: 20px 16px 60px; }
   header { margin-bottom: 24px; }
   .brand h1 { font-size: 18px; }

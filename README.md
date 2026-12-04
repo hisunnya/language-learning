@@ -8,13 +8,13 @@
 | 项目 | 内容 | 技术栈 |
 | --- | --- | --- |
 | [`hub/`](hub/) | **词境 Lexica** 网站主页（原「语林」）：七个模块的入口、隐私说明、全站页脚（备案号），中英双语 + 五套配色 | 纯静态 HTML/CSS/JS |
-| [`word-puzzle/`](word-puzzle/) | **词境 Lexica**：英语词汇游戏。四种玩法——中英配对、单词大比拼（拼写）、翻译排排坐（连词成句 + 朗读录音 + 本地语音识别）、动词猎手（拖动动词填空）；人教版 PEP 初中 + 高中内置词库；老师（多租户）管理学生、题库、标签；成绩、访问记录、积分榜（周榜）、奖状徽章；单文件离线页；`/word-puzzle/` 要登录，`/words/` 是免登录的公开版（只有初中、高中配对） | Python 标准库 + SQLite + 原生 JS（无构建），nginx |
+| [`word-puzzle/`](word-puzzle/) | **词境 Lexica**：英语词汇游戏。四种玩法——中英配对、单词大比拼（拼写）、翻译排排坐（连词成句 + 朗读录音 + 本地语音识别）、动词猎手（拖动动词填空）；人教版 PEP 小学 + 初中 + 高中内置词库；老师（多租户）管理学生、题库、标签；成绩、访问记录、积分榜（周榜）、奖状徽章；单文件离线页；`/word-puzzle/` 要登录，`/words/` 是免登录的公开版（只有小学、初中、高中配对） | Python 标准库 + SQLite + 原生 JS（无构建），nginx |
 | [`topic-app/`](topic-app/) | **每日话题 Daily Topics**：适合初中水平的家庭话题讨论，随机抽题 + 参考方向 + 历史记录 | 纯前端，零依赖，localStorage |
 | [`ham-exam/`](ham-exam/) | **无线电执照 Ham Exam**：业余无线电台操作技术能力验证 · 模拟考试系统（1375 道真题题库） | 纯前端，零依赖，localStorage |
 | [`chemistry/`](chemistry/) | **化学探秘 Chem Quest**：初中元素配对、高中反应配平、大学溶液推理；选择、数值填空、配对、排序、找错七种题型。大学练习及图形演示包括弱酸平衡、缓冲溶液与一级反应 | 纯前端，零依赖，localStorage |
 | [`nvidia-exam/`](nvidia-exam/) | **NVIDIA 认证模拟考试 NVIDIA Exam**：NCA-AIIO（AI 基础设施与运维）模拟考试，按官方大纲三知识域比例组卷、计时答题卡、错题本；中英双语题库 | 纯前端，零依赖，localStorage |
 | [`physics/`](physics/) | **物理探秘 Phys Quest**：初中量与单位、高中公式速算、大学概念辨析；公式题参数化出题，错误选项来自典型错误；选择、数值填空、配对、量级排序、找错七种题型，答完附解题步骤。大学内容包括 RC 电路、一维无限深势阱与理想气体等温过程 | 纯前端，零依赖，localStorage |
-| [`math/`](math/) | **数学探微 Math Quest**：初中、高中的函数与几何图形演示；大学内容包括线性变换、泰勒多项式与等比级数，以及微积分、线性代数基础练习；更多课程仍待建设 | 纯前端，零依赖，localStorage |
+| [`math/`](math/) | **数学探微 Math Quest**：小学、初中、高中的函数与几何图形演示；大学内容包括线性变换、泰勒多项式与等比级数，以及微积分、线性代数基础练习；更多课程仍待建设 | 纯前端，零依赖，localStorage |
 
 大学图形的首批主题参考 [MIT 线性代数课程大纲](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/pages/syllabus/)、
 [OpenStax 大学物理 RC 电路](https://openstax.org/books/university-physics-volume-2/pages/10-5-rc-circuits)及
@@ -218,7 +218,7 @@ game-adapter-*.js   存储适配：online 走后端 / offline 写 localStorage
 
 ## 是什么
 
-一个按**初中、高中、大学**分龄的话题讨论工具：选择适合的集合，随机抽题并沿「参考方向」展开交流。默认选中初中生话题集；纯前端，数据在浏览器 localStorage 里。
+一个按**小学、初中、高中、大学**分龄的话题讨论工具：选择适合的集合，随机抽题并沿「参考方向」展开交流。默认选中初中生话题集；纯前端，数据在浏览器 localStorage 里。
 
 | 特性 | 说明 |
 | --- | --- |

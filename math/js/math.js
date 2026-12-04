@@ -37,10 +37,32 @@
   };
 
   var STAGES = [
+    { id: 'primary', zh: '小学', en: 'Primary school' },
     { id: 'junior', zh: '初中', en: 'Middle school' },
     { id: 'high', zh: '高中', en: 'High school' },
     { id: 'university', zh: '大学', en: 'University' }
   ];
+
+  /* 练习区的标题和说明随学段变化（中英文各一套）。
+   * 页面里写死的那一份只是默认值，切学段时由脚本改写。 */
+  var PRACTICE_COPY = {
+    primary: {
+      zh: { title: '小学基础练习', note: '数与运算 · 图形与测量 · 每题 10 分' },
+      en: { title: 'Primary school practice', note: 'Numbers · Shapes and measurement · 10 points per question' }
+    },
+    junior: {
+      zh: { title: '初中基础练习', note: '函数与方程 · 比例与几何 · 每题 10 分' },
+      en: { title: 'Middle school practice', note: 'Functions and equations · Ratio and geometry · 10 points per question' }
+    },
+    high: {
+      zh: { title: '高中基础练习', note: '函数与图像 · 指数对数与数列 · 每题 10 分' },
+      en: { title: 'High school practice', note: 'Functions and graphs · Exponents, logs and sequences · 10 points per question' }
+    },
+    university: {
+      zh: { title: '大学基础练习', note: '微积分与线性代数 · 每题 10 分' },
+      en: { title: 'University fundamentals practice', note: 'Calculus and linear algebra · 10 points per question' }
+    }
+  };
 
   var explorer = window.LabExplorer({
     dataUrl: 'data/functions.json',
@@ -57,6 +79,7 @@
     },
     onProgress: function () {
       updateStats();
+      syncPracticeStage();
       maybeReport();
     }
   });
@@ -64,7 +87,24 @@
   var practice = { question: null, answered: false, correct: false, score: 0, questions: 0 };
   function practiceLanguage() { return document.documentElement.lang.indexOf('en') === 0 ? 'en' : 'zh'; }
   function practiceText(zh, en) { return practiceLanguage() === 'en' ? en : zh; }
+
+  /* 练习跟着实验室当前的学段走 */
+  function practiceStage() {
+    return (explorer.state && explorer.state.stage) || 'university';
+  }
+  function practiceCopy() {
+    return PRACTICE_COPY[practiceStage()] || PRACTICE_COPY.university;
+  }
+  /* 标题和说明随学段改写（语言切换时也要跟着重写） */
+  function updatePracticeHeading() {
+    var copy = practiceCopy()[practiceLanguage()];
+    var heading = document.getElementById('mathPracticeHeading');
+    var note = document.getElementById('mathPracticeNote');
+    if (heading) heading.textContent = copy.title;
+    if (note) note.textContent = copy.note;
+  }
   function updatePracticeLanguage() {
+    updatePracticeHeading();
     var q = practice.question;
     if (!q) return;
     document.getElementById('mathPracticeQuestion').textContent = q.title[practiceLanguage()];
@@ -76,7 +116,7 @@
     }
   }
   function nextPracticeQuestion() {
-    practice.question = Core.practiceQuestion();
+    practice.question = Core.practiceQuestion(practiceStage());
     practice.answered = false;
     document.getElementById('mathPracticeFeedback').textContent = '';
     document.getElementById('mathPracticeExplanation').textContent = '';
@@ -105,6 +145,14 @@
       choices.appendChild(button);
     });
     updatePracticeLanguage();
+  }
+  /* 学段变了就换一套题（引擎在切学段、选知识点时都会回调 onProgress） */
+  var practiceStageId = null;
+  function syncPracticeStage() {
+    var stage = practiceStage();
+    if (stage === practiceStageId) return;
+    practiceStageId = stage;
+    nextPracticeQuestion();
   }
   document.getElementById('mathPracticeNext').addEventListener('click', nextPracticeQuestion);
   window.addEventListener('portal-lang-change', updatePracticeLanguage);

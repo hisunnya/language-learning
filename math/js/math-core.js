@@ -1519,9 +1519,856 @@
     }
   };
 
-  function practiceQuestion(rng) {
-    rng = rng || Math.random;
-    function integer(min, max) { return min + Math.floor(rng() * (max - min + 1)); }
+  /* ================================================================
+   * 小学部分：数与运算、比和比例、图形与几何、统计与平均数
+   * ------------------------------------------------------------
+   * 小学的图形都画成「看得见的量」：分数条、面积模型、条形统计图。
+   * 用的全是共享渲染层已有的形状（多边形 / 线段 / 圆），
+   * 不给共享层增加新的图形词汇（AGENTS.md §9.8）。
+   * ================================================================ */
+
+  /* 一个矩形：分数条、面积模型、条形统计图都靠它拼出来 */
+  function rect(x0, y0, x1, y1, opts) {
+    return poly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], opts);
+  }
+
+  /* 最大公约数：化最简整数比时要用 */
+  function gcd(a, b) {
+    a = Math.abs(Math.round(a)); b = Math.abs(Math.round(b));
+    while (b) { var t = b; b = a % b; a = t; }
+    return a || 1;
+  }
+
+  /* ---------- 小学：分数条（分数与除法的意义） ---------- */
+  FAMILIES.primaryFraction = {
+    params: [
+      { key: 'num', min: 0, max: 12, step: 1, unit: 'count', value: 3, label: f('分子（涂几份）', 'numerator (shaded parts)') },
+      { key: 'den', min: 2, max: 12, step: 1, unit: 'count', value: 4, label: f('分母（平均分成几份）', 'denominator (equal parts)') }
+    ],
+    view: { xMin: -0.6, xMax: 12.6, yMin: -1.8, yMax: 3.2 },
+    build: function (v) {
+      var num = Math.round(v.num), den = Math.round(v.den);
+      var W = 12, H = 1, w = W / den;
+      var shapes = [];
+      for (var i = 0; i < den; i++) {
+        var x0 = i * w;
+        shapes.push(rect(x0, 0, x0 + w, H, { fill: i < num, color: i < num ? 'c1' : 'c3' }));
+      }
+      var q = Math.floor(num / den), r = num % den;
+      var facts = [
+        { label: f('这个分数', 'The fraction'), value: f(num + '/' + den, num + '/' + den) },
+        { label: f('分数与除法', 'Fraction and division'), value: f(num + ' ÷ ' + den + ' = ' + num + '/' + den, num + ' ÷ ' + den + ' = ' + num + '/' + den) },
+        { label: f('分子', 'Numerator'), value: f(num + '（表示取了几份）', num + ' (how many parts are taken)') },
+        { label: f('分母', 'Denominator'), value: f(den + '（表示平均分成几份）', den + ' (into how many equal parts)') },
+        { label: f('带分数', 'Mixed number'), value: f(num + '/' + den + ' = ' + q + ' 又 ' + r + '/' + den, num + '/' + den + ' = ' + q + ' and ' + r + '/' + den) },
+        { label: f('与 1 比', 'Compared with 1'), value: num > den ? f('比 1 大', 'larger than 1') : (num === den ? f('正好等于 1', 'exactly 1') : f('比 1 小', 'smaller than 1')) },
+        { label: f('化成小数', 'As a decimal'), value: f(fmt(num / den), fmt(num / den)) }
+      ];
+      return {
+        curves: [],
+        shapes: shapes,
+        markers: [],
+        labels: [
+          { x: W / 2, y: -0.35, label: f(num + '/' + den, num + '/' + den), align: 'center', dx: 0, dy: 0 },
+          { x: num * w / 2, y: H + 0.15, label: f('涂色部分', 'shaded'), align: 'center', dx: 0, dy: 0 },
+          { x: (num * w + W) / 2, y: H + 0.15, label: f('空白部分', 'blank'), align: 'center', dx: 0, dy: 0 }
+        ],
+        facts: facts
+      };
+    }
+  };
+
+  /* ---------- 小学：小数与数位 ---------- */
+  FAMILIES.primaryDecimal = {
+    params: [
+      { key: 'x', min: 0, max: 10, step: 0.1, value: 3.6, label: f('小数 x', 'decimal x') }
+    ],
+    view: { xMin: -0.8, xMax: 10.8, yMin: -1.8, yMax: 3.2 },
+    build: function (v) {
+      var x = Math.round(v.x * 10) / 10;
+      var intPart = Math.floor(x + 1e-9);
+      var frac = Math.round((x - intPart) * 100) / 100;
+      var tenth = Math.floor(frac * 10 + 1e-9);
+      var hundredth = Math.round((frac * 10 - tenth) * 10);
+      var shapes = [seg([0, 0], [10, 0])];
+      var labels = [];
+      for (var i = 0; i <= 10; i++) {
+        shapes.push(seg([i, -0.14], [i, 0.14]));
+        if (i % 2 === 0) labels.push({ x: i, y: -0.2, label: f(String(i), String(i)), align: 'center', dx: 0, dy: 0 });
+      }
+      labels.push({ x: x, y: 0.3, label: f(fmt(x), fmt(x)), align: 'center', dx: 0, dy: 0 });
+      var facts = [
+        { label: f('这个数', 'The number'), value: f(fmt(x), fmt(x)) },
+        { label: f('整数部分', 'Integer part'), value: f(String(intPart), String(intPart)) },
+        { label: f('小数部分', 'Decimal part'), value: f(fmt(frac), fmt(frac)) },
+        { label: f('十分位上的数', 'Tenths digit'), value: f(String(tenth), String(tenth)) },
+        { label: f('百分位上的数', 'Hundredths digit'), value: hundredth === 0 ? f('没有（末尾的 0 可以省去）', 'none (a trailing zero may be dropped)') : f(String(hundredth), String(hundredth)) },
+        { label: f('化成分数', 'As a fraction'), value: f(fmt(x) + ' = ' + Math.round(x * 10) + '/10', fmt(x) + ' = ' + Math.round(x * 10) + '/10') },
+        { label: f('扩大 10 倍', 'Times ten'), value: f(fmt(x * 10), fmt(x * 10)) }
+      ];
+      return {
+        curves: [],
+        shapes: shapes,
+        markers: [{ x: x, y: 0, kind: 'point' }],
+        bands: [{ from: 0, to: x, side: 'above' }],
+        labels: labels,
+        facts: facts
+      };
+    }
+  };
+
+  /* ---------- 小学：百分数（整体里取百分之几） ---------- */
+  FAMILIES.primaryPercent = {
+    params: [
+      { key: 'p', min: 0, max: 100, step: 0.1, value: 25, label: f('百分数 p（%）', 'percentage p (%)') },
+      { key: 'base', min: 10, max: 1000, step: 0.1, value: 200, label: f('整体（总数）', 'the whole amount') }
+    ],
+    view: { xMin: -0.8, xMax: 10.8, yMin: -2.2, yMax: 3.4 },
+    build: function (v) {
+      var p = Math.round(v.p * 10) / 10;
+      var base = Math.round(v.base * 10) / 10;
+      var part = base * p / 100;
+      var W = 10;
+      var shapes = [
+        rect(0, 0, W, 1, { color: 'c3' }),
+        rect(0, 0, W * p / 100, 1, { fill: true, color: 'c1' })
+      ];
+      var facts = [
+        { label: f('百分数的意义', 'What the percentage means'), value: f(p + '% 表示把整体平均分成 100 份，取其中的 ' + p + ' 份', p + '% means taking ' + p + ' parts out of 100 equal parts') },
+        { label: f('求部分量', 'Find the part'), value: f(fmt(base) + ' 的 ' + p + '% 是 ' + fmt(part), p + '% of ' + fmt(base) + ' is ' + fmt(part)) },
+        { label: f('写成小数', 'As a decimal'), value: f(p + '% = ' + fmt(p / 100), p + '% = ' + fmt(p / 100)) },
+        { label: f('写成分数', 'As a fraction'), value: f(p + '% = ' + p + '/100', p + '% = ' + p + '/100') },
+        { label: f('求百分之几', 'Find the percentage'), value: f(fmt(part) + ' 是 ' + fmt(base) + ' 的 ' + fmt(Math.round(part / base * 1000) / 10) + '%', fmt(part) + ' is ' + fmt(Math.round(part / base * 1000) / 10) + '% of ' + fmt(base)) }
+      ];
+      return {
+        curves: [],
+        shapes: shapes,
+        markers: [],
+        labels: [
+          { x: W / 2, y: 1.25, label: f('整体 ' + fmt(base), 'whole ' + fmt(base)), align: 'center', dx: 0, dy: 0 },
+          { x: Math.max(W * p / 200, 0.6), y: -0.35, label: f(p + '% = ' + fmt(part), p + '% = ' + fmt(part)), align: 'center', dx: 0, dy: 0 }
+        ],
+        facts: facts
+      };
+    }
+  };
+
+  /* ---------- 小学：比和比例 ---------- */
+  FAMILIES.primaryRatio = {
+    params: [
+      { key: 'a', min: 1, max: 10, step: 0.1, value: 3, label: f('前项 a', 'first term a') },
+      { key: 'b', min: 1, max: 10, step: 0.1, value: 4, label: f('后项 b', 'second term b') },
+      { key: 'k', min: 0.1, max: 2, step: 0.1, value: 2, label: f('缩放倍数 k', 'scale factor k') }
+    ],
+    view: { xMin: -0.6, xMax: 9.6, yMin: -1.4, yMax: 3.8 },
+    build: function (v) {
+      var a = Math.round(v.a * 10) / 10, b = Math.round(v.b * 10) / 10, k = Math.round(v.k * 10) / 10;
+      var S = 0.15;
+      var bars = [
+        { x: 0.4, h: a * S, name: 'a', color: 'c1' },
+        { x: 2.0, h: b * S, name: 'b', color: 'c1' },
+        { x: 5.0, h: a * k * S, name: 'a × k', color: 'c2' },
+        { x: 6.6, h: b * k * S, name: 'b × k', color: 'c2' }
+      ];
+      var shapes = [seg([0, 0], [8, 0])];
+      var labels = [];
+      bars.forEach(function (bar) {
+        shapes.push(rect(bar.x, 0, bar.x + 1, bar.h, { fill: true, color: bar.color }));
+        labels.push({ x: bar.x + 0.5, y: bar.h + 0.12, label: f(bar.name, bar.name), align: 'center', dx: 0, dy: 0 });
+      });
+      var simple = (a === Math.round(a) && b === Math.round(b))
+        ? (Math.round(a) / gcd(a, b)) + ' : ' + (Math.round(b) / gcd(a, b))
+        : fmt(a) + ' : ' + fmt(b);
+      var facts = [
+        { label: f('比', 'Ratio'), value: f(fmt(a) + ' : ' + fmt(b), fmt(a) + ' : ' + fmt(b)) },
+        { label: f('比值', 'Ratio value'), value: f(fmt(a) + ' : ' + fmt(b) + ' = ' + fmt(a / b), fmt(a) + ' : ' + fmt(b) + ' = ' + fmt(a / b)) },
+        { label: f('同时扩大', 'Scaling both'), value: f('前项和后项同时乘 ' + fmt(k) + '：' + fmt(a) + ' → ' + fmt(a * k) + '，' + fmt(b) + ' → ' + fmt(b * k), 'both terms times ' + fmt(k) + ': ' + fmt(a) + ' → ' + fmt(a * k) + ', ' + fmt(b) + ' → ' + fmt(b * k)) },
+        { label: f('比的基本性质', 'Basic property'), value: f('比的前项和后项同时乘或除以同一个不为 0 的数，比值不变', 'multiplying or dividing both terms by the same non-zero number keeps the ratio') },
+        { label: f('最简整数比', 'Simplest integer ratio'), value: f(simple, simple) }
+      ];
+      return {
+        curves: [],
+        shapes: shapes,
+        markers: [],
+        labels: labels,
+        facts: facts
+      };
+    }
+  };
+
+  /* ---------- 小学：长方形的面积与周长 ---------- */
+  FAMILIES.primaryRectangle = {
+    params: [
+      { key: 'w', min: 1, max: 10, step: 0.1, value: 6, label: f('长 w', 'length w') },
+      { key: 'h', min: 1, max: 8, step: 0.1, value: 4, label: f('宽 h', 'width h') }
+    ],
+    view: { xMin: -1, xMax: 11, yMin: -1.6, yMax: 9, square: true },
+    build: function (v) {
+      var w = Math.round(v.w * 10) / 10, h = Math.round(v.h * 10) / 10;
+      var shapes = [rect(0, 0, w, h, { fill: true, color: 'c1' })];
+      var i;
+      for (i = 1; i < Math.round(w); i++) shapes.push(seg([i, 0], [i, h], { color: 'c3', width: 0.8 }));
+      for (i = 1; i < Math.round(h); i++) shapes.push(seg([0, i], [w, i], { color: 'c3', width: 0.8 }));
+      var facts = [
+        { label: f('面积', 'Area'), value: f(fmt(w) + ' × ' + fmt(h) + ' = ' + fmt(w * h) + '（平方单位）', fmt(w) + ' × ' + fmt(h) + ' = ' + fmt(w * h) + ' square units') },
+        { label: f('周长', 'Perimeter'), value: f('(' + fmt(w) + ' + ' + fmt(h) + ') × 2 = ' + fmt(2 * (w + h)) + '（长度单位）', '(' + fmt(w) + ' + ' + fmt(h) + ') × 2 = ' + fmt(2 * (w + h))) },
+        { label: f('面积怎么来的', 'Where the area comes from'), value: f('一行摆 ' + fmt(w) + ' 个单位正方形，一共摆 ' + fmt(h) + ' 行', fmt(w) + ' unit squares in a row, ' + fmt(h) + ' rows in all') },
+        { label: f('周长怎么来的', 'Where the perimeter comes from'), value: f('四条边加起来：' + fmt(w) + ' + ' + fmt(w) + ' + ' + fmt(h) + ' + ' + fmt(h), fmt(w) + ' + ' + fmt(w) + ' + ' + fmt(h) + ' + ' + fmt(h)) }
+      ];
+      return {
+        curves: [],
+        shapes: shapes,
+        markers: [],
+        labels: [
+          { x: w / 2, y: 0, label: f('长 ' + fmt(w), 'length ' + fmt(w)), align: 'center', dx: 0, dy: 14 },
+          { x: 0, y: h / 2, label: f('宽 ' + fmt(h), 'width ' + fmt(h)), align: 'right', dx: -8, dy: 0 }
+        ],
+        facts: facts
+      };
+    }
+  };
+
+  /* ---------- 小学：正方形的面积与周长 ---------- */
+  FAMILIES.primarySquare = {
+    params: [
+      { key: 's', min: 1, max: 8, step: 0.1, value: 5, label: f('边长 s', 'side s') }
+    ],
+    view: { xMin: -1, xMax: 9, yMin: -1.6, yMax: 9, square: true },
+    build: function (v) {
+      var s = Math.round(v.s * 10) / 10;
+      var shapes = [rect(0, 0, s, s, { fill: true, color: 'c1' })];
+      for (var i = 1; i < Math.round(s); i++) {
+        shapes.push(seg([i, 0], [i, s], { color: 'c3', width: 0.8 }));
+        shapes.push(seg([0, i], [s, i], { color: 'c3', width: 0.8 }));
+      }
+      var facts = [
+        { label: f('面积', 'Area'), value: f(fmt(s) + ' × ' + fmt(s) + ' = ' + fmt(s * s) + '（平方单位）', fmt(s) + ' × ' + fmt(s) + ' = ' + fmt(s * s) + ' square units') },
+        { label: f('周长', 'Perimeter'), value: f(fmt(s) + ' × 4 = ' + fmt(4 * s) + '（长度单位）', fmt(s) + ' × 4 = ' + fmt(4 * s)) },
+        { label: f('边长和面积的关系', 'Side and area'), value: f('边长扩大到原来的几倍，面积就扩大到它的平方倍', 'scaling the side by k scales the area by k²') },
+        { label: f('对角线', 'Diagonal'), value: f(fmt(s * Math.SQRT2) + '（约 ' + fmt(s) + ' 的 1.41 倍）', fmt(s * Math.SQRT2) + ' (about 1.41 times the side)') }
+      ];
+      return {
+        curves: [],
+        shapes: shapes,
+        markers: [],
+        labels: [
+          { x: s / 2, y: 0, label: f('边长 ' + fmt(s), 'side ' + fmt(s)), align: 'center', dx: 0, dy: 14 }
+        ],
+        facts: facts
+      };
+    }
+  };
+
+  /* ---------- 小学：三角形的面积 ---------- */
+  FAMILIES.primaryTriangleArea = {
+    params: [
+      { key: 'base', min: 1, max: 10, step: 0.1, value: 8, label: f('底 base', 'base') },
+      { key: 'height', min: 1, max: 8, step: 0.1, value: 5, label: f('高 height', 'height') }
+    ],
+    view: { xMin: -1, xMax: 11, yMin: -1.6, yMax: 9, square: true },
+    build: function (v) {
+      var base = Math.round(v.base * 10) / 10, height = Math.round(v.height * 10) / 10;
+      var shapes = [
+        rect(0, 0, base, height, { color: 'c3', dashed: true }),
+        poly([[0, 0], [base, 0], [0, height]], { fill: true, color: 'c1' }),
+        seg([0, 0], [0, height], { color: 'c2' })
+      ];
+      var facts = [
+        { label: f('面积', 'Area'), value: f(fmt(base) + ' × ' + fmt(height) + ' ÷ 2 = ' + fmt(base * height / 2) + '（平方单位）', fmt(base) + ' × ' + fmt(height) + ' ÷ 2 = ' + fmt(base * height / 2) + ' square units') },
+        { label: f('底', 'Base'), value: f(fmt(base), fmt(base)) },
+        { label: f('高', 'Height'), value: f(fmt(height) + '（底边上的高）', fmt(height) + ' (the height on the base)') },
+        { label: f('为什么除以 2', 'Why divide by 2'), value: f('两个完全一样的三角形能拼成一个长方形，长方形面积是 ' + fmt(base * height), 'two identical triangles make one rectangle of area ' + fmt(base * height)) }
+      ];
+      return {
+        curves: [],
+        shapes: shapes,
+        markers: [{ x: 0, y: 0 }, { x: base, y: 0 }, { x: 0, y: height }],
+        labels: [
+          { x: base / 2, y: 0, label: f('底 ' + fmt(base), 'base ' + fmt(base)), align: 'center', dx: 0, dy: 14 },
+          { x: 0, y: height / 2, label: f('高 ' + fmt(height), 'height ' + fmt(height)), align: 'right', dx: -8, dy: 0 }
+        ],
+        facts: facts
+      };
+    }
+  };
+
+  /* ---------- 小学：平行四边形的面积 ---------- */
+  FAMILIES.primaryParallelogram = {
+    params: [
+      { key: 'base', min: 1, max: 8, step: 0.1, value: 6, label: f('底 base', 'base') },
+      { key: 'height', min: 1, max: 8, step: 0.1, value: 4, label: f('高 height', 'height') },
+      { key: 'shear', min: 0, max: 3, step: 0.1, value: 2, label: f('倾斜 shear', 'slant') }
+    ],
+    view: { xMin: -1, xMax: 12, yMin: -1.6, yMax: 9, square: true },
+    build: function (v) {
+      var base = Math.round(v.base * 10) / 10;
+      var height = Math.round(v.height * 10) / 10;
+      var shear = Math.round(v.shear * 10) / 10;
+      var shapes = [
+        rect(shear, 0, shear + base, height, { color: 'c3', dashed: true }),
+        poly([[0, 0], [base, 0], [base + shear, height], [shear, height]], { fill: true, color: 'c1' }),
+        seg([base, 0], [base, height], { color: 'c2', dashed: true })
+      ];
+      var facts = [
+        { label: f('面积', 'Area'), value: f(fmt(base) + ' × ' + fmt(height) + ' = ' + fmt(base * height) + '（平方单位）', fmt(base) + ' × ' + fmt(height) + ' = ' + fmt(base * height) + ' square units') },
+        { label: f('底', 'Base'), value: f(fmt(base), fmt(base)) },
+        { label: f('高', 'Height'), value: f(fmt(height) + '（底到对边的垂直距离）', fmt(height) + ' (the perpendicular distance to the opposite side)') },
+        { label: f('剪拼', 'Cut and move'), value: f('把左边那块三角形剪下来平移到右边，就变成 ' + fmt(base) + ' × ' + fmt(height) + ' 的长方形', 'move the triangle on the left across and it becomes a ' + fmt(base) + ' × ' + fmt(height) + ' rectangle') }
+      ];
+      return {
+        curves: [],
+        shapes: shapes,
+        markers: [{ x: 0, y: 0 }, { x: base, y: 0 }, { x: base + shear, y: height }, { x: shear, y: height }],
+        labels: [
+          { x: base / 2, y: 0, label: f('底 ' + fmt(base), 'base ' + fmt(base)), align: 'center', dx: 0, dy: 14 },
+          { x: base, y: height / 2, label: f('高 ' + fmt(height), 'height ' + fmt(height)), align: 'center', dx: 8, dy: 0 }
+        ],
+        facts: facts
+      };
+    }
+  };
+
+  /* ---------- 小学：梯形的面积 ---------- */
+  FAMILIES.primaryTrapezoid = {
+    params: [
+      { key: 'a', min: 1, max: 9, step: 0.1, value: 4, label: f('上底 a', 'top base a') },
+      { key: 'b', min: 2, max: 12, step: 0.1, value: 8, label: f('下底 b', 'bottom base b') },
+      { key: 'h', min: 1, max: 8, step: 0.1, value: 5, label: f('高 h', 'height h') }
+    ],
+    view: { xMin: -4, xMax: 13, yMin: -1.6, yMax: 9, square: true },
+    build: function (v) {
+      var a = Math.round(v.a * 10) / 10, b = Math.round(v.b * 10) / 10, h = Math.round(v.h * 10) / 10;
+      var off = (b - a) / 2;
+      var shapes = [
+        poly([[0, 0], [b, 0], [b - off, h], [off, h]], { fill: true, color: 'c1' }),
+        seg([off, h], [off, 0], { color: 'c2', dashed: true })
+      ];
+      var facts = [
+        { label: f('面积', 'Area'), value: f('(' + fmt(a) + ' + ' + fmt(b) + ') × ' + fmt(h) + ' ÷ 2 = ' + fmt((a + b) * h / 2) + '（平方单位）', '(' + fmt(a) + ' + ' + fmt(b) + ') × ' + fmt(h) + ' ÷ 2 = ' + fmt((a + b) * h / 2) + ' square units') },
+        { label: f('上底', 'Top base'), value: f(fmt(a), fmt(a)) },
+        { label: f('下底', 'Bottom base'), value: f(fmt(b), fmt(b)) },
+        { label: f('高', 'Height'), value: f(fmt(h) + '（两底之间的垂直距离）', fmt(h) + ' (the perpendicular distance between the bases)') },
+        { label: f('两个一样的梯形', 'Two identical trapezoids'), value: f('能拼成底 ' + fmt(a + b) + '、高 ' + fmt(h) + ' 的平行四边形', 'they make a parallelogram of base ' + fmt(a + b) + ' and height ' + fmt(h)) }
+      ];
+      return {
+        curves: [],
+        shapes: shapes,
+        markers: [{ x: 0, y: 0 }, { x: b, y: 0 }, { x: b - off, y: h }, { x: off, y: h }],
+        labels: [
+          { x: b / 2, y: h, label: f('上底 ' + fmt(a), 'top base ' + fmt(a)), align: 'center', dx: 0, dy: -2 },
+          { x: b / 2, y: 0, label: f('下底 ' + fmt(b), 'bottom base ' + fmt(b)), align: 'center', dx: 0, dy: 14 },
+          { x: off, y: h / 2, label: f('高 ' + fmt(h), 'height ' + fmt(h)), align: 'right', dx: -8, dy: 0 }
+        ],
+        facts: facts
+      };
+    }
+  };
+
+  /* ---------- 小学：圆的周长与面积 ---------- */
+  FAMILIES.primaryCircle = {
+    params: [
+      { key: 'r', min: 0.5, max: 5, step: 0.1, value: 3, label: f('半径 r', 'radius r') }
+    ],
+    view: { xMin: -6, xMax: 6, yMin: -6, yMax: 6, square: true },
+    build: function (v) {
+      var r = Math.round(v.r * 10) / 10;
+      var shapes = [
+        rect(-r, -r, r, r, { color: 'c3', dashed: true }),
+        circ(0, 0, r, { fill: true, color: 'c1' }),
+        seg([0, 0], [r, 0], { color: 'c2' }),
+        seg([-r, 0], [r, 0], { color: 'c3', dashed: true })
+      ];
+      var facts = [
+        { label: f('周长', 'Circumference'), value: f('C = 2πr ≈ 2 × 3.14 × ' + fmt(r) + ' = ' + fmt(2 * 3.14 * r), 'C = 2πr ≈ 2 × 3.14 × ' + fmt(r) + ' = ' + fmt(2 * 3.14 * r)) },
+        { label: f('面积', 'Area'), value: f('S = πr² ≈ 3.14 × ' + fmt(r) + '² = ' + fmt(3.14 * r * r), 'S = πr² ≈ 3.14 × ' + fmt(r) + '² = ' + fmt(3.14 * r * r)) },
+        { label: f('直径', 'Diameter'), value: f('d = 2r = ' + fmt(2 * r), 'd = 2r = ' + fmt(2 * r)) },
+        { label: f('周长和直径的关系', 'Circumference and diameter'), value: f('C ÷ d = π ≈ 3.14（圆周率）', 'C ÷ d = π ≈ 3.14 (the circle constant)') },
+        { label: f('和外面正方形比', 'Compared with the square'), value: f('正方形面积 ' + fmt(4 * r * r) + '，圆只有它的 ' + fmt(Math.round(3.14 * r * r / (4 * r * r) * 100)) + '%', 'the square has area ' + fmt(4 * r * r) + ', the circle only ' + fmt(Math.round(3.14 * r * r / (4 * r * r) * 100)) + '% of it') }
+      ];
+      return {
+        curves: [],
+        shapes: shapes,
+        markers: [{ x: r, y: 0 }, { x: -r, y: 0 }, { x: 0, y: 0 }],
+        labels: [
+          { x: r / 2, y: 0, label: f('半径 ' + fmt(r), 'radius ' + fmt(r)), align: 'center', dx: 0, dy: 12 },
+          { x: 0, y: -0.2, label: f('直径 ' + fmt(2 * r), 'diameter ' + fmt(2 * r)), align: 'center', dx: 0, dy: 14 }
+        ],
+        facts: facts
+      };
+    }
+  };
+
+  /* ---------- 小学：简易方程（解方程就是找使等式成立的数） ---------- */
+  FAMILIES.primaryEquation = {
+    params: [
+      { key: 'a', min: 1, max: 4, step: 1, unit: 'count', value: 2, label: f('系数 a', 'coefficient a') },
+      { key: 'b', min: 0, max: 10, step: 1, unit: 'count', value: 5, label: f('常数 b', 'constant b') },
+      { key: 'x', min: 1, max: 8, step: 1, unit: 'count', value: 6, label: f('解 x', 'solution x') }
+    ],
+    view: { xMin: -1.5, xMax: 43, yMin: -2.4, yMax: 4.4 },
+    build: function (v) {
+      var a = Math.round(v.a), b = Math.round(v.b), x = Math.round(v.x);
+      var c = a * x + b;
+      var shapes = [seg([0, 0], [c, 0])];
+      var labels = [];
+      for (var i = 0; i <= c; i += 5) {
+        shapes.push(seg([i, -0.2], [i, 0.2]));
+        labels.push({ x: i, y: -0.3, label: f(String(i), String(i)), align: 'center', dx: 0, dy: 0 });
+      }
+      labels.push({ x: x, y: 0.3, label: f('x = ' + x, 'x = ' + x), align: 'center', dx: 0, dy: 0 });
+      labels.push({ x: c, y: 0.9, label: f(a + ' × x + ' + b + ' = ' + c, a + ' × x + ' + b + ' = ' + c), align: 'center', dx: 0, dy: 0 });
+      var facts = [
+        { label: f('方程', 'Equation'), value: f(a + ' × x + ' + b + ' = ' + c, a + ' × x + ' + b + ' = ' + c) },
+        { label: f('解', 'Solution'), value: f('x = ' + x, 'x = ' + x) },
+        { label: f('怎么解', 'How to solve'), value: f('两边同时减 ' + b + ' 得 ' + a + 'x = ' + (a * x) + '，两边同时除以 ' + a + ' 得 x = ' + x, 'subtract ' + b + ' from both sides to get ' + a + 'x = ' + (a * x) + ', then divide both sides by ' + a + ' to get x = ' + x) },
+        { label: f('检验', 'Check'), value: f('把 x = ' + x + ' 代回去：' + a + ' × ' + x + ' + ' + b + ' = ' + c + '，等式成立', 'put x = ' + x + ' back: ' + a + ' × ' + x + ' + ' + b + ' = ' + c + ', so it holds') },
+        { label: f('等式的性质', 'Property of equalities'), value: f('等式两边同时加、减、乘、除同一个数（除数不为 0），等式仍然成立', 'adding, subtracting, multiplying or dividing both sides by the same number (not zero) keeps the equality true') }
+      ];
+      return {
+        curves: [],
+        shapes: shapes,
+        markers: [{ x: x, y: 0, kind: 'point' }],
+        labels: labels,
+        facts: facts
+      };
+    }
+  };
+
+  /* ---------- 小学：统计与平均数（条形统计图） ---------- */
+  FAMILIES.primaryAverage = {
+    params: [
+      { key: 'h1', min: 0, max: 100, step: 1, unit: 'count', value: 80, label: f('第 1 个数', 'value 1') },
+      { key: 'h2', min: 0, max: 100, step: 1, unit: 'count', value: 60, label: f('第 2 个数', 'value 2') },
+      { key: 'h3', min: 0, max: 100, step: 1, unit: 'count', value: 90, label: f('第 3 个数', 'value 3') },
+      { key: 'h4', min: 0, max: 100, step: 1, unit: 'count', value: 70, label: f('第 4 个数', 'value 4') }
+    ],
+    view: { xMin: -0.8, xMax: 8.8, yMin: -2, yMax: 112 },
+    build: function (v) {
+      var vals = [Math.round(v.h1), Math.round(v.h2), Math.round(v.h3), Math.round(v.h4)];
+      var shapes = [seg([0, 0], [8, 0])];
+      var labels = [];
+      for (var i = 0; i < vals.length; i++) {
+        var x = 0.3 + i * 1.9;
+        shapes.push(rect(x, 0, x + 1, vals[i], { fill: true, color: 'c1' }));
+        labels.push({ x: x + 0.5, y: vals[i] + 3, label: f(String(vals[i]), String(vals[i])), align: 'center', dx: 0, dy: 0 });
+        labels.push({ x: x + 0.5, y: -2, label: f('第 ' + (i + 1) + ' 个', 'no. ' + (i + 1)), align: 'center', dx: 0, dy: 0 });
+      }
+      var sum = vals[0] + vals[1] + vals[2] + vals[3];
+      var avg = sum / 4;
+      var sorted = vals.slice().sort(function (p, q) { return p - q; });
+      var median = (sorted[1] + sorted[2]) / 2;
+      var facts = [
+        { label: f('平均数', 'Average'), value: f('(' + vals.join(' + ') + ') ÷ 4 = ' + fmt(avg), '(' + vals.join(' + ') + ') ÷ 4 = ' + fmt(avg)) },
+        { label: f('最高', 'Highest'), value: f(String(sorted[3]), String(sorted[3])) },
+        { label: f('最低', 'Lowest'), value: f(String(sorted[0]), String(sorted[0])) },
+        { label: f('极差', 'Range'), value: f(String(sorted[3]) + ' − ' + String(sorted[0]) + ' = ' + String(sorted[3] - sorted[0]), String(sorted[3]) + ' − ' + String(sorted[0]) + ' = ' + String(sorted[3] - sorted[0])) },
+        { label: f('中位数', 'Median'), value: f('(' + sorted[1] + ' + ' + sorted[2] + ') ÷ 2 = ' + fmt(median), '(' + sorted[1] + ' + ' + sorted[2] + ') ÷ 2 = ' + fmt(median)) }
+      ];
+      return {
+        curves: [],
+        shapes: shapes,
+        markers: [],
+        guides: [{ kind: 'hline', at: avg, label: f('平均数 ' + fmt(avg), 'average ' + fmt(avg)) }],
+        labels: labels,
+        facts: facts
+      };
+    }
+  };
+
+  /* ---------- 小学：四则运算与运算律（面积模型） ---------- */
+  FAMILIES.primaryOperation = {
+    params: [
+      { key: 'a', min: 1, max: 9, step: 0.1, value: 3, label: f('第一个加数 a', 'first addend a') },
+      { key: 'b', min: 1, max: 9, step: 0.1, value: 4, label: f('第二个加数 b', 'second addend b') },
+      { key: 'c', min: 1, max: 9, step: 0.1, value: 5, label: f('乘数 c', 'multiplier c') }
+    ],
+    view: { xMin: -1, xMax: 19, yMin: -1.6, yMax: 10, square: true },
+    build: function (v) {
+      var a = Math.round(v.a * 10) / 10, b = Math.round(v.b * 10) / 10, c = Math.round(v.c * 10) / 10;
+      var shapes = [
+        rect(0, 0, a, c, { fill: true, color: 'c1' }),
+        rect(a, 0, a + b, c, { fill: true, color: 'c2' })
+      ];
+      var i;
+      for (i = 1; i < Math.round(a + b); i++) shapes.push(seg([i, 0], [i, c], { color: 'c3', width: 0.8 }));
+      for (i = 1; i < Math.round(c); i++) shapes.push(seg([0, i], [a + b, i], { color: 'c3', width: 0.8 }));
+      var facts = [
+        { label: f('两个乘积', 'The two products'), value: f(fmt(a) + ' × ' + fmt(c) + ' = ' + fmt(a * c) + '，' + fmt(b) + ' × ' + fmt(c) + ' = ' + fmt(b * c), fmt(a) + ' × ' + fmt(c) + ' = ' + fmt(a * c) + ', ' + fmt(b) + ' × ' + fmt(c) + ' = ' + fmt(b * c)) },
+        { label: f('乘法分配律', 'Distributive law'), value: f('(' + fmt(a) + ' + ' + fmt(b) + ') × ' + fmt(c) + ' = ' + fmt((a + b) * c) + ' = ' + fmt(a * c) + ' + ' + fmt(b * c), '(' + fmt(a) + ' + ' + fmt(b) + ') × ' + fmt(c) + ' = ' + fmt((a + b) * c) + ' = ' + fmt(a * c) + ' + ' + fmt(b * c)) },
+        { label: f('乘法交换律', 'Commutative law of multiplication'), value: f(fmt(a) + ' × ' + fmt(b) + ' = ' + fmt(b) + ' × ' + fmt(a), fmt(a) + ' × ' + fmt(b) + ' = ' + fmt(b) + ' × ' + fmt(a)) },
+        { label: f('乘法结合律', 'Associative law of multiplication'), value: f('(' + fmt(a) + ' × ' + fmt(b) + ') × ' + fmt(c) + ' = ' + fmt(a) + ' × (' + fmt(b) + ' × ' + fmt(c) + ')', '(' + fmt(a) + ' × ' + fmt(b) + ') × ' + fmt(c) + ' = ' + fmt(a) + ' × (' + fmt(b) + ' × ' + fmt(c) + ')') },
+        { label: f('加法交换律与结合律', 'Laws of addition'), value: f(fmt(a) + ' + ' + fmt(b) + ' = ' + fmt(b) + ' + ' + fmt(a) + '；(a + b) + c = a + (b + c)', fmt(a) + ' + ' + fmt(b) + ' = ' + fmt(b) + ' + ' + fmt(a) + '; (a + b) + c = a + (b + c)') }
+      ];
+      return {
+        curves: [],
+        shapes: shapes,
+        markers: [],
+        labels: [
+          { x: a / 2, y: c / 2, label: f(fmt(a) + ' × ' + fmt(c), fmt(a) + ' × ' + fmt(c)), align: 'center', dx: 0, dy: 0 },
+          { x: a + b / 2, y: c / 2, label: f(fmt(b) + ' × ' + fmt(c), fmt(b) + ' × ' + fmt(c)), align: 'center', dx: 0, dy: 0 },
+          { x: (a + b) / 2, y: 0, label: f('(' + fmt(a) + ' + ' + fmt(b) + ') × ' + fmt(c), '(' + fmt(a) + ' + ' + fmt(b) + ') × ' + fmt(c)), align: 'center', dx: 0, dy: 14 }
+        ],
+        facts: facts
+      };
+    }
+  };
+
+  /* ---------- 小学：单位换算 ---------- */
+  FAMILIES.primaryUnit = {
+    params: [
+      { key: 'm', min: 0, max: 10, step: 0.1, value: 3.5, label: f('长度（米）', 'length in metres') }
+    ],
+    view: { xMin: -0.8, xMax: 10.8, yMin: -1.8, yMax: 3.2 },
+    build: function (v) {
+      var m = Math.round(v.m * 10) / 10;
+      var shapes = [seg([0, 0], [10, 0])];
+      var labels = [];
+      for (var i = 0; i <= 10; i++) {
+        shapes.push(seg([i, -0.2], [i, 0.2]));
+        labels.push({ x: i, y: -0.3, label: f(String(i), String(i)), align: 'center', dx: 0, dy: 0 });
+      }
+      for (var j = 0; j < 20; j++) {
+        var x = j * 0.5 + 0.5;
+        shapes.push(seg([x, -0.1], [x, 0.1]));
+      }
+      labels.push({ x: m, y: 0.3, label: f(fmt(m) + ' 米', fmt(m) + ' m'), align: 'center', dx: 0, dy: 0 });
+      var facts = [
+        { label: f('长度单位', 'Length units'), value: f('1 米 = 100 厘米，1 厘米 = 10 毫米', '1 m = 100 cm, 1 cm = 10 mm') },
+        { label: f('换成厘米', 'In centimetres'), value: f(fmt(m) + ' 米 = ' + fmt(m * 100) + ' 厘米', fmt(m) + ' m = ' + fmt(m * 100) + ' cm') },
+        { label: f('质量单位', 'Mass units'), value: f('1 千克 = 1000 克，1 吨 = 1000 千克', '1 kg = 1000 g, 1 t = 1000 kg') },
+        { label: f('时间单位', 'Time units'), value: f('1 时 = 60 分，1 分 = 60 秒', '1 h = 60 min, 1 min = 60 s') },
+        { label: f('面积单位', 'Area units'), value: f('1 平方米 = 100 平方分米 = 10000 平方厘米', '1 m² = 100 dm² = 10000 cm²') }
+      ];
+      return {
+        curves: [],
+        shapes: shapes,
+        markers: [{ x: m, y: 0, kind: 'point' }],
+        bands: [{ from: 0, to: m, side: 'above' }],
+        labels: labels,
+        facts: facts
+      };
+    }
+  };
+
+  /* ---------- 练习题：按学段出题 ---------- */
+  /* 每个学段一套：
+     小学 —— 数与运算、分数、图形与测量；
+     初中 —— 一次函数、方程、比例、几何；
+     高中 —— 函数与图像、指数对数、数列；
+     大学 —— 微积分与线性代数（原来就有的那一套）。
+     不给 stage 时仍然出大学题（向后兼容）。 */
+
+  function makeInt(rng) {
+    return function (min, max) { return min + Math.floor(rng() * (max - min + 1)); };
+  }
+
+  /* 打乱选项：和原来一样，用同一个随机源 */
+  function shuffleChoices(rng, choices) {
+    var integer = makeInt(rng);
+    for (var i = choices.length - 1; i > 0; i--) {
+      var j = integer(0, i), tmp = choices[i]; choices[i] = choices[j]; choices[j] = tmp;
+    }
+    return choices;
+  }
+
+  /* 造四个互不相同的选项：答案一定在里面，其余从备选里挑 */
+  function buildChoices(rng, answer, pool, filler) {
+    var out = [answer];
+    function push(list) {
+      for (var i = 0; i < list.length && out.length < 4; i++) {
+        if (out.indexOf(list[i]) < 0) out.push(list[i]);
+      }
+    }
+    push(pool || []);
+    push(filler || []);
+    if (out.length < 4 && isFinite(Number(answer))) {
+      var n = 1;
+      while (out.length < 4) {
+        var cand = String(Number(answer) + n);
+        if (out.indexOf(cand) < 0) out.push(cand);
+        n++;
+      }
+    }
+    return shuffleChoices(rng, out);
+  }
+
+  /* 带符号的加减号：负数写成「− 2」，不写成「+ -2」 */
+  function signed(n) {
+    return n >= 0 ? ' + ' + n : ' − ' + Math.abs(n);
+  }
+
+  /* 随机取一个真分数（分子分母互质，约分后才是它真正的样子） */
+  function coprimeFraction(integer) {
+    for (var i = 0; i < 20; i++) {
+      var d = integer(2, 9), n = integer(1, d - 1);
+      if (gcd(n, d) === 1) return [n, d];
+    }
+    return [1, 2];
+  }
+
+  /* 小学：数与运算、分数、图形与测量 */
+  function primaryQuestion(rng) {
+    var integer = makeInt(rng);
+    var kind = integer(0, 6);
+    var answer, choices, title, explanation;
+    if (kind === 0) {
+      /* 四则运算 */
+      var a = integer(2, 9), b = integer(2, 9), res, text;
+      var op = integer(0, 3);
+      if (op === 0) {
+        res = a + b; text = a + ' + ' + b;
+      } else if (op === 1) {
+        if (b > a) { var t = a; a = b; b = t; }
+        res = a - b; text = a + ' − ' + b;
+      } else if (op === 2) {
+        res = a * b; text = a + ' × ' + b;
+      } else {
+        var quotient = integer(2, 9);
+        res = quotient; text = (a * quotient) + ' ÷ ' + a;
+      }
+      answer = String(res);
+      choices = buildChoices(rng, answer, [String(res + 1), String(res + 2), String(res - 1), String(res + 10)]);
+      title = f('计算：' + text + ' = ？', 'Calculate: ' + text + ' = ?');
+      explanation = f(text + ' = ' + res + '。可以先估算结果的范围，再算出准确值。',
+        text + ' = ' + res + '. Estimate the range first, then work out the exact value.');
+    } else if (kind === 1) {
+      /* 分数比较 */
+      var fa = coprimeFraction(integer), fb = coprimeFraction(integer);
+      var n1 = fa[0], d1 = fa[1], n2 = fb[0], d2 = fb[1];
+      var l1 = n1 * d2, l2 = n2 * d1;
+      var big = l1 > l2 ? n1 + '/' + d1 : n2 + '/' + d2;
+      var small = l1 > l2 ? n2 + '/' + d2 : n1 + '/' + d1;
+      if (l1 === l2) { n2 = (n2 === 1 && d2 > 2) ? 2 : 1; l2 = n2 * d1; big = l1 > l2 ? n1 + '/' + d1 : n2 + '/' + d2; small = l1 > l2 ? n2 + '/' + d2 : n1 + '/' + d1; }
+      var sum = (n1 * d2 + n2 * d1) + '/' + (d1 * d2);
+      answer = big;
+      choices = buildChoices(rng, answer, [small, sum], ['1/3', '2/3', '3/4', '1/5', '2/5', '3/5', '4/5', '1/6', '5/6']);
+      title = f('下面两个分数中，较大的一个是多少？' + n1 + '/' + d1 + ' 和 ' + n2 + '/' + d2,
+        'Which of these two fractions is the larger one? ' + n1 + '/' + d1 + ' and ' + n2 + '/' + d2);
+      explanation = f('通分：' + n1 + '/' + d1 + ' = ' + l1 + '/' + (d1 * d2) + '，' + n2 + '/' + d2 + ' = ' + l2 + '/' + (d1 * d2) + '，所以较大的分数是 ' + big + '。',
+        'Common denominator: ' + n1 + '/' + d1 + ' = ' + l1 + '/' + (d1 * d2) + ' and ' + n2 + '/' + d2 + ' = ' + l2 + '/' + (d1 * d2) + ', so the larger one is ' + big + '.');
+    } else if (kind === 2) {
+      /* 面积与周长 */
+      var w = integer(2, 12), h = integer(2, 9);
+      var res2, askArea = integer(0, 1) === 0;
+      if (askArea) {
+        res2 = w * h;
+        title = f('一个长方形长 ' + w + ' 厘米、宽 ' + h + ' 厘米，它的面积是多少平方厘米？',
+          'A rectangle is ' + w + ' cm long and ' + h + ' cm wide. What is its area in square centimetres?');
+        explanation = f('长方形面积 = 长 × 宽 = ' + w + ' × ' + h + ' = ' + res2 + '（平方厘米）。',
+          'Area = length × width = ' + w + ' × ' + h + ' = ' + res2 + ' square centimetres.');
+      } else {
+        res2 = 2 * (w + h);
+        title = f('一个长方形长 ' + w + ' 厘米、宽 ' + h + ' 厘米，它的周长是多少厘米？',
+          'A rectangle is ' + w + ' cm long and ' + h + ' cm wide. What is its perimeter in centimetres?');
+        explanation = f('长方形周长 = (长 + 宽) × 2 = (' + w + ' + ' + h + ') × 2 = ' + res2 + '（厘米）。',
+          'Perimeter = (length + width) × 2 = (' + w + ' + ' + h + ') × 2 = ' + res2 + ' cm.');
+      }
+      answer = String(res2);
+      choices = buildChoices(rng, answer, [String(res2 + 1), String(res2 + 2), String(res2 - 2), String(res2 + 4)]);
+    } else if (kind === 3) {
+      /* 百分数 */
+      var base = integer(2, 20) * 10, pct = integer(1, 9) * 10;
+      var part = base * pct / 100;
+      answer = String(part);
+      choices = buildChoices(rng, answer, [String(part + base / 10), String(part + 10), String(part - 10), String(part * 2)]);
+      title = f('一件商品原价 ' + base + ' 元，降价 ' + pct + '%，便宜了多少钱（元）？',
+        'A jacket costs ' + base + ' yuan and the price is reduced by ' + pct + '%. How many yuan is the discount?');
+      explanation = f(base + ' 的 ' + pct + '% 是 ' + base + ' × ' + pct + '% = ' + part + '（元）。',
+        pct + '% of ' + base + ' is ' + base + ' × ' + pct + '% = ' + part + ' yuan.');
+    } else if (kind === 4) {
+      /* 简单方程 */
+      var ka = integer(2, 5), kx = integer(2, 12), kb = integer(1, 15);
+      var kc = ka * kx + kb;
+      answer = String(kx);
+      choices = buildChoices(rng, answer, [String(kx + 1), String(kx - 1), String(kx + 2), String(kx - 2)]);
+      title = f('解方程：' + ka + 'x + ' + kb + ' = ' + kc + '，x = ？', 'Solve ' + ka + 'x + ' + kb + ' = ' + kc + ', x = ?');
+      explanation = f('两边同时减 ' + kb + ' 得 ' + ka + 'x = ' + (ka * kx) + '，两边同时除以 ' + ka + ' 得 x = ' + kx + '。',
+        'Subtract ' + kb + ' from both sides: ' + ka + 'x = ' + (ka * kx) + '; divide both sides by ' + ka + ': x = ' + kx + '.');
+    } else if (kind === 5) {
+      /* 比与比例 */
+      var ra = integer(2, 4), rk = integer(1, 3), rc = integer(2, 6);
+      var rb = ra * rk, rd = rk * rc;
+      answer = String(rd);
+      choices = buildChoices(rng, answer, [String(rd + 1), String(rd - 1), String(rd + 2), String(rd * 2)]);
+      title = f('解比例：' + ra + ' : ' + rb + ' = ' + rc + ' : x，x = ？',
+        'Solve the proportion ' + ra + ' : ' + rb + ' = ' + rc + ' : x, x = ?');
+      explanation = f('比值不变：' + ra + ' : ' + rb + ' 的比值是 ' + (rb / ra) + '，所以 x = ' + rc + ' × ' + (rb / ra) + ' = ' + rd + '。',
+        'The ratio stays the same: ' + ra + ' : ' + rb + ' equals ' + (rb / ra) + ', so x = ' + rc + ' × ' + (rb / ra) + ' = ' + rd + '.');
+    } else {
+      /* 单位换算 */
+      var units = [
+        { zh: '3.5 千克等于多少克', en: 'How many grams are 3.5 kilograms', value: 3.5, factor: 1000, op: '× 1000', opEn: 'multiplying by 1000' },
+        { zh: '250 厘米等于多少米', en: 'How many metres are 250 centimetres', value: 250, factor: 0.01, op: '÷ 100', opEn: 'dividing by 100' },
+        { zh: '2 米等于多少厘米', en: 'How many centimetres are 2 metres', value: 2, factor: 100, op: '× 100', opEn: 'multiplying by 100' },
+        { zh: '3 小时等于多少分钟', en: 'How many minutes are 3 hours', value: 3, factor: 60, op: '× 60', opEn: 'multiplying by 60' },
+        { zh: '5 分钟等于多少秒', en: 'How many seconds are 5 minutes', value: 5, factor: 60, op: '× 60', opEn: 'multiplying by 60' },
+        { zh: '2 吨等于多少千克', en: 'How many kilograms are 2 tonnes', value: 2, factor: 1000, op: '× 1000', opEn: 'multiplying by 1000' }
+      ];
+      var u = units[integer(0, units.length - 1)];
+      var uv = u.value * u.factor;
+      answer = String(uv);
+      choices = buildChoices(rng, answer, [String(uv * 2), String(uv / 2), String(uv + 1), String(uv * 10)]);
+      title = f(u.zh + '？', u.en + '?');
+      explanation = f('换算关系：' + u.value + ' ' + u.op + ' = ' + uv + '。',
+        'Convert by ' + u.opEn + ': ' + u.value + ' → ' + uv + '.');
+    }
+    return { kind: kind, stage: 'primary', title: title, explanation: explanation, answer: answer, choices: choices };
+  }
+
+  /* 初中：一次函数、方程、比例、几何基础 */
+  function juniorQuestion(rng) {
+    var integer = makeInt(rng);
+    var kind = integer(0, 6);
+    var answer, choices, title, explanation;
+    if (kind === 0) {
+      /* 一次函数求值 */
+      var k = integer(1, 4), b = integer(-4, 5), x = integer(1, 5);
+      var y = k * x + b;
+      answer = String(y);
+      choices = buildChoices(rng, answer, [String(y + k), String(y - k), String(y + 1), String(y - 1)]);
+      title = f('一次函数 y = ' + k + 'x' + signed(b) + '，当 x = ' + x + ' 时，y = ？',
+        'For the linear function y = ' + k + 'x' + signed(b) + ', what is y when x = ' + x + '?');
+      explanation = f('代入求值：y = ' + k + ' × ' + x + signed(b) + ' = ' + y + '。',
+        'Substitute: y = ' + k + ' × ' + x + signed(b) + ' = ' + y + '.');
+    } else if (kind === 1) {
+      /* 一元一次方程 */
+      var a = integer(2, 5), sx = integer(1, 9), bb = integer(-5, 9);
+      var c = a * sx + bb;
+      answer = String(sx);
+      choices = buildChoices(rng, answer, [String(sx + 1), String(sx - 1), String(sx + 2), String(sx - 2)]);
+      title = f('解一元一次方程：' + a + 'x' + signed(bb) + ' = ' + c + '，x = ？',
+        'Solve the linear equation ' + a + 'x' + signed(bb) + ' = ' + c + ', x = ?');
+      explanation = f('移项：' + a + 'x = ' + (a * sx) + '；系数化 1：x = ' + sx + '。',
+        'Move the constant: ' + a + 'x = ' + (a * sx) + '; divide by ' + a + ': x = ' + sx + '.');
+    } else if (kind === 2) {
+      /* 比例 */
+      var pa = integer(2, 4), pk = integer(1, 3), pc = integer(2, 6);
+      var pb = pa * pk, pd = pk * pc;
+      answer = String(pd);
+      choices = buildChoices(rng, answer, [String(pd + 1), String(pd - 1), String(pd + 2), String(pd * 2)]);
+      title = f('解比例：' + pa + ' : ' + pb + ' = ' + pc + ' : x，x = ？',
+        'Solve the proportion ' + pa + ' : ' + pb + ' = ' + pc + ' : x, x = ?');
+      explanation = f('比例的基本性质：外项之积等于内项之积，' + pa + 'x = ' + pb + ' × ' + pc + '，所以 x = ' + pd + '。',
+        'Cross multiplication: ' + pa + 'x = ' + pb + ' × ' + pc + ', so x = ' + pd + '.');
+    } else if (kind === 3) {
+      /* 三角形内角和 */
+      var A = integer(30, 80), B = integer(30, 80);
+      var C = 180 - A - B;
+      answer = String(C);
+      choices = buildChoices(rng, answer, [String(C + 10), String(C - 10), String(C + 20), String(C - 20)]);
+      title = f('一个三角形的两个角分别是 ' + A + '° 和 ' + B + '°，第三个角是多少度？',
+        'Two angles of a triangle are ' + A + '° and ' + B + '°. What is the third angle?');
+      explanation = f('三角形内角和是 180°，所以第三个角 = 180° − ' + A + '° − ' + B + '° = ' + C + '°。',
+        'The angles of a triangle add up to 180°: 180° − ' + A + '° − ' + B + '° = ' + C + '°.');
+    } else if (kind === 4) {
+      /* 百分数（涨价） */
+      var base = integer(2, 20) * 10, pct = integer(1, 5) * 10;
+      var now = base + base * pct / 100;
+      answer = String(now);
+      choices = buildChoices(rng, answer, [String(now + 10), String(now - 10), String(base), String(now + base / 10)]);
+      title = f('某商品原价 ' + base + ' 元，涨价 ' + pct + '%，现在的价格是多少元？',
+        'An item costs ' + base + ' yuan and the price rises by ' + pct + '%. What does it cost now?');
+      explanation = f(base + ' × ' + pct + '% = ' + (base * pct / 100) + '，所以现价 = ' + base + ' + ' + (base * pct / 100) + ' = ' + now + '（元）。',
+        base + ' × ' + pct + '% = ' + (base * pct / 100) + ', so the new price is ' + base + ' + ' + (base * pct / 100) + ' = ' + now + ' yuan.');
+    } else if (kind === 5) {
+      /* 勾股定理 */
+      var triples = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15]];
+      var tri = triples[integer(0, triples.length - 1)];
+      answer = String(tri[2]);
+      choices = buildChoices(rng, answer, [String(tri[0] + tri[1]), String(tri[2] + 1), String(tri[2] - 1), String(tri[2] + 2)]);
+      title = f('直角三角形的两条直角边分别是 ' + tri[0] + ' 和 ' + tri[1] + '，斜边是多少？',
+        'The legs of a right triangle are ' + tri[0] + ' and ' + tri[1] + '. How long is the hypotenuse?');
+      explanation = f('勾股定理：斜边 = √(' + tri[0] + '² + ' + tri[1] + '²) = √' + (tri[0] * tri[0] + tri[1] * tri[1]) + ' = ' + tri[2] + '。',
+        'Pythagoras: the hypotenuse is √(' + tri[0] + '² + ' + tri[1] + '²) = √' + (tri[0] * tri[0] + tri[1] * tri[1]) + ' = ' + tri[2] + '.');
+    } else {
+      /* 一次函数的零点 */
+      var zk = integer(1, 4), zx = integer(-6, 6);
+      var zb = -zk * zx;
+      answer = String(zx);
+      choices = buildChoices(rng, answer, [String(zx + 1), String(zx - 1), String(zx + 2), String(zx - 2)]);
+      title = f('一次函数 y = ' + zk + 'x' + signed(zb) + ' 的图象与 x 轴交点的横坐标是多少？',
+        'Where does the line y = ' + zk + 'x' + signed(zb) + ' meet the x-axis? Give the abscissa.');
+      explanation = f('令 y = 0：' + zk + 'x' + signed(zb) + ' = 0，得 x = ' + zx + '。',
+        'Set y = 0: ' + zk + 'x' + signed(zb) + ' = 0, which gives x = ' + zx + '.');
+    }
+    return { kind: kind, stage: 'junior', title: title, explanation: explanation, answer: answer, choices: choices };
+  }
+
+  /* 高中：函数与图像、指数对数、数列 */
+  function highQuestion(rng) {
+    var integer = makeInt(rng);
+    var kind = integer(0, 6);
+    var answer, choices, title, explanation;
+    if (kind === 0) {
+      /* 二次函数最值 */
+      var b = 2 * integer(-3, 3), c = integer(-8, 8);
+      var h = -b / 2, min = c - b * b / 4;
+      answer = String(min);
+      choices = buildChoices(rng, answer, [String(min + 1), String(min - 1), String(min + b), String(min - b)]);
+      title = f('函数 f(x) = x²' + signed(b) + 'x' + signed(c) + ' 的最小值是多少？',
+        'What is the minimum value of f(x) = x²' + signed(b) + 'x' + signed(c) + '?');
+      explanation = f('配方：f(x) = (x' + signed(b / 2) + ')²' + signed(min) + '，所以最小值是 ' + min + '（在 x = ' + h + ' 处）。',
+        'Completing the square: f(x) = (x' + signed(b / 2) + ')²' + signed(min) + ', so the minimum is ' + min + ' (at x = ' + h + ').');
+    } else if (kind === 1) {
+      /* 幂运算 */
+      var base = integer(2, 4), exp = integer(2, 3);
+      var power = Math.pow(base, exp);
+      answer = String(power);
+      choices = buildChoices(rng, answer, [String(power * base), String(power + base), String(power - base), String(power * 2)]);
+      title = f('计算 ' + base + '^' + exp + ' 的值。', 'Evaluate ' + base + '^' + exp + '.');
+      explanation = f(base + '^' + exp + ' = ' + base + ' × ' + base + ' × …（共 ' + exp + ' 个 ' + base + '）= ' + power + '。',
+        base + '^' + exp + ' = ' + base + ' multiplied by itself ' + exp + ' times = ' + power + '.');
+    } else if (kind === 2) {
+      /* 对数 */
+      var n = integer(3, 6);
+      answer = String(n);
+      choices = buildChoices(rng, answer, [String(n + 1), String(n - 1), String(n + 2), String(2 * n)]);
+      title = f('计算 log₂(' + Math.pow(2, n) + ') 的值。', 'Evaluate log₂(' + Math.pow(2, n) + ').');
+      explanation = f('因为 2^' + n + ' = ' + Math.pow(2, n) + '，所以 log₂(' + Math.pow(2, n) + ') = ' + n + '。',
+        'Since 2^' + n + ' = ' + Math.pow(2, n) + ', we get log₂(' + Math.pow(2, n) + ') = ' + n + '.');
+    } else if (kind === 3) {
+      /* 等差数列 */
+      var a1 = integer(1, 5), d = integer(2, 6), no = integer(3, 8);
+      var an = a1 + (no - 1) * d;
+      answer = String(an);
+      choices = buildChoices(rng, answer, [String(an + d), String(an - d), String(an + 1), String(an - 1)]);
+      title = f('等差数列的首项是 ' + a1 + '，公差是 ' + d + '，第 ' + no + ' 项是多少？',
+        'An arithmetic sequence starts at ' + a1 + ' with common difference ' + d + '. What is its ' + no + '-th term?');
+      explanation = f('通项公式 aₙ = a₁ + (n − 1)d = ' + a1 + ' + ' + (no - 1) + ' × ' + d + ' = ' + an + '。',
+        'aₙ = a₁ + (n − 1)d = ' + a1 + ' + ' + (no - 1) + ' × ' + d + ' = ' + an + '.');
+    } else if (kind === 4) {
+      /* 函数值 */
+      var cc = integer(-3, 3), xx = integer(1, 4);
+      var fv = 2 * xx * xx - 3 * xx + cc;
+      answer = String(fv);
+      choices = buildChoices(rng, answer, [String(fv + 1), String(fv - 1), String(fv + xx), String(fv - xx)]);
+      title = f('已知 f(x) = 2x² − 3x' + signed(cc) + '，求 f(' + xx + ')。',
+        'Given f(x) = 2x² − 3x' + signed(cc) + ', find f(' + xx + ').');
+      explanation = f('f(' + xx + ') = 2 × ' + xx + '² − 3 × ' + xx + signed(cc) + ' = ' + fv + '。',
+        'f(' + xx + ') = 2 × ' + xx + '² − 3 × ' + xx + signed(cc) + ' = ' + fv + '.');
+    } else if (kind === 5) {
+      /* 等比数列 */
+      var q = integer(3, 5);
+      answer = String(Math.pow(2, q));
+      choices = buildChoices(rng, answer, [String(Math.pow(2, q) + 2), String(Math.pow(2, q) - 2), String(Math.pow(3, q)), String(Math.pow(2, q) * 2)]);
+      title = f('等比数列 2, 4, 8, 16, … 的第 ' + q + ' 项是多少？',
+        'What is the ' + q + '-th term of the geometric sequence 2, 4, 8, 16, …?');
+      explanation = f('每一项是前一项的 2 倍，所以第 ' + q + ' 项 = 2^' + q + ' = ' + Math.pow(2, q) + '。',
+        'Each term doubles, so the ' + q + '-th term is 2^' + q + ' = ' + Math.pow(2, q) + '.');
+    } else {
+      /* 对数函数的定义域 */
+      answer = 'x > 0';
+      choices = buildChoices(rng, answer, ['x ≥ 0', 'x ∈ R', 'x < 0']);
+      title = f('函数 y = log₂x 的定义域是什么？', 'What is the domain of y = log₂x?');
+      explanation = f('对数的真数必须大于 0，所以定义域是 x > 0。',
+        'The argument of a logarithm must be positive, so the domain is x > 0.');
+    }
+    return { kind: kind, stage: 'high', title: title, explanation: explanation, answer: answer, choices: choices };
+  }
+
+  /* 大学：微积分与线性代数（原来就有的那一套） */
+  function universityQuestion(rng) {
+    var integer = makeInt(rng);
     var kind = integer(0, 4), a = integer(1, 5), b = integer(1, 5), c = integer(1, 5), d = integer(1, 5);
     var answer, choices, title, explanation;
     if (kind === 0) {
@@ -1561,7 +2408,16 @@
     for (var i = choices.length - 1; i > 0; i--) {
       var j = integer(0, i), tmp = choices[i]; choices[i] = choices[j]; choices[j] = tmp;
     }
-    return { kind: kind, title: title, explanation: explanation, answer: answer, choices: choices };
+    return { kind: kind, stage: 'university', title: title, explanation: explanation, answer: answer, choices: choices };
+  }
+
+  /* 出题入口：按学段选一套题；不给 stage 时还是大学题（向后兼容） */
+  function practiceQuestion(rng, stage) {
+    rng = rng || Math.random;
+    if (stage === 'primary') return primaryQuestion(rng);
+    if (stage === 'junior') return juniorQuestion(rng);
+    if (stage === 'high') return highQuestion(rng);
+    return universityQuestion(rng);
   }
 
   root.MathCore = {

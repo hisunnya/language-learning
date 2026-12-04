@@ -1,4 +1,4 @@
-"""词境公开版 /words/：不用登录、谁都能访问；只有内置题库里的初中、高中；成绩按设备记、只看得到自己的；
+"""词境公开版 /words/：不用登录、谁都能访问；只有内置题库里的小学、初中、高中；成绩按设备记、只看得到自己的；
 不能登录、不能管理、不能下载离线页；读音只给公开题库里的词。nginx 把 /words/api/… 转成后端的 /pub/api/…。"""
 from __future__ import annotations
 
@@ -207,7 +207,7 @@ class TestNginxAndInstaller(unittest.TestCase):
         self.assertIn("tools/build_public_web.py", INSTALL)
         for path in ("/words/admin.html", "/words/login.html", "/words/api/admin/users", "/words/api/leaderboard"):
             self.assertIn(path, INSTALL)
-        self.assertIn('("初中","高中")', INSTALL)
+        self.assertIn('("小学","初中","高中")', INSTALL)
 
 
 if __name__ == "__main__":
