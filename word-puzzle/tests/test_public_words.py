@@ -58,6 +58,9 @@ class PublicCase(HttpCase):
         cls.senior = bank(db, "高一上", "高中", items=(("galaxy", "星系"),))
         cls.college = bank(db, "大一", "大学", items=(("thesis", "论文"),))
         cls.teachers = bank(db, "老师自己的初中", "初中", owner=admin["id"], items=(("secret", "秘密"),))
+        cls.primary = bank(db, "三年级上", "小学")
+        cls.deleted = bank(db, "已删除的初中", "初中")
+        db.execute("UPDATE banks SET deleted_at=1 WHERE id=?", (cls.deleted,))
         # 内置的初中「单词大比拼」：公开版只放中英配对（新题型的录音、识别都要账号），所以看不到
         cls.spell = db.insert_item_bank({"title": "初中拼写", "level1": "初中", "level2": "七年级", "level3": "上册", "level4": "Unit 1",
                                          "source": "import", "game_type": "spell", "owner_id": None},
@@ -85,13 +88,39 @@ class PublicCase(HttpCase):
 
 
 class TestWhatTheVisitorSees(PublicCase):
-    def test_only_built_in_junior_and_senior_banks(self):
+    def test_only_live_built_in_public_stage_banks(self):
         status, body = self.pub("GET", "/api/banks")
         self.assertEqual(status, 200, body)
-        self.assertEqual(sorted(b["id"] for b in body["banks"]), sorted([self.junior, self.senior]))
+        self.assertEqual(sorted(b["id"] for b in body["banks"]), sorted([self.primary, self.junior, self.senior]))
         self.assertEqual(self.pub("GET", "/api/banks/%d" % self.junior)[0], 200)
-        for hidden in (self.college, self.teachers, self.spell):
+        self.assertEqual(self.pub("GET", "/api/banks/%d" % self.primary)[0], 200)
+        for hidden in (self.college, self.teachers, self.spell, self.deleted):
             self.assertEqual(self.pub("GET", "/api/banks/%d" % hidden)[0], 404, hidden)
+
+    def test_public_bank_metadata_does_not_expose_storage_or_staff_fields(self):
+        db = self.app.Handler.db
+        db.set_bank_meta(self.junior, "公开分类", ["教师内部标签"], teacher_id=0)
+        listed = next(b for b in self.pub("GET", "/api/banks")[1]["banks"] if b["id"] == self.junior)
+        detail = self.pub("GET", "/api/banks/%d" % self.junior)[1]
+        for metadata in (listed, detail["bank"]):
+            self.assertEqual(metadata["title"], "七年级上")
+            self.assertEqual(metadata["category"], "公开分类")
+            self.assertEqual(metadata["word_count"], 2)
+            self.assertIn("created_at", metadata, "首页仍显示题库更新时间")
+            self.assertFalse({"owner_id", "material_id", "deleted_at", "deleted_by", "tags", "source"} & metadata.keys())
+        self.assertEqual(detail["groups"][0]["words"][0]["en"], "apple")
+        c = Client(self.port)
+        c.json("POST", "/api/auth/login", {"student_no": "T001", "password": "Teach3r!pw"})
+        staff = next(b for b in c.json("GET", "/api/banks")[1]["banks"] if b["id"] == self.junior)
+        self.assertIn("owner_id", staff, "只收敛公开响应，不改变管理接口")
+
+    def test_hidden_missing_and_unknown_public_resources_have_the_same_error(self):
+        missing = self.pub("GET", "/api/banks/999999")
+        for path in ("/api/banks/%d" % self.teachers, "/api/banks/%d" % self.deleted,
+                     "/api/banks/%d" % self.college, "/api/not-a-route"):
+            self.assertEqual(self.pub("GET", path), missing, path)
+        self.assertEqual(missing[0], 404)
+        self.assertEqual(missing[1]["code"], "not_found")
 
     def test_me_says_public_and_ignores_a_signed_in_teacher(self):
         c = Client(self.port)

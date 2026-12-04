@@ -472,6 +472,31 @@ class TestHttpAuth(HttpCase):
                            headers={"Origin": "http://evil.example"})
         self.assertEqual(status, 403, "跨站的登录请求要被拒绝")
 
+    def test_write_origin_checks_scheme_host_port_and_proxy_trust(self):
+        no = self.make_student()
+        body = {"student_no": no, "password": "Init2026"}
+        proxy = {"Host": "app.example", "X-Forwarded-Host": "app.example", "X-Forwarded-Proto": "https"}
+        for origin in ("http://app.example", "https://app.example:444", "null",
+                       "https://app.example:bad", "https://user@app.example", "https://app.example/?x=1"):
+            c = Client(self.port)
+            self.assertEqual(c.json("POST", "/api/auth/login", body, headers=dict(proxy, Origin=origin))[0], 403, origin)
+            self.assertEqual(c.cookie, "")
+        c = Client(self.port)
+        self.assertEqual(c.json("POST", "/api/auth/login", body,
+                               headers=dict(proxy, Origin="https://APP.EXAMPLE:443"))[0], 200)
+        self.assertEqual(c.json("GET", "/api/auth/me")[1]["user"]["student_no"], no)
+        with mock.patch.object(self.app.Handler, "_peer", return_value="198.51.100.23"):
+            forged = dict(proxy, Origin="https://evil.example")
+            forged["X-Forwarded-Host"] = "evil.example"
+            self.assertEqual(Client(self.port).json("POST", "/api/auth/login", body, headers=forged)[0], 403)
+
+    def test_browser_cross_site_write_without_origin_is_rejected_but_scripts_work(self):
+        no = self.make_student()
+        body = {"student_no": no, "password": "Init2026"}
+        c = Client(self.port)
+        self.assertEqual(c.json("POST", "/api/auth/login", body, headers={"Sec-Fetch-Site": "cross-site"})[0], 403)
+        self.assertEqual(c.json("POST", "/api/auth/login", body)[0], 200)
+
     def test_initial_password_must_be_changed_before_anything_else(self):
         no = self.make_student()
         c, _, _ = self.login(no, "Init2026")

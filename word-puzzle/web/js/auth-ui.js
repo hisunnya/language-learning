@@ -1,13 +1,3 @@
-/* ============================================================
-   auth-ui.js —— 学生版的登录态在页面里的体现
-   ------------------------------------------------------------
-   * 问一次 /api/auth/me，没登录就跳到登录页，还没改初始密码就跳到改密码页；
-   * 顶部加「当前用户 + 退出」，管理员多一个「账号管理」入口；
-   * 家庭版（没有登录功能）什么都不做，页面和以前完全一样；
-   * 页面用 <body data-auth="..."> 声明自己的要求：
-       public = 不需要登录（登录页）   change = 允许还没改密码（改密码页）
-       admin  = 只给管理员            （不写）= 普通已登录用户
-   ============================================================ */
 (function (global) {
   'use strict';
 
@@ -262,7 +252,6 @@
   function setTeacher(on) {
     try { if (on) sessionStorage.setItem(TEACHER_KEY, '1'); else sessionStorage.removeItem(TEACHER_KEY); } catch (e) { }
   }
-  /* 超级管理员（admin）和老师（teacher）在页面上都是「老师视图」：管理功能都在，只是老师只看得到自己名下的数据（服务端保证） */
   function isStaffRole(role) { return role === 'admin' || role === 'teacher'; }
 
   function setRole(role) {            /* role: 'admin' | 'teacher' | 'student' | '' (未知，清掉) */
@@ -370,7 +359,6 @@
     }
   }
 
-  /* 家庭版里还没登录的人：所有菜单都显示，右上角给一个「教师登录」；点到管理功能时才会被要求登录 */
   function decorateGuest() {
     addNavLinks();
     var controls = document.getElementById('portalHeaderControls');
@@ -389,7 +377,6 @@
     }
   }
 
-  /* 公开版 /words/：谁都能用，没有登录、没有管理入口；导航最前面加一个回网站主页的链接 */
   function decoratePublic() {
     var nav = document.querySelector('.portal-nav');
     if (!nav || document.getElementById('siteHomeLink') || nav.querySelector('a[href="/"]')) return;
@@ -450,9 +437,7 @@
     landing: landing,
     go: go,
     info: function () { return info; },
-    /* 家庭版没有账号，等同管理员（行为不变） */
     isAdmin: function () { return !info.enabled || (info.guest && !info.user) || !!(info.user && isStaffRole(info.user.role)); },
-    /* 超级管理员（能加老师、共享 / 分配、恢复删除）；家庭版没有账号体系时也算 */
     isSuper: function () { return !info.enabled || !!(info.user && info.user.role === 'admin'); },
     TEXT: TEXT
   };

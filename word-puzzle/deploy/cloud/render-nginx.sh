@@ -5,6 +5,7 @@
 # 这样两处不会各改各的。证书文件存在 → 生成 HTTPS 入口；不存在 → 80 端口只放行证书验证。
 #
 #   WP_DOMAIN=<主域名>  必填；WP_EXTRA_DOMAINS="其他域名 ..." 可选
+#   WP_NO_WEB_DOMAINS：不提供网页的附加域名；持久设置放在 nginx 目录的 lexica-no-web-domains（空格分隔）
 #   WP_FAMILY_INSTALL_DIR（默认 /srv/word-puzzle-family）、WP_FAMILY_PORT（默认 8766）
 set -euo pipefail
 
@@ -32,6 +33,31 @@ if [[ -n "${EXTRA_DOMAINS//[[:space:]]/}" ]]; then
   for name in "${EXTRA_NAMES[@]}"; do
     [[ "$name" =~ $DOMAIN_PATTERN ]] || die "WP_EXTRA_DOMAINS 中域名格式无效：$name"
     DOMAINS+=("$name")
+  done
+fi
+NO_WEB_DOMAINS="${WP_NO_WEB_DOMAINS:-}"
+if [[ -f "$ETC_DIR/lexica-no-web-domains" ]]; then
+  NO_WEB_DOMAINS="$(cat "$ETC_DIR/lexica-no-web-domains")"
+fi
+NO_WEB_NAMES=()
+if [[ -n "${NO_WEB_DOMAINS//[[:space:]]/}" ]]; then
+  [[ "$NO_WEB_DOMAINS" != *$'\n'* && "$NO_WEB_DOMAINS" != *$'\r'* ]] || die "无网页域名列表不能包含换行"
+  read -r -a NO_WEB_NAMES <<< "$NO_WEB_DOMAINS"
+  for name in "${NO_WEB_NAMES[@]}"; do
+    [[ "$name" =~ $DOMAIN_PATTERN ]] || die "无网页域名格式无效：$name"
+    blocked="$(printf '%s' "$name" | tr '[:upper:]' '[:lower:]')"
+    [[ "$blocked" != "$(printf '%s' "$DOMAIN" | tr '[:upper:]' '[:lower:]')" ]] || die "主域名不能设为无网页入口"
+    found=0
+    WEB_NAMES=()
+    for candidate in "${DOMAINS[@]}"; do
+      if [[ "$(printf '%s' "$candidate" | tr '[:upper:]' '[:lower:]')" == "$blocked" ]]; then
+        found=1
+      else
+        WEB_NAMES+=("$candidate")
+      fi
+    done
+    [[ "$found" -eq 1 ]] || die "无网页域名须在 WP_EXTRA_DOMAINS 中且不能重复：$name"
+    DOMAINS=("${WEB_NAMES[@]}")
   done
 fi
 [[ -f "$FAMILY_CONF" && -f "$FAMILY_PROXY" ]] || die "找不到 family 的 nginx 配置：先运行 deploy/cloud/install.sh"
@@ -79,6 +105,29 @@ trap 'rm -f "$TMP"' EXIT
   fi
   echo "    }"
   echo "}"
+  if [[ "${#NO_WEB_NAMES[@]}" -gt 0 ]]; then
+    echo
+    echo "# 独立协议入口：只保留 ACME 令牌验证，不提供页面、静态资源或网站 API。"
+    echo "server {"
+    echo "    listen 80;"
+    if [[ "$have_cert" -eq 1 ]]; then
+      echo "    listen 443 ssl;"
+      echo "    ssl_certificate $LIVE_DIR/fullchain.pem;"
+      echo "    ssl_certificate_key $LIVE_DIR/privkey.pem;"
+      echo "    ssl_protocols TLSv1.2 TLSv1.3;"
+    fi
+    echo "    server_name ${NO_WEB_NAMES[*]};"
+    echo "    location ^~ /.well-known/acme-challenge/ {"
+    echo "        root $WEBROOT;"
+    echo "        default_type text/plain;"
+    echo "        try_files \$uri =444;"
+    echo "    }"
+    echo "    location / {"
+    echo "        add_header Cache-Control \"no-store\" always;"
+    echo "        return 204;"
+    echo "    }"
+    echo "}"
+  fi
   if [[ "$have_cert" -eq 1 ]]; then
     echo
     echo "# 443：域名不对（包括直接用 IP）握手就被拒绝。"

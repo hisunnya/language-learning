@@ -367,6 +367,14 @@ def create_bank_per_unit(db: Database, payload: dict, owner_id: int | None = Non
     return created
 
 
+def public_bank(bank: dict) -> dict:
+    """公开入口只返回游戏页面需要的元数据，不随数据库新增列自动扩展。"""
+    fields = ("id", "title", "level1", "level2", "level3", "level4", "unit_mode",
+              "pairs_per_level", "word_count", "unit_count", "created_at", "category",
+              "game_type", "seq", "text_section", "entry_type")
+    return {key: bank[key] for key in fields if key in bank}
+
+
 def bank_payload(db: Database, bid: int, tag_teacher: int | None = None) -> dict:
     """给前端游戏用的完整题库数据（词条 + 分组）。"""
     bank = db.get_bank(bid)

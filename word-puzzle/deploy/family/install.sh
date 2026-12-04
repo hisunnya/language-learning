@@ -264,6 +264,9 @@ trap 'rm -f "$TEMP_CONF"' EXIT
 sed -e "s|@INSTALL_DIR@|$INSTALL_DIR|g" -e "s|@PORT@|$PORT|g" -e "s|@NGINX_PORT@|$NGINX_PORT|g" \
     -e "s|@PROXY_INC@|$CONTAINER_PROXY_INC|g" \
     "$INSTALL_DIR/deploy/family/nginx/word-puzzle-family.conf" > "$TEMP_CONF"
+if [[ "${WP_CLOUD:-}" == "1" ]]; then
+  sed -i 's/set $wp_security_hsts "max-age=31536000";/set $wp_security_hsts "";/' "$TEMP_CONF"
+fi
 had_old=0
 if [[ -e "$CONF_FILE" ]]; then cp -a "$CONF_FILE" "$CONF_FILE.bak"; had_old=1; fi
 mv "$TEMP_CONF" "$CONF_FILE"
@@ -283,6 +286,7 @@ if [[ -n "$LAN_ADDR" ]]; then
   chmod 0644 "$LAN_PROXY_INC"
   sed -n '/^server {/,$p' "$INSTALL_DIR/deploy/family/nginx/word-puzzle-family.conf" \
     | sed -e "s|listen 127.0.0.1:@NGINX_PORT@;|listen $LAN_ADDR:$LAN_PORT;|" -e "s|@PROXY_INC@|$LAN_PROXY_INC|g" \
+          -e 's/set $wp_security_hsts "max-age=31536000";/set $wp_security_hsts "";/' \
           -e "s|@INSTALL_DIR@|$INSTALL_DIR|g" -e "s|@PORT@|$PORT|g" -e "s|word-puzzle-family\\.|word-puzzle-family-lan.|g" \
     > "$LAN_CONF_FILE.tmp.$$"
   # 开机时 nginx 可能比容器的静态 IP 先起来，监听内网地址会失败，连公网入口一起带倒。

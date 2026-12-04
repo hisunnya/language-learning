@@ -1,21 +1,3 @@
-/* ============================================================
-   module-progress.js —— 静态模块向总后台上报练习小结
-   ------------------------------------------------------------
-   化学、物理、每日话题、无线电执照这四个模块是纯前端的（数据在 localStorage），
-   老师却要在总后台（/backends/）看到「谁练了多少」——所以它们把小结报给后端，
-   后端存进 subject_records，老师在总后台就能看到。
-
-   用法（页面里）：
-     <meta name="wp-base" content="/word-puzzle">     后端接口前缀
-     <meta name="wp-module" content="chemistry">      模块 id（server/modules.py 登记的那个）
-     <script src="/shared/module-progress.js"></script>
-
-   页面里上报：
-     WPModule.setSummary(function () { return {score: 30, questions: 6}; });
-     WPModule.reportNow();                  // 立刻报一次
-
-   没登录就悄悄不报：这些模块不要求登录，报不上去也不该影响练习本身。
-   ============================================================ */
 (function (global) {
   'use strict';
 

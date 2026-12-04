@@ -204,6 +204,16 @@ class TestHttpHardening(unittest.TestCase):
             status, _, _ = self.request("GET", "/api/scores?" + query)
             self.assertEqual(status, 400, query)
 
+    def test_unexpected_errors_are_logged_but_not_returned_to_the_browser(self):
+        detail = "database failure at /private/test-only/data.db"
+        with mock.patch.object(self.app.Handler, "handle_api", side_effect=RuntimeError(detail)), \
+                mock.patch("server.app.traceback.print_exc") as logged:
+            status, _, body = self.request("GET", "/api/health")
+        self.assertEqual(status, 500)
+        self.assertEqual(json.loads(body)["code"], "internal_error")
+        self.assertNotIn(detail.encode(), body)
+        logged.assert_called_once()
+
     def test_bad_content_length_is_400(self):
         status, _, _ = self.request("POST", "/api/scores", headers={"Content-Length": "abc"})
         self.assertEqual(status, 400)

@@ -333,6 +333,17 @@ class TestTeacherItemUpload(ItemsCase):
         status, res = self.upload(c, {"game_type": "spell"}, SPELL_DOC)
         self.assertEqual(status, 403, res)
 
+    def test_storage_failure_is_logged_without_disclosing_database_details(self):
+        c = self.admin()
+        before = self.db.one("SELECT COUNT(*) c FROM banks")["c"]
+        with mock.patch.object(self.db, "insert_item_bank", side_effect=RuntimeError("private-db-detail")), \
+                mock.patch("server.app.traceback.print_exc") as logged:
+            status, res = self.upload(c, {"game_type": "spell"}, SPELL_DOC)
+        self.assertEqual((status, res["code"]), (500, "item_save_failed"))
+        self.assertNotIn("private-db-detail", res["error"])
+        self.assertEqual(self.db.one("SELECT COUNT(*) c FROM banks")["c"], before)
+        logged.assert_called_once()
+
 
 class TestItemBanksOverHttp(ItemsCase):
     def test_banks_carry_their_type_and_items_come_in_levels(self):

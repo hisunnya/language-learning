@@ -18,6 +18,7 @@ FAMILY = ROOT / "deploy" / "family"
 UNIT = (FAMILY / "systemd" / "word-puzzle-family.service").read_text(encoding="utf-8")
 CONF = (FAMILY / "nginx" / "word-puzzle-family.conf").read_text(encoding="utf-8")
 PROXY = (FAMILY / "nginx" / "proxy.inc").read_text(encoding="utf-8")
+SECURITY = (FAMILY / "nginx" / "security-headers.inc").read_text(encoding="utf-8")
 INSTALL = (FAMILY / "install.sh").read_text(encoding="utf-8")
 GUIDE = (FAMILY / "部署说明.md").read_text(encoding="utf-8")
 PVE = (FAMILY / "PVE容器部署.md").read_text(encoding="utf-8")
@@ -104,7 +105,8 @@ class TestNginx(unittest.TestCase):
 
     def test_pages_are_revalidated_and_versioned_files_are_cached_for_an_hour_at_most(self):
         self.assertNotIn("expires", CONF)
-        ages = [int(n) for n in re.findall(r"max-age=(\d+)", CONF)]
+        cache_map = re.search(r"map \$arg_v.*?\n\}", CONF, re.S).group()
+        ages = [int(n) for n in re.findall(r"max-age=(\d+)", cache_map)]
         self.assertEqual(ages, [3600], "只有带版本号的文件缓存一小时，没有任何东西缓存好几天（改了文件忘了改版本号时，最迟一小时后恢复）")
         self.assertGreaterEqual(CONF.count("add_header Cache-Control $wp_family_static_cache;"), 2)
         self.assertIn('default "no-cache";', CONF, "没有版本号的（页面本身）每次都要确认")
@@ -117,10 +119,31 @@ class TestNginx(unittest.TestCase):
 
     @unittest.skipUnless(NGINX, "本机没有 nginx，跳过真实重定向测试")
     def test_a_running_nginx_redirects_without_adding_its_own_port(self):
+        import http.server
         import socket
+        import threading
         import time
         import urllib.error
         import urllib.request
+        class Upstream(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.send_response(200)
+                for name, value in (("X-Frame-Options", "DENY"), ("X-Content-Type-Options", "nosniff"),
+                                    ("Referrer-Policy", "same-origin"), ("Strict-Transport-Security", "max-age=31536000"),
+                                    ("Cache-Control", "no-store")):
+                    self.send_header(name, value)
+                self.end_headers()
+                self.wfile.write(b'{"ok":true}')
+
+            def log_message(self, *args):
+                pass
+
+        upstream = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Upstream)
+        thread = threading.Thread(target=upstream.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True)
+        thread.start()
+        self.addCleanup(upstream.server_close)
+        self.addCleanup(thread.join, 5)
+        self.addCleanup(upstream.shutdown)
         with socket.socket() as probe:
             probe.bind(("127.0.0.1", 0))
             port = probe.getsockname()[1]
@@ -129,6 +152,9 @@ class TestNginx(unittest.TestCase):
             install = tmp / "srv"
             (install / "web").mkdir(parents=True)
             (install / "shared").mkdir()
+            security_dir = install / "deploy" / "family" / "nginx"
+            security_dir.mkdir(parents=True)
+            (security_dir / "security-headers.inc").write_text(SECURITY, encoding="utf-8")
             (install / "web" / "app.css").write_text("body{}", encoding="utf-8")
             (install / "site" / "hub").mkdir(parents=True)
             (install / "site" / "hub" / "index.html").write_text("<title>词境</title>", encoding="utf-8")
@@ -138,7 +164,7 @@ class TestNginx(unittest.TestCase):
             (install / "site" / "chemistry" / "index.html").write_text("化学", encoding="utf-8")
             inc = tmp / "proxy.inc"
             inc.write_text(PROXY, encoding="utf-8")
-            conf = (CONF.replace("@INSTALL_DIR@", str(install)).replace("@PORT@", "1")
+            conf = (CONF.replace("@INSTALL_DIR@", str(install)).replace("@PORT@", str(upstream.server_port))
                     .replace("@NGINX_PORT@", str(port)).replace("@PROXY_INC@", str(inc))
                     .replace("/var/log/nginx/", str(tmp) + "/"))
             site = tmp / "site.conf"
@@ -160,6 +186,7 @@ class TestNginx(unittest.TestCase):
                         try:
                             with opener.open(urllib.request.Request("http://127.0.0.1:%d%s" % (port, path)), timeout=2) as res:
                                 self.assertIn(body, res.read().decode("utf-8"), path)
+                                self.assert_security_headers(res.headers, "SAMEORIGIN")
                             break
                         except urllib.error.URLError:
                             time.sleep(0.1)      # nginx 还没起来
@@ -169,6 +196,7 @@ class TestNginx(unittest.TestCase):
                     with self.assertRaises(urllib.error.HTTPError, msg=path) as caught:
                         opener.open(urllib.request.Request("http://127.0.0.1:%d%s" % (port, path)), timeout=2)
                     self.assertEqual(caught.exception.code, 404, path)
+                    self.assert_security_headers(caught.exception.headers, "SAMEORIGIN")
                 for path, status in (("/word-puzzle", 301), ("/chemistry", 301)):
                     request = urllib.request.Request("http://127.0.0.1:%d%s" % (port, path),
                                                      headers={"Host": "lexica.example.ts.net"})
@@ -179,6 +207,7 @@ class TestNginx(unittest.TestCase):
                         except urllib.error.HTTPError as exc:
                             location = exc.headers.get("Location")
                             self.assertEqual((exc.code, location), (status, path + "/"), path)
+                            self.assert_security_headers(exc.headers, "DENY" if path == "/word-puzzle" else "SAMEORIGIN")
                             break
                         except urllib.error.URLError:
                             time.sleep(0.1)      # nginx 还没起来
@@ -190,6 +219,27 @@ class TestNginx(unittest.TestCase):
                     with opener.open(request, timeout=3) as res:
                         self.assertEqual(res.headers.get("Cache-Control"), expected, path)
                         self.assertEqual(res.headers.get("X-Frame-Options"), "DENY", "别的安全头不能因此丢掉")
+                        self.assert_security_headers(res.headers, "DENY")
+                for path in ("/words/api/health", "/word-puzzle/api/health"):
+                    with opener.open("http://127.0.0.1:%d%s" % (port, path), timeout=3) as res:
+                        self.assertEqual(json.loads(res.read()), {"ok": True})
+                        self.assertEqual(res.headers.get_all("Cache-Control"), ["no-store"])
+                        self.assert_security_headers(res.headers, "DENY")
+                site.write_text(conf.replace('set $wp_security_hsts "max-age=31536000";',
+                                             'set $wp_security_hsts "";'), encoding="utf-8")
+                reload = subprocess.run([NGINX, "-c", str(main), "-p", str(tmp), "-s", "reload"],
+                                        capture_output=True, text=True)
+                self.assertEqual(reload.returncode, 0, reload.stderr)
+                for _ in range(30):
+                    with opener.open("http://127.0.0.1:%d/" % port, timeout=3) as res:
+                        if res.headers.get("Strict-Transport-Security") is None:
+                            self.assertEqual(res.headers.get("X-Content-Type-Options"), "nosniff")
+                            break
+                    time.sleep(0.1)
+                else:
+                    self.fail("明文内网配置不能发送 HSTS")
+                with opener.open("http://127.0.0.1:%d/words/api/health" % port, timeout=3) as res:
+                    self.assertIsNone(res.headers.get("Strict-Transport-Security"), "不能把后端的 HSTS 透传到明文入口")
             finally:
                 subprocess.run([NGINX, "-c", str(main), "-p", str(tmp), "-s", "stop"], capture_output=True)
 
@@ -200,6 +250,9 @@ class TestNginx(unittest.TestCase):
             install = tmp / "srv"
             (install / "web").mkdir(parents=True)
             (install / "shared").mkdir()
+            security_dir = install / "deploy" / "family" / "nginx"
+            security_dir.mkdir(parents=True)
+            (security_dir / "security-headers.inc").write_text(SECURITY, encoding="utf-8")
             inc = tmp / "proxy.inc"
             inc.write_text(PROXY, encoding="utf-8")
             conf = (CONF.replace("@INSTALL_DIR@", str(install)).replace("@PORT@", "8766")
@@ -214,6 +267,14 @@ class TestNginx(unittest.TestCase):
                             % ((tmp,) * 7 + (site,)), encoding="utf-8")
             proc = subprocess.run([NGINX, "-t", "-c", str(main), "-p", str(tmp)], capture_output=True, text=True)
             self.assertEqual(proc.returncode, 0, proc.stderr)
+
+    def assert_security_headers(self, headers, frame):
+        self.assertEqual(headers.get_all("X-Frame-Options"), [frame])
+        self.assertEqual(headers.get_all("X-Content-Type-Options"), ["nosniff"])
+        self.assertEqual(headers.get_all("Referrer-Policy"), ["same-origin"])
+        self.assertEqual(headers.get_all("Strict-Transport-Security"), ["max-age=31536000"])
+        self.assertIn("script-src 'self'", headers.get("Content-Security-Policy-Report-Only", ""))
+        self.assertIsNone(headers.get("Content-Security-Policy"), "观察期不得阻断现有内联脚本")
 
 
 class TestInstaller(unittest.TestCase):
@@ -513,8 +574,7 @@ class TestNginxEveryLocation(unittest.TestCase):
             if "add_header" not in own:
                 continue
             checked += 1
-            self.assertIn("X-Frame-Options", own, head)
-            self.assertIn("Referrer-Policy", own, head)
+            self.assertIn("include @INSTALL_DIR@/deploy/family/nginx/security-headers.inc;", own, head)
         self.assertGreaterEqual(checked, 10)
 
     def test_every_static_directory_hides_dotfiles_and_data_files(self):

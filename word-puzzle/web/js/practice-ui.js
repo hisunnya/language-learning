@@ -30,7 +30,7 @@
 
   /* ---------------- 发音 ---------------- */
 
-  /* cfg.audio：内嵌的 {小写单词: data URI}（离线版）；cfg.base：后端地址前缀（网站版，形如 /word-puzzle/api/audio/） */
+  /* cfg.audio 是内嵌音频；cfg.base 是在线读音的地址前缀。 */
   function createPlayer(cfg) {
     var cache = {}, current = null;
     function url(en) {

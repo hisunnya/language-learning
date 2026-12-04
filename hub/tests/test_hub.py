@@ -310,6 +310,10 @@ class TestProjectLinks(unittest.TestCase):
             self.assertRegex(CONFIG, r"%s\s*:" % key,
                              "config.js 里少了 %s 的地址" % key)
 
+    def test_public_config_contains_no_private_entry_or_deployment_notes(self):
+        self.assertNotRegex(CONFIG, r"/word-puzzle|/backends|localhost|127\.0\.0\.1|\.lan\b|:\d{4,5}")
+        self.assertNotRegex(CONFIG, r"/\*|//", "部署说明应留在仓库文档，不随主页下发")
+
     def test_links_are_overridable(self):
         """地址写在 config.js 里，而不是写死在 HTML 里。"""
         self.assertIn("LINGUA_PROJECTS", CONFIG)

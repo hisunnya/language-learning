@@ -230,16 +230,29 @@ class Handler(BaseHTTPRequestHandler):
         return (self.headers.get("Content-Length") or "0").strip() not in ("", "0")
 
     def _same_origin(self) -> bool:
-        """跨站伪造防护：浏览器发来的写请求，Origin 必须和 Host 同源。
-
-        curl、脚本等没有 Origin 头的请求照常放行。
-        """
+        """浏览器写请求必须同源；没有浏览器来源头的命令行客户端保持兼容。"""
         origin = self.headers.get("Origin")
         if not origin:
-            return True
-        host = (self.headers.get("X-Forwarded-Host")
-                or self.headers.get("Host", "")).split(",", 1)[0].strip()
-        return urlparse(origin).netloc == host
+            return self.headers.get("Sec-Fetch-Site") != "cross-site"
+        trusted_proxy = self._peer() in accesslog.LOOPBACK
+        host = self.headers.get("Host", "")
+        scheme = "http"
+        if trusted_proxy:
+            host = self.headers.get("X-Forwarded-Host") or host
+            scheme = self.headers.get("X-Forwarded-Proto") or scheme
+        try:
+            supplied, expected = urlparse(origin), urlparse(scheme + "://" + host)
+            identities = []
+            for parsed in (supplied, expected):
+                if (parsed.scheme not in ("http", "https") or not parsed.hostname
+                        or parsed.username is not None or parsed.password is not None
+                        or parsed.path not in ("", "/") or parsed.query or parsed.fragment):
+                    return False
+                port = parsed.port if parsed.port is not None else (443 if parsed.scheme == "https" else 80)
+                identities.append((parsed.scheme, parsed.hostname, port))
+            return identities[0] == identities[1]
+        except ValueError:
+            return False
 
     def _dispatch(self, method: str) -> None:
         self._body_read = False
@@ -265,10 +278,10 @@ class Handler(BaseHTTPRequestHandler):
         except HttpError as exc:
             self._close_if_body_unread()
             self.send_error_json(exc.status, exc.message, exc.code)
-        except Exception as exc:  # pragma: no cover - 兜底
+        except Exception:  # 详细异常只进服务日志，不回传路径、SQL 或内部状态。
             traceback.print_exc()
             self._close_if_body_unread()
-            self.send_error_json(500, f"服务器内部错误：{exc}")
+            self.send_error_json(500, "服务器内部错误 / Internal server error", "internal_error")
 
     def _close_if_body_unread(self) -> None:
         """出错时没读完请求体，就必须关连接：残留字节会被当成下一个请求，
@@ -404,7 +417,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def handle_public(self, method: str, path: str, query: dict) -> None:
         if not any(m == method and re.fullmatch(p, path) for m, p in self.PUBLIC_ROUTES):
-            raise HttpError(404, f"未知接口 {path}")
+            raise HttpError(404, "资源不存在 / Resource not found", "not_found")
         if path.startswith("/api/scores/") and method == "GET":
             self._public_scores(path, query)
             return
@@ -599,7 +612,10 @@ class Handler(BaseHTTPRequestHandler):
 
         if path == "/api/banks":
             if method == "GET":
-                self.send_json({"ok": True, "banks": tenancy.list_banks(db, self._scope())})
+                banks = tenancy.list_banks(db, self._scope())
+                if self.public:
+                    banks = [bank_mod.public_bank(bank) for bank in banks]
+                self.send_json({"ok": True, "banks": banks})
                 return
             if method == "POST":
                 # 建题库属于题库管理：老师和超管（家庭版没有账号，等同超管）。题库归建的人所有。
@@ -653,10 +669,15 @@ class Handler(BaseHTTPRequestHandler):
         if m and method == "GET":
             bid = int(m.group(1))
             if not self._bank_visible(db.get_bank(bid)):
+                if self.public:
+                    raise HttpError(404, "资源不存在 / Resource not found", "not_found")
                 raise HttpError(404, "题库不存在")
             scope = self._scope()
             try:
-                self.send_json({"ok": True, **bank_mod.bank_payload(db, bid, scope.tag_teacher if scope.staff else -1)})
+                payload = bank_mod.bank_payload(db, bid, scope.tag_teacher if scope.staff else -1)
+                if self.public:
+                    payload["bank"] = bank_mod.public_bank(payload["bank"])
+                self.send_json({"ok": True, **payload})
             except bank_mod.BankError as exc:
                 raise HttpError(404, str(exc)) from exc
             return
@@ -1671,8 +1692,9 @@ class Handler(BaseHTTPRequestHandler):
         }
         try:
             bid = self.db.insert_item_bank(meta, found)
-        except Exception as exc:
-            raise HttpError(400, "题目入库失败：%s" % exc, "item_save_failed") from exc
+        except Exception:
+            traceback.print_exc()
+            raise HttpError(500, "题目入库失败 / Could not save the question bank", "item_save_failed") from None
         scope = self._scope()
         meta_fields: dict = {}
         if text("category"):

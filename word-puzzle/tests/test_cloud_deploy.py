@@ -238,6 +238,45 @@ class TestRenderNginx(unittest.TestCase):
             self.assertNotEqual(done.returncode, 0, bad)
             self.assertFalse((self.conf_dir / "lexica-cloud.conf").exists())
 
+    def test_no_web_domain_is_separate_with_and_without_tls(self):
+        for tls in (False, True):
+            if tls:
+                self.add_certificate()
+            done = self.render(WP_EXTRA_DOMAINS="www.example.test connect.example.test",
+                               WP_NO_WEB_DOMAINS="connect.example.test")
+            self.assertEqual(done.returncode, 0, done.stderr)
+            conf = self.conf()
+            block = next(b for b in conf.split("\nserver {")
+                         if "server_name connect.example.test;" in b)
+            self.assertIn("return 204;", block)
+            self.assertIn('Cache-Control "no-store"', block)
+            self.assertIn("try_files $uri =444;", block)
+            self.assertIn("location ^~ /.well-known/acme-challenge/", block)
+            self.assertNotIn("proxy_pass", block)
+            self.assertNotIn("index.html", block)
+            self.assertEqual("listen 443 ssl;" in block, tls)
+            self.assertIn("server_name %s www.example.test;" % DOMAIN, conf)
+            self.assertNotIn("www.example.test connect.example.test;", conf)
+
+    def test_persistent_no_web_domain_survives_render_and_stale_environment(self):
+        (self.etc_dir / "lexica-no-web-domains").write_text("connect.example.test\n")
+        done = self.render(WP_EXTRA_DOMAINS="connect.example.test", WP_NO_WEB_DOMAINS="")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        before = self.conf()
+        self.assertIn("return 204;", before)
+        done = self.render(WP_EXTRA_DOMAINS="")
+        self.assertNotEqual(done.returncode, 0)
+        self.assertEqual(self.conf(), before)
+
+    def test_invalid_no_web_domains_do_not_replace_configuration(self):
+        self.assertEqual(self.render().returncode, 0)
+        before = self.conf()
+        for bad in (DOMAIN.upper(), "bad;name", "connect.example.test\nother.example.test",
+                    "missing.example.test", "connect.example.test connect.example.test"):
+            done = self.render(WP_EXTRA_DOMAINS="connect.example.test", WP_NO_WEB_DOMAINS=bad)
+            self.assertNotEqual(done.returncode, 0, bad)
+            self.assertEqual(self.conf(), before)
+
     def test_certbot_receives_all_requested_names(self):
         shims = Path(self.tmp.name) / "bin"
         args_file = Path(self.tmp.name) / "certbot-args"

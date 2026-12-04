@@ -1,10 +1,3 @@
-/* 总后台（/backends/）的页面逻辑。
- *
- * 数据全部来自同一个后端：
- *   GET /word-puzzle/api/auth/me       当前是谁
- *   GET /word-puzzle/api/backoffice    模块概况 + 名下学生 + 最近记录（老师只看自己名下的人）
- * 页面本身是静态的：没有登录也拿得到 HTML，但接口要登录，所以数据不会泄露。
- */
 (function () {
   'use strict';
 

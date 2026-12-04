@@ -1,4 +1,4 @@
-/* 总后台（/backends/）的样式。五套配色沿用全站的「主色 + 底色」惯例：
+/* 五套配色沿用全站的「主色 + 底色」惯例：
    每套都是一份完整的变量集，缺一个就不算一套（hub/tests/test_hub.py 会逐个比对）。 */
 html[data-theme="indigo"] {
   --bo-bg: #f4f6fb; --bo-surface: #ffffff; --bo-surface-2: #eef2ff; --bo-ink: #172033; --bo-muted: #68758a;
