@@ -5,7 +5,7 @@ After=word-puzzle-family.service
 [Service]
 Type=oneshot
 User=@RUN_USER@
-ExecStart=/usr/bin/python3 @INSTALL_DIR@/deploy/family/backup.py @DATA_DIR@/app.db @BACKUP_DIR@ 30
+ExecStart=/usr/bin/python3 @INSTALL_DIR@/deploy/family/backup.py @DATA_DIR@/app.db @BACKUP_DIR@ @KEEP_POLICY@
 # 只写备份目录；数据目录也要可写：数据库是 WAL 模式，后端没在运行时，只读打开也得新建 -shm 旁路文件，否则打不开
 NoNewPrivileges=true
 ProtectSystem=strict

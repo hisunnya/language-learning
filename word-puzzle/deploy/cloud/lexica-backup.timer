@@ -1,0 +1,9 @@
+[Unit]
+Description=词境云端备份（每天北京时间 02:00、08:00、14:00、20:00）
+
+[Timer]
+OnCalendar=*-*-* 02,08,14,20:00:00 Asia/Shanghai
+Persistent=true
+
+[Install]
+WantedBy=timers.target

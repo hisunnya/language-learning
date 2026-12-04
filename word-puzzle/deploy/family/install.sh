@@ -227,15 +227,22 @@ systemctl daemon-reload
 systemctl enable --now lexica-watchdog.timer >/dev/null
 
 if [[ -n "$BACKUP_DIR" ]]; then
-  say "安装每日备份定时器（$BACKUP_DIR，保留 30 份）"
+  KEEP_POLICY=30
+  TIMER_TEMPLATE="$INSTALL_DIR/deploy/family/systemd/lexica-backup.timer"
+  if [[ "${WP_CLOUD:-}" == "1" ]]; then
+    KEEP_POLICY="--keep-days 30"
+    TIMER_TEMPLATE="$INSTALL_DIR/deploy/cloud/lexica-backup.timer"
+  fi
+  say "安装备份定时器（$BACKUP_DIR，保留策略：$KEEP_POLICY）"
   install -d -o "$RUN_USER" -g "$RUN_USER" -m 0750 "$BACKUP_DIR" \
     || warn "建不了或改不了备份目录 $BACKUP_DIR 的属主（非特权容器的挂载点常见）；请在宿主机上把它的属主设成服务账号"
-  for unit in lexica-backup.service lexica-backup.timer; do
-    sed -e "s|@RUN_USER@|$RUN_USER|g" -e "s|@INSTALL_DIR@|$INSTALL_DIR|g" -e "s|@DATA_DIR@|$DATA_DIR|g" \
-        -e "s|@BACKUP_DIR@|$BACKUP_DIR|g" "$INSTALL_DIR/deploy/family/systemd/$unit" > "/etc/systemd/system/$unit"
-  done
+  sed -e "s|@RUN_USER@|$RUN_USER|g" -e "s|@INSTALL_DIR@|$INSTALL_DIR|g" -e "s|@DATA_DIR@|$DATA_DIR|g" \
+      -e "s|@BACKUP_DIR@|$BACKUP_DIR|g" -e "s|@KEEP_POLICY@|$KEEP_POLICY|g" \
+      "$INSTALL_DIR/deploy/family/systemd/lexica-backup.service" > /etc/systemd/system/lexica-backup.service
+  install -m 0644 "$TIMER_TEMPLATE" /etc/systemd/system/lexica-backup.timer
   systemctl daemon-reload
-  systemctl enable --now lexica-backup.timer >/dev/null
+  systemctl enable lexica-backup.timer >/dev/null
+  systemctl restart lexica-backup.timer
   systemctl start lexica-backup.service || warn "第一次备份没成功，用 journalctl -u lexica-backup 看原因"
 fi
 

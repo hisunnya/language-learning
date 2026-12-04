@@ -6,6 +6,7 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -56,6 +57,35 @@ class TestBackup(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaises(SystemExit):
                 backup.backup(Path(tmp) / "nope.db", Path(tmp) / "bk")
+
+    def test_retention_uses_age_not_number_and_ignores_unrelated_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            make_db(tmp / "app.db").close()
+            out = tmp / "bk"
+            out.mkdir()
+            now = 1_800_000_000
+            names = []
+            for age in (31 * 86400, 30 * 86400, 29 * 86400, 3600):
+                name = "app-" + time.strftime("%Y%m%d_%H%M%S", time.localtime(now - age)) + ".db"
+                (out / name).write_bytes(b"old")
+                names.append(name)
+            (out / "app-invalid.db").write_bytes(b"keep")
+            backup.backup(tmp / "app.db", out, now=now, keep_days=30)
+            self.assertFalse((out / names[0]).exists())
+            for name in names[1:]:
+                self.assertTrue((out / name).exists(), name)
+            self.assertTrue((out / "app-invalid.db").exists())
+
+    def test_keep_days_cli_rejects_invalid_values(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            make_db(tmp / "app.db").close()
+            cmd = [sys.executable, str(FAMILY / "backup.py"), str(tmp / "app.db"), str(tmp / "bk")]
+            done = subprocess.run(cmd + ["--keep-days", "30"], capture_output=True, text=True)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            bad = subprocess.run(cmd + ["--keep-days", "0"], capture_output=True, text=True)
+            self.assertNotEqual(bad.returncode, 0)
 
     def test_a_corrupt_source_never_leaves_a_bad_backup_behind(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -109,6 +139,14 @@ class TestUnits(unittest.TestCase):
     def test_the_timer_runs_in_beijing_time_not_container_utc(self):
         timer = (FAMILY / "systemd" / "lexica-backup.timer").read_text(encoding="utf-8")
         self.assertIn("OnCalendar=*-*-* 03:00:00 Asia/Shanghai", timer)
+
+    def test_cloud_backup_uses_four_daily_times_and_age_retention(self):
+        timer = (ROOT / "deploy" / "cloud" / "lexica-backup.timer").read_text(encoding="utf-8")
+        self.assertIn("OnCalendar=*-*-* 02,08,14,20:00:00 Asia/Shanghai", timer)
+        self.assertIn("Persistent=true", timer)
+        self.assertIn('KEEP_POLICY="--keep-days 30"', self.INSTALL)
+        self.assertIn('KEEP_POLICY=30', self.INSTALL)
+        self.assertIn('systemctl restart lexica-backup.timer', self.INSTALL)
 
     def test_backup_is_opt_in_and_the_path_is_validated(self):
         self.assertIn("WP_BACKUP_DIR", self.INSTALL)

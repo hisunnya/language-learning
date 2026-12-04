@@ -505,7 +505,8 @@ the public production service:
   per clip, then served from the cache). Edge Neural TTS stays mandatory (7); espeak-ng remains the fallback only.
 - The instance is a lightweight-server plan whose bandwidth peak is a ceiling, not a promise. Traffic is not limited.
 - Public HTTPS is the production entrance. SSH access remains key-only (`harden.sh`).
-- Backups: the daily database backup lands in a directory on the same machine, so it protects against mistakes, not
+- Backups: database backups run at 02:00, 08:00, 14:00 and 20:00 Beijing time, retained for 30 days; recordings
+  are mirrored without automatic deletion. Backups land in a directory on the same machine, so they protect against mistakes, not
   against losing the machine. The cloud database and backups contain production student data.
 
 ### 6.3 Where the work happens
