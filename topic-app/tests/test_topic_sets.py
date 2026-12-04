@@ -1,8 +1,11 @@
 """每日话题分龄话题集的结构和覆盖范围。"""
 from __future__ import annotations
 
+import ast
 import json
 import re
+import shutil
+import subprocess
 import unittest
 from collections import Counter
 from pathlib import Path
@@ -50,6 +53,33 @@ class TestTopicSets(unittest.TestCase):
         js = (APP / "app.js").read_text(encoding="utf-8")
         self.assertIn('data-audience="middle" aria-pressed="true"', html)
         self.assertIn("storage.get(STORAGE_KEYS.level, 'middle')", js)
+
+    def test_every_topic_and_prompt_has_an_english_translation(self):
+        topics = (export_array(APP / "topics.js", "TOPICS")
+                  + export_array(APP / "supplemental_topics.js", "SUPPLEMENTAL_TOPICS"))
+        source = (APP / "topics-en.js").read_text(encoding="utf-8")
+        categories = ast.literal_eval("{" + source.split("export const EN_CATEGORIES = {", 1)[1].split("};", 1)[0] + "}")
+        translations = {
+            int(match.group(1)): ast.literal_eval(match.group(2))
+            for match in re.finditer(r"(?m)^\s+(\d+): (\[.*\]),$", source)
+        }
+        self.assertEqual(set(translations), {topic["id"] for topic in topics})
+        self.assertEqual(set(categories), {topic["category"] for topic in topics})
+        for topic in topics:
+            values = translations[topic["id"]]
+            self.assertEqual(len(values), 1 + len(re.findall(r"(?m)^- ", topic["hint"])),
+                             f"话题 {topic['id']} 参考方向数量不一致")
+            for value in values + [categories[topic["category"]]]:
+                self.assertTrue(value.strip())
+                self.assertNotRegex(value, r"[\u4e00-\u9fff]")
+
+    @unittest.skipUnless(shutil.which("node"), "本机没有 node，跳过页面行为测试")
+    def test_switching_language_preserves_topic_hints_and_points(self):
+        result = subprocess.run(
+            [shutil.which("node"), str(ROOT / "tests/js/topic_i18n.test.cjs")],
+            capture_output=True, text=True, timeout=30,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 
 if __name__ == "__main__":

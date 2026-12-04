@@ -8,7 +8,7 @@
   <title>每日话题 · 分龄讨论</title>
   <meta name="theme-color" content="#8B5A3C">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-  <link rel="stylesheet" href="./styles.css?v=8d1d6357">
+  <link rel="stylesheet" href="./styles.css?v=64890665">
   <link rel="stylesheet" href="/shared/module-header.css?v=c2f015ff">
 </head>
 <body>
@@ -24,7 +24,7 @@
         <div class="points-card" id="pointsCard" title="点击查看积分说明">
           <div class="points-icon">★</div>
           <div class="points-info">
-            <div class="points-label">积分</div>
+            <div class="points-label" data-module-zh="积分" data-module-en="Points">积分</div>
             <div class="points-value" id="pointsValue">0</div>
           </div>
         </div>
@@ -32,31 +32,28 @@
     </header>
 
     <div class="audience-tabs" id="audienceTabs" role="group" aria-label="话题集">
-      <button type="button" class="audience-btn active" data-audience="middle" aria-pressed="true">初中生</button>
-      <button type="button" class="audience-btn" data-audience="high" aria-pressed="false">高中生</button>
-      <button type="button" class="audience-btn" data-audience="university" aria-pressed="false">大学生</button>
+      <button type="button" class="audience-btn active" data-audience="middle" aria-pressed="true" data-module-zh="初中生" data-module-en="Middle school">初中生</button>
+      <button type="button" class="audience-btn" data-audience="high" aria-pressed="false" data-module-zh="高中生" data-module-en="High school">高中生</button>
+      <button type="button" class="audience-btn" data-audience="university" aria-pressed="false" data-module-zh="大学生" data-module-en="University">大学生</button>
     </div>
 
     <nav class="tabs">
-      <button class="tab active" data-view="home">抽话题</button>
-      <button class="tab" data-view="history">历史记录</button>
+      <button class="tab active" data-view="home" data-module-zh="抽话题" data-module-en="Draw a topic">抽话题</button>
+      <button class="tab" data-view="history" data-module-zh="历史记录" data-module-en="History">历史记录</button>
     </nav>
 
     <!-- =================== 主页 =================== -->
     <section class="view active" id="viewHome">
-      <div class="section-label">选择分类</div>
+      <div class="section-label" data-module-zh="选择分类" data-module-en="Choose a category">选择分类</div>
       <div class="category-chips" id="categoryChips"></div>
 
-      <div class="section-label">今天的话题</div>
+      <div class="section-label" data-module-zh="今天的话题" data-module-en="Today's topic">今天的话题</div>
 
       <!-- 空状态 -->
       <div id="topicEmpty" class="topic-card">
         <div class="empty-state">
           <div class="empty-state-icon">💬</div>
-          <div class="empty-state-text">
-            点下面的按钮开始今天的讨论<br>
-            也可以先选一个感兴趣的分类
-          </div>
+          <div class="empty-state-text" data-module-zh="点下面的按钮开始今天的讨论，也可以先选一个感兴趣的分类" data-module-en="Draw a topic to start today's discussion, or first choose a category.">点下面的按钮开始今天的讨论，也可以先选一个感兴趣的分类</div>
         </div>
       </div>
 
@@ -65,16 +62,16 @@
         <span class="topic-category" id="topicCategory"></span>
         <div class="topic-text" id="topicText"></div>
         <div class="topic-hint" id="topicHint">
-          <div class="topic-hint-title">参考方向</div>
+          <div class="topic-hint-title" data-module-zh="参考方向" data-module-en="Discussion prompts">参考方向</div>
           <ul class="topic-hint-list" id="topicHintList"></ul>
         </div>
       </div>
 
       <div class="action-bar">
-        <button class="btn btn-primary" id="btnDraw">🎲 抽一个</button>
+        <button class="btn btn-primary" id="btnDraw" data-module-zh="🎲 抽一个" data-module-en="🎲 Draw a topic">🎲 抽一个</button>
         <button class="btn btn-accent" id="btnViewHint">查看方向 (-2积分)</button>
-        <button class="btn btn-ghost" id="btnSkip">换一个</button>
-        <button class="btn btn-success" id="btnEnd">✓ 结束讨论</button>
+        <button class="btn btn-ghost" id="btnSkip" data-module-zh="换一个" data-module-en="Try another">换一个</button>
+        <button class="btn btn-success" id="btnEnd" data-module-zh="✓ 结束讨论" data-module-en="✓ Finish discussion">✓ 结束讨论</button>
       </div>
     </section>
 
@@ -83,22 +80,22 @@
       <div class="history-stats">
         <div class="stat-card">
           <div class="stat-value" id="statTotal">0</div>
-          <div class="stat-label">总讨论次数</div>
+          <div class="stat-label" data-module-zh="总讨论次数" data-module-en="Discussions">总讨论次数</div>
         </div>
         <div class="stat-card">
           <div class="stat-value" id="statRemaining">0</div>
-          <div class="stat-label">剩余话题</div>
+          <div class="stat-label" data-module-zh="剩余话题" data-module-en="Topics remaining">剩余话题</div>
         </div>
         <div class="stat-card">
           <div class="stat-value" id="statTotalPoints">0</div>
-          <div class="stat-label">累计积分</div>
+          <div class="stat-label" data-module-zh="累计积分" data-module-en="Total points">累计积分</div>
         </div>
       </div>
 
-      <div class="section-label">讨论记录</div>
+      <div class="section-label" data-module-zh="讨论记录" data-module-en="Discussion history">讨论记录</div>
       <div id="historyEmpty" class="empty-state" style="display:none;">
         <div class="empty-state-icon">📝</div>
-        <div class="empty-state-text">还没有讨论记录，<br>去抽一个话题开始吧</div>
+        <div class="empty-state-text" data-module-zh="还没有讨论记录，去抽一个话题开始吧" data-module-en="No discussions yet. Draw a topic to get started.">还没有讨论记录，去抽一个话题开始吧</div>
       </div>
       <div class="history-list" id="historyList"></div>
     </section>
@@ -110,7 +107,7 @@
       <div class="modal-title" id="pointsModalTitle">积分说明</div>
       <div class="modal-body" id="pointsModalBody"></div>
       <div class="modal-actions">
-        <button class="btn btn-primary" data-close>知道了</button>
+        <button class="btn btn-primary" data-close data-module-zh="知道了" data-module-en="Got it">知道了</button>
       </div>
     </div>
   </div>
@@ -118,10 +115,10 @@
   <!-- Toast -->
   <div class="toast" id="toast"></div>
 
-  <script src="/shared/module-header.js"></script>
-<script src="/word-puzzle/js/tracker.js"></script>
+  <script src="/shared/module-header.js?v=0b00f0ec"></script>
+<script src="/word-puzzle/js/tracker.js?v=72afc496"></script>
 <script src="/shared/module-progress.js?v=39535ddd"></script>
-  <script type="module" src="./app.js"></script>
+  <script type="module" src="./app.js?v=2bbf622e"></script>
 <script src="/shared/site-footer.js?v=9d9c1f36"></script>
 </body>
 </html>

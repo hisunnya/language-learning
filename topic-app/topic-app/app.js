@@ -1,4 +1,41 @@
 // 主应用逻辑
+import { EN_TOPICS, EN_CATEGORIES } from './topics-en.js';
+
+const COPY = {
+  zh: {
+    all: '全部', hint: '查看方向 (-2积分)', hintShown: '已查看方向',
+    noTopics: '太棒了！所有话题都讨论过啦 🎉', noCategory: '这个分类下没有新话题了，换一个分类试试',
+    drawFirst: '先抽一个话题吧', noPoints: '积分不够啦，先去完成讨论赚积分吧～',
+    noCurrent: '还没有正在讨论的话题', restored: '已放回话题库，下次抽到它的概率会更高',
+    points: '积分', viewed: '看过方向', restore: '放回话题库', completed: '讨论完成！',
+    pointsInfo: '积分说明', pointsTitle: '点击查看积分说明', audience: '话题集',
+    finishedNoHint: '完成一次讨论（未看方向）', finishedHint: '完成一次讨论（看过方向）',
+    seeHint: '查看参考方向', startBonus: '初始赠送', current: '当前',
+    loadFailed: '数据加载失败：', missing: '英文翻译尚未提供',
+  },
+  en: {
+    all: 'All', hint: 'View prompts (-2 points)', hintShown: 'Prompts viewed',
+    noTopics: 'Wonderful! You have discussed every topic 🎉', noCategory: 'No new topics in this category. Try another.',
+    drawFirst: 'Draw a topic first.', noPoints: 'Not enough points. Finish a discussion to earn more.',
+    noCurrent: 'There is no active discussion.', restored: 'Returned to the pool. It is more likely to be drawn next time.',
+    points: 'points', viewed: 'Prompts viewed', restore: 'Return to pool', completed: 'Discussion complete!',
+    pointsInfo: 'About points', pointsTitle: 'View points information', audience: 'Topic sets',
+    finishedNoHint: 'Finish a discussion without prompts', finishedHint: 'Finish a discussion after viewing prompts',
+    seeHint: 'View prompts', startBonus: 'Starting bonus', current: 'Current total',
+    loadFailed: 'Failed to load data: ', missing: 'English translation not yet available',
+  },
+};
+
+function isEnglish() { return document.documentElement.lang === 'en'; }
+function t(key) { return COPY[isEnglish() ? 'en' : 'zh'][key]; }
+function categoryText(category) {
+  return isEnglish() ? (EN_CATEGORIES[category] || t('missing')) : category;
+}
+function topicText(topic) {
+  if (!isEnglish()) return { text: topic.topic, hints: parseHint(topic.hint) };
+  const translation = EN_TOPICS[topic.id];
+  return translation ? { text: translation[0], hints: translation.slice(1) } : { text: t('missing'), hints: [] };
+}
 
 // ====== 状态 ======
 const STORAGE_KEYS = {
@@ -24,6 +61,7 @@ const state = {
   hintShown: false,
   currentCategory: '__all__',
   theme: 'indigo',
+  modal: null,
 };
 
 // ====== 存储 ======
@@ -88,6 +126,7 @@ async function init() {
   bindEvents();
   renderHistory();
   showEmptyState();
+  refreshLanguage();
   reportToBackoffice();
 }
 
@@ -134,6 +173,8 @@ function selectAudience(level) {
 function showEmptyState() {
   document.getElementById('topicEmpty').style.display = 'flex';
   document.getElementById('topicResult').style.display = 'none';
+  document.getElementById('btnViewHint').disabled = false;
+  document.getElementById('btnViewHint').textContent = t('hint');
 }
 
 // ====== 主题切换 ======
@@ -146,6 +187,22 @@ window.addEventListener('portal-theme-change', event => {
   applyTheme(event.detail.theme);
 });
 
+window.addEventListener('portal-lang-change', () => {
+  if (state.topics.length) refreshLanguage();
+});
+
+function refreshLanguage() {
+  document.title = isEnglish() ? 'Daily Topics · Discussion' : '每日话题 · 分龄讨论';
+  document.getElementById('pointsCard').title = t('pointsTitle');
+  document.getElementById('audienceTabs').setAttribute('aria-label', t('audience'));
+  renderCategoryChips();
+  if (state.currentTopic) renderCurrentTopic();
+  else document.getElementById('btnViewHint').textContent = t('hint');
+  renderHistory();
+  if (state.modal === 'info') renderPointsInfo();
+  if (typeof state.modal === 'number') renderPointsAward(state.modal);
+}
+
 // ====== 分类 chips ======
 function renderCategoryChips() {
   const wrap = document.getElementById('categoryChips');
@@ -155,7 +212,7 @@ function renderCategoryChips() {
   all.forEach(cat => {
     const btn = document.createElement('button');
     btn.className = 'chip' + (cat === state.currentCategory ? ' active' : '');
-    btn.textContent = cat === '__all__' ? '全部' : cat;
+    btn.textContent = cat === '__all__' ? t('all') : categoryText(cat);
     btn.dataset.cat = cat;
     btn.addEventListener('click', () => {
       state.currentCategory = cat;
@@ -197,8 +254,8 @@ function pickTopic() {
 
   if (pool.length === 0) {
     showToast(state.currentCategory === '__all__'
-      ? '太棒了！所有话题都讨论过啦 🎉'
-      : '这个分类下没有新话题了，换一个分类试试');
+      ? t('noTopics')
+      : t('noCategory'));
     return;
   }
 
@@ -223,18 +280,18 @@ function renderCurrentTopic() {
   empty.style.display = 'none';
   result.style.display = 'flex';
 
-  document.getElementById('topicCategory').textContent = state.currentTopic.category;
-  document.getElementById('topicText').textContent = state.currentTopic.topic;
+  document.getElementById('topicCategory').textContent = categoryText(state.currentTopic.category);
+  const display = topicText(state.currentTopic);
+  document.getElementById('topicText').textContent = display.text;
 
   // 用列表渲染参考方向
-  const hintItems = parseHint(state.currentTopic.hint);
   const list = document.getElementById('topicHintList');
-  list.innerHTML = hintItems.map(s => `<li>${escapeHtml(s)}</li>`).join('');
+  list.innerHTML = display.hints.map(s => `<li>${escapeHtml(s)}</li>`).join('');
 
   // 重置 hint 状态
-  document.getElementById('topicHint').classList.remove('show');
-  document.getElementById('btnViewHint').disabled = false;
-  document.getElementById('btnViewHint').textContent = `查看方向 (-${POINTS.viewHint}积分)`;
+  document.getElementById('topicHint').classList.toggle('show', state.hintShown);
+  document.getElementById('btnViewHint').disabled = state.hintShown;
+  document.getElementById('btnViewHint').textContent = t(state.hintShown ? 'hintShown' : 'hint');
 
   // 动画
   const card = document.getElementById('topicResult');
@@ -246,17 +303,17 @@ function renderCurrentTopic() {
 function viewHint() {
   if (state.hintShown) return;
   if (state.currentTopic === null) {
-    showToast('先抽一个话题吧');
+    showToast(t('drawFirst'));
     return;
   }
   if (!spendPoints(POINTS.viewHint)) {
-    showToast(`积分不够啦，先去完成讨论赚积分吧～`);
+    showToast(t('noPoints'));
     return;
   }
   state.hintShown = true;
   document.getElementById('topicHint').classList.add('show');
   document.getElementById('btnViewHint').disabled = true;
-  document.getElementById('btnViewHint').textContent = '已查看方向';
+  document.getElementById('btnViewHint').textContent = t('hintShown');
 }
 
 function skipTopic() {
@@ -269,7 +326,7 @@ function skipTopic() {
 
 function endDiscussion() {
   if (!state.currentTopic) {
-    showToast('还没有正在讨论的话题');
+    showToast(t('noCurrent'));
     return;
   }
   const history = storage.get(STORAGE_KEYS.history, []);
@@ -317,21 +374,21 @@ function renderHistory() {
   empty.style.display = 'none';
 
   list.innerHTML = visibleHistory.map(({ item: h, index: i }) => {
-    const items = parseHint(h.hint);
+    const display = topicText(h);
     return `
     <div class="history-item" data-idx="${i}">
       <div class="history-content">
         <div class="history-meta">
           <span class="history-date">${formatDate(h.date)}</span>
-          <span class="history-cat">${h.category}</span>
-          <span class="history-points">+${h.pointsEarned} 积分</span>
-          ${h.hintViewed ? '<span class="history-cat viewed">看过方向</span>' : ''}
+          <span class="history-cat">${escapeHtml(categoryText(h.category))}</span>
+          <span class="history-points">+${h.pointsEarned} ${t('points')}</span>
+          ${h.hintViewed ? `<span class="history-cat viewed">${t('viewed')}</span>` : ''}
         </div>
-        <div class="history-topic">${escapeHtml(h.topic)}</div>
-        <div class="history-hint"><ul>${items.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ul></div>
+        <div class="history-topic">${escapeHtml(display.text)}</div>
+        <div class="history-hint"><ul>${display.hints.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ul></div>
       </div>
       <div class="history-actions">
-        <button class="btn btn-ghost btn-sm" data-action="restore" data-idx="${i}">放回话题库</button>
+        <button class="btn btn-ghost btn-sm" data-action="restore" data-idx="${i}">${t('restore')}</button>
       </div>
     </div>
   `;
@@ -358,7 +415,7 @@ function restoreTopic(idx) {
   history.splice(idx, 1);
   storage.set(STORAGE_KEYS.history, history);
   renderHistory();
-  showToast('已放回话题库，下次抽到它的概率会更高');
+  showToast(t('restored'));
 }
 
 // ====== 工具 ======
@@ -385,14 +442,38 @@ function showToast(msg) {
 
 function showPointsModal(n) {
   const modal = document.getElementById('pointsModal');
-  document.getElementById('pointsModalTitle').textContent = '讨论完成！';
+  state.modal = n;
+  renderPointsAward(n);
+  modal.classList.add('show');
+  setTimeout(() => {
+    if (state.modal === n) {
+      state.modal = null;
+      modal.classList.remove('show');
+    }
+  }, 1800);
+}
+
+function renderPointsAward(n) {
+  document.getElementById('pointsModalTitle').textContent = t('completed');
   document.getElementById('pointsModalBody').innerHTML = `
     <div class="modal-points">+${n}</div>
-    <div>积分</div>
-    <div style="margin-top:14px;font-size:13px;">当前累计：<b>${getPoints()}</b> 积分</div>
+    <div>${t('points')}</div>
+    <div style="margin-top:14px;font-size:13px;">${t('current')}: <b>${getPoints()}</b> ${t('points')}</div>
   `;
-  modal.classList.add('show');
-  setTimeout(() => modal.classList.remove('show'), 1800);
+}
+
+function renderPointsInfo() {
+  document.getElementById('pointsModalTitle').textContent = t('pointsInfo');
+  document.getElementById('pointsModalBody').innerHTML = `
+    <div style="text-align:left;line-height:2;">
+      <div>✓ ${t('finishedNoHint')}: <b>+${POINTS.endDiscussion} ${t('points')}</b></div>
+      <div>✓ ${t('finishedHint')}: <b>+${Math.max(2, POINTS.endDiscussion - POINTS.viewHint)} ${t('points')}</b></div>
+      <div>💡 ${t('seeHint')}: <b>-${POINTS.viewHint} ${t('points')}</b></div>
+      <div>🎁 ${t('startBonus')}: <b>${POINTS.startBonus} ${t('points')}</b></div>
+      <hr style="margin:14px 0;border:none;border-top:1px solid var(--border);">
+      <div style="text-align:center;font-size:13px;color:var(--ink-soft);">${t('current')}: <b style="color:var(--primary-dark);">${getPoints()}</b> ${t('points')}</div>
+    </div>
+  `;
 }
 
 // ====== 事件绑定 ======
@@ -417,23 +498,17 @@ function bindEvents() {
 
   // 点击积分卡：弹出积分说明
   document.getElementById('pointsCard').addEventListener('click', () => {
-    document.getElementById('pointsModalTitle').textContent = '积分说明';
-    document.getElementById('pointsModalBody').innerHTML = `
-      <div style="text-align:left;line-height:2;">
-        <div>✓ 完成一次讨论（未看方向）：<b>+${POINTS.endDiscussion} 积分</b></div>
-        <div>✓ 完成一次讨论（看过方向）：<b>+${Math.max(2, POINTS.endDiscussion - POINTS.viewHint)} 积分</b></div>
-        <div>💡 查看参考方向：<b>-${POINTS.viewHint} 积分</b></div>
-        <div>🎁 初始赠送：<b>${POINTS.startBonus} 积分</b></div>
-        <hr style="margin:14px 0;border:none;border-top:1px solid var(--border);">
-        <div style="text-align:center;font-size:13px;color:var(--ink-soft);">当前：<b style="color:var(--primary-dark);">${getPoints()}</b> 积分</div>
-      </div>
-    `;
+    state.modal = 'info';
+    renderPointsInfo();
     document.getElementById('pointsModal').classList.add('show');
   });
 
   // 关闭 modal
   document.querySelectorAll('[data-close]').forEach(el => {
-    el.addEventListener('click', () => el.closest('.modal-mask').classList.remove('show'));
+    el.addEventListener('click', () => {
+      state.modal = null;
+      el.closest('.modal-mask').classList.remove('show');
+    });
   });
 
   // 键盘快捷键：空格抽话题
@@ -451,5 +526,5 @@ function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 // ====== 启动 ======
 init().catch(err => {
   console.error(err);
-  showToast('数据加载失败：' + err.message);
+  showToast(t('loadFailed') + err.message);
 });

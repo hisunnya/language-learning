@@ -20,8 +20,8 @@
 [OpenStax 大学物理 RC 电路](https://openstax.org/books/university-physics-volume-2/pages/10-5-rc-circuits)及
 [OpenStax 化学酸碱平衡](https://openstax.org/books/chemistry-2e/pages/14-7-acid-base-titrations)确定范围；
 图形与说明为自行编写的简化模型，并非对大学课程的完整覆盖。
-每日话题的内容双语及 NVIDIA 题库部分中文解析仍待完善；现有 507 道题的中文解析只有参考答案提示，
-不等同于完整解析。无线电原题和教师上传的题库按原文保留。
+每日话题的 303 条话题及参考方向均可切换中英文。NVIDIA 题库仍有 444 道题的中文解析只有参考答案提示，
+不等同于完整解析；有争议或不相干的社区评论会注明，不能代替官方资料。无线电原题和教师上传的题库按原文保留。
 
 > 产品现在叫**词境 Lexica**，目录名 `word-puzzle/` 保持不变（改了会打断服务器上
 > 已经部署好的 systemd、nginx 和路径）。
@@ -225,10 +225,11 @@ game-adapter-*.js   存储适配：online 走后端 / offline 写 localStorage
 | 分类抽题 | 个人与自我 / 学习与成长 / 家庭与朋友 / 社会与未来 等分类 |
 | 参考方向 | 每个话题附带几个追问方向，攒积分可以看 |
 | 历史记录 | 已经聊过哪些话题一目了然，不会重复 |
+| 中英切换 | 话题、分类、参考方向和历史记录可切换语言，当前进度与积分保留 |
 | 积分 | 结束讨论加分，看提示扣分 |
 | 零依赖 | 没有后端，任意静态服务器都能跑 |
 
-共 303 个话题：原有 213 条初中话题、补充 30 条初中话题，以及高中和大学各 30 条。原始初中话题库是 `初中生每日话题.xlsx`，补充分龄话题在 `topic-app/supplemental_topics.js`。
+共 303 个话题：原有 213 条初中话题、补充 30 条初中话题，以及高中和大学各 30 条。原始初中话题库是 `初中生每日话题.xlsx`，补充分龄话题在 `topic-app/supplemental_topics.js`，英文内容在 `topic-app/topics-en.js`。
 部署说明见 [`topic-app/部署说明.md`](topic-app/部署说明.md)。
 
 ---

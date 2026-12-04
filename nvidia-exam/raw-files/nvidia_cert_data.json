@@ -176,6 +176,8 @@
     "stem_zh": "哪款 NVIDIA 并行计算平台和编程模型允许开发者使用主流语言编程，并通过扩展来表达并行性？",
     "answer_zh": "A. CUDA",
     "answer_zh_letters": "A",
+    "explanation_zh": "CUDA 是 NVIDIA 的并行计算平台和编程模型，是 GPU 加速计算的基础；CUDA Toolkit 为深度学习、机器学习和高性能计算提供开发工具和优化。",
+    "explanation": "CUDA is NVIDIA's parallel computing platform and programming model, and a foundation for GPU-accelerated computing. The CUDA Toolkit provides development tools and optimizations for deep learning, machine learning, and high-performance computing.",
     "answer_text_zh": "CUDA"
    },
    {
@@ -324,6 +326,7 @@
     "stem_zh": "关于 GPU 和 CPU，下列哪项说法是正确的？",
     "answer_zh": "A. GPU 针对并行任务优化，而 CPU 针对串行任务优化。",
     "answer_zh_letters": "A",
+    "explanation_zh": "社区评论指出，GPU 通常使用高带宽显存，且 GPU 的核心数量通常高于 CPU；它认为其他选项不正确。",
     "answer_text_zh": "GPU 针对并行任务优化，而 CPU 针对串行任务优化。"
    },
    {
@@ -694,6 +697,7 @@
     "stem_zh": "计算的哪个方面使用海量数据来训练复杂的神经网络？",
     "answer_zh": "B. 深度学习",
     "answer_zh_letters": "B",
+    "explanation_zh": "深度学习使用多层神经网络，通常以大量数据训练，以学习复杂的模式和表示。机器学习是更广泛的领域；推理则是用训练好的模型对新数据生成预测或输出。",
     "answer_text_zh": "深度学习"
    },
    {
@@ -745,6 +749,7 @@
     "stem_zh": "以下哪项说法正确区分了 AI、机器学习和深度学习？",
     "answer_zh": "D. 深度学习是机器学习的子集，而机器学习是 AI 的子集。",
     "answer_zh_letters": "D",
+    "explanation_zh": "深度学习是机器学习的一个子领域，机器学习又是人工智能的一个子领域。",
     "answer_text_zh": "深度学习是机器学习的子集，而机器学习是 AI 的子集。"
    },
    {
@@ -829,6 +834,7 @@
     "stem_zh": "哪些因素促成了深度学习的重大突破？",
     "answer_zh": "C. 硬件的进步、大型数据集的可用性以及训练算法的改进。",
     "answer_zh_letters": "C",
+    "explanation_zh": "深度学习的重要进展得益于硬件发展、大规模数据集和训练算法的改进。GPU 等加速器支持并行计算，大量数据有助于学习复杂模式，优化方法和网络架构改进则有助于训练效率和准确率。",
     "answer_text_zh": "硬件的进步、大型数据集的可用性以及训练算法的改进。"
    },
    {
@@ -912,6 +918,8 @@
     "stem_zh": "为自动驾驶汽车训练神经网络时应使用哪种 GPU？",
     "answer_zh": "A. NVIDIA H100 GPU",
     "answer_zh_letters": "A",
+    "explanation_zh": "题目的参考答案为 H100。社区中另有介绍 DRIVE Orin 车载平台的评论，但该评论主要描述车辆端的计算平台，并未解释为什么选择 H100 进行训练。",
+    "explanation": "The published answer is H100. Another community comment describes the DRIVE Orin in-vehicle computing platform, but does not explain why H100 is selected for training.",
     "answer_text_zh": "NVIDIA H100 GPU"
    },
    {
@@ -972,6 +980,7 @@
     "stem_zh": "某客户正在评估用于训练的 AI 集群，并质疑为何应使用大量节点。多节点训练有何优势？",
     "answer_zh": "A. 模型过大，无法装入 GPU 显存",
     "answer_zh_letters": "A",
+    "explanation_zh": "多节点训练可以通过张量并行、流水线并行等方式，将超出单节点 GPU 显存容量的模型分布到多个 GPU；也可以将大型数据集分配到多个节点，缩短训练时间。",
     "answer_text_zh": "模型过大，无法装入 GPU 显存"
    },
    {
@@ -1022,6 +1031,7 @@
     "stem_zh": "在多节点 AI 计算环境中，何时应考虑采用 RoCE 来增强网络性能？",
     "answer_zh": "C. 由于 CPU 利用率过高而无法充分利用可用带宽的网络。",
     "answer_zh_letters": "C",
+    "explanation_zh": "社区评论认为高丢包率的网络不利于 RoCE，但没有提供更详细的说明。",
     "answer_text_zh": "由于 CPU 利用率过高而无法充分利用可用带宽的网络。"
    },
    {
@@ -1088,6 +1098,7 @@
     "stem_zh": "InfiniBand 网络技术的三项关键特性是什么？",
     "answer_zh": "D. 低延迟、高带宽和 CPU 卸载。",
     "answer_zh_letters": "D",
+    "explanation_zh": "InfiniBand 面向高性能计算和分布式 AI：低延迟减少节点通信等待，高带宽加快数据传输，RDMA 和网络适配器卸载则减少 CPU 对数据传输的参与。",
     "answer_text_zh": "低延迟、高带宽和 CPU 卸载。"
    },
    {
@@ -1139,6 +1150,7 @@
     "stem_zh": "一位 IT 专业人员正在考虑实施本地部署（on-prem）还是云基础设施。以下哪一项是本地部署基础设施的关键优势？",
     "answer_zh": "C. 确保数据安全与数据主权",
     "answer_zh_letters": "C",
+    "explanation_zh": "社区评论认为，本地部署在安全视角下可以强调数据安全和主权；从成本视角看，也可能考虑其他选项，具体取决于实际需求。",
     "answer_text_zh": "确保数据安全与数据主权"
    },
    {
@@ -1314,6 +1326,7 @@
     "stem_zh": "一个 AI 集群中有多少个不同的网络结构（network fabric）？",
     "answer_zh": "C. 4",
     "answer_zh_letters": "C",
+    "explanation_zh": "社区评论将 AI 集群网络分为四类：节点内 GPU 互连的 scale-up 网络、连接节点的 scale-out 网络、承载存储和应用输入输出的前端网络，以及带外配置和健康检查所用的管理网络。",
     "answer_text_zh": "4"
    },
    {
@@ -1404,6 +1417,7 @@
     "stem_zh": "DGX H100 系统中有多少个 1 Gb Ethernet 带内网络连接？",
     "answer_zh": "C. 0",
     "answer_zh_letters": "C",
+    "explanation_zh": "社区讨论将高速 ConnectX-7 接口用于带内网络，将 BMC 的 1 GbE 管理端口用于带外管理，因此认为题目所问的 1 GbE 带内连接数为零。",
     "answer_text_zh": "0"
    },
    {
@@ -1493,6 +1507,7 @@
     "stem_zh": "数据中心的最佳 PUE 值是多少？",
     "answer_zh": "A. PUE 为 1.2",
     "answer_zh_letters": "A",
+    "explanation_zh": "在给定选项中，PUE 1.2 最接近理想值 1.0，表示用于制冷、照明等辅助系统的额外能耗相对较少。",
     "answer_text_zh": "PUE 为 1.2"
    },
    {
@@ -1538,6 +1553,8 @@
     "stem_zh": "为支持团队内的实时协作与渲染，应推荐哪种解决方案？",
     "answer_zh": "C. 配备基于 RTX 的 GPU 的 NVIDIA 认证服务器。",
     "answer_zh_letters": "C",
+    "explanation_zh": "参考答案为配备 RTX GPU 的 NVIDIA 认证服务器；社区评论只提到 Omniverse，没有解释该答案，两者需要结合具体部署方案核对。",
+    "explanation": "The published answer is an NVIDIA-Certified Server with RTX GPUs. The community comment only mentions Omniverse and does not explain that answer; check both against the intended deployment.",
     "answer_text_zh": "配备基于 RTX 的 GPU 的 NVIDIA 认证服务器。"
    },
    {
@@ -1598,6 +1615,7 @@
     "stem_zh": "在 AI 环境中使用 NVIDIA GPUDirect RDMA 的一项关键优势是什么？",
     "answer_zh": "B. 它降低了 GPU 之间远程内存访问的延迟和带宽开销。",
     "answer_zh_letters": "B",
+    "explanation_zh": "GPUDirect RDMA 支持设备之间的直接内存访问，减少数据传输对 CPU 和操作系统的依赖，从而有助于降低延迟并提高多节点工作负载的可扩展性。",
     "answer_text_zh": "它降低了 GPU 之间远程内存访问的延迟和带宽开销。"
    },
    {
@@ -1669,6 +1687,7 @@
     "stem_zh": "关于 Kubernetes 编排，以下哪项说法是正确的？",
     "answer_zh": "B. 它具备先进的调度能力，可将作业分配到可用资源。",
     "answer_zh_letters": "B",
+    "explanation_zh": "Kubernetes 调度器根据 CPU、内存、GPU 等资源、亲和性、污点与容忍度以及资源可用情况，决定工作负载运行的位置。",
     "answer_text_zh": "它具备先进的调度能力，可将作业分配到可用资源。"
    },
    {
@@ -1760,6 +1779,7 @@
     "stem_zh": "以下哪一款 NVIDIA 工具主要用于在企业环境中监控和管理 AI 基础设施？",
     "answer_zh": "D. NVIDIA Base Command Manager",
     "answer_zh_letters": "D",
+    "explanation_zh": "社区评论指出，Bright Cluster Manager 可自动化管理跨边缘、数据中心以及多云或混合云环境的基础设施运营。",
     "answer_text_zh": "NVIDIA Base Command Manager"
    },
    {
@@ -1809,6 +1829,8 @@
     "stem_zh": "一块 H100 GPU 最多可提供多少个 MIG 实例？",
     "answer_zh": "A. 7",
     "answer_zh_letters": "A",
+    "explanation_zh": "H100 支持使用预设 MIG 配置划分 GPU；该题讨论指出，支持的配置最多可创建七个 GPU 实例。各实例的计算和显存资源由所选配置决定。",
+    "explanation": "H100 supports partitioning a GPU using predefined MIG profiles. The maximum supported configuration creates seven GPU instances; compute and memory resources depend on the chosen profiles.",
     "answer_text_zh": "7"
    },
    {
@@ -1858,6 +1880,7 @@
     "stem_zh": "将推理与深度学习训练进行比较时，哪一特征最能描述推理？",
     "answer_zh": "A. 推理所需的硬件量更少。",
     "answer_zh_letters": "A",
+    "explanation_zh": "训练通常需要多次处理大型数据集，可能使用大型 GPU 集群；推理则将训练好的模型应用于新输入，通常执行一次前向计算，所需基础设施可小于训练。",
     "answer_text_zh": "推理所需的硬件量更少。"
    },
    {
@@ -1913,6 +1936,7 @@
     "stem_zh": "在 Kubernetes 环境中使用 NVIDIA GPU Operator 的主要优势之一是什么？",
     "answer_zh": "D. 它简化了 NVIDIA GPU 软件组件的管理与部署。",
     "answer_zh_letters": "D",
+    "explanation_zh": "NVIDIA GPU Operator 利用 Kubernetes 的 Operator 框架，自动管理启用 GPU 所需的 NVIDIA 软件组件。",
     "answer_text_zh": "它简化了 NVIDIA GPU 软件组件的管理与部署。"
    },
    {
@@ -1962,6 +1986,7 @@
     "stem_zh": "NGC 的优势是什么？",
     "answer_zh": "C. 它提供一套精选的 GPU 优化软件。",
     "answer_zh_letters": "C",
+    "explanation_zh": "NGC 是 NVIDIA 提供容器和应用的注册表及资源中心，提供预构建、预优化并针对 GPU 调整的软件。",
     "answer_text_zh": "它提供一套精选的 GPU 优化软件。"
    },
    {
@@ -2027,6 +2052,7 @@
     "stem_zh": "在 GPU 与其他 PCIe 设备之间进行传输时，GPUDirect 协议的一项关键特性是什么？",
     "answer_zh": "A. 它使用 ROMA 消除 CPU 瓶颈。",
     "answer_zh_letters": "A",
+    "explanation_zh": "社区评论指出，GPUDirect 使用 RDMA 支持直接数据传输，以减轻 CPU 瓶颈；评论还提示题目中的 ROMA 可能是 RDMA 的笔误。",
     "answer_text_zh": "它使用 ROMA 消除 CPU 瓶颈。"
    },
    {
@@ -2102,6 +2128,8 @@
     "stem_zh": "DPU 中使用什么来增强存储性能？",
     "answer_zh": "C. GPUDirect",
     "answer_zh_letters": "C",
+    "explanation_zh": "社区讨论指出，GPUDirect 可为存储与 GPU 显存之间建立直接数据路径，从而减少通过主机 CPU 和系统内存中转。",
+    "explanation": "Community discussion identifies GPUDirect as a way to establish a direct data path between storage and GPU memory, reducing transfers through the host CPU and system memory.",
     "answer_text_zh": "GPUDirect"
    },
    {
@@ -2151,6 +2179,7 @@
     "stem_zh": "BlueField 3 DPU 的使命最适合用哪三项特性来定义？",
     "answer_zh": "A. 卸载、加速、融合",
     "answer_zh_letters": "A",
+    "explanation_zh": "社区讨论概括了三项特性：卸载（把基础设施工作从 CPU 转移出去）、加速（加快基础设施处理）和融合（整合网络、存储和安全功能）。",
     "answer_text_zh": "卸载、加速、融合"
    },
    {
@@ -2216,6 +2245,8 @@
     "stem_zh": "DGX H100 系统中有多少个带外网络管理连接？",
     "answer_zh": "A. 1",
     "answer_zh_letters": "A",
+    "explanation_zh": "参考答案为 1；社区评论也只给出了数字，没有说明依据。",
+    "explanation": "The published answer is 1. The community comment also gives only a number and does not explain its reasoning.",
     "answer_text_zh": "1"
    },
    {
@@ -2276,6 +2307,8 @@
     "stem_zh": "使用 NVIDIA MIG (Multi-Instance GPU) 最多可以将 GPU 划分为多少个实例？",
     "answer_zh": "A. 7",
     "answer_zh_letters": "A",
+    "explanation_zh": "参考答案为 7；社区评论也只给出了数字。实例上限取决于 GPU 型号和所支持的 MIG 配置。",
+    "explanation": "The published answer is 7. The community comment also gives only a number. The instance limit depends on the GPU model and supported MIG profiles.",
     "answer_text_zh": "7"
    },
    {
@@ -2331,6 +2364,7 @@
     "stem_zh": "在数据中心应用场景中，NVIDIA AI Factories 的主要目的是什么？",
     "answer_zh": "C. 通过集成数据处理与 AI 模型训练来优化机器学习工作负载。",
     "answer_zh_letters": "C",
+    "explanation_zh": "AI Factory 将计算、网络、存储和 AI 软件整合，以支持数据处理、模型训练与微调、推理，以及跨多个 GPU 和服务器的扩展。",
     "answer_text_zh": "通过集成数据处理与 AI 模型训练来优化机器学习工作负载。"
    },
    {
@@ -21006,6 +21040,7 @@
     "stem_zh": "以下哪项最能准确描述 Word2vec？",
     "answer_zh": "C. 用于从文本数据生成词嵌入的一种深度学习算法。",
     "answer_zh_letters": "C",
+    "explanation_zh": "Word2vec 使用浅层神经网络，从大规模文本语料的上下文中学习词向量，使向量能够表示词语之间的语义关系。",
     "answer_text_zh": "用于从文本数据生成词嵌入的一种深度学习算法。"
    },
    {
@@ -21057,6 +21092,7 @@
     "stem_zh": "在语言模型的语境下，自回归模型预测什么？",
     "answer_zh": "A. 给定前面的 token，预测文本中下一个 token 的概率。",
     "answer_zh_letters": "A",
+    "explanation_zh": "自回归语言模型根据此前的词元预测下一个词元的概率分布，再选取或采样下一个词元，并重复这一过程；词元可以是词、子词或字符。",
     "answer_text_zh": "给定前面的 token，预测文本中下一个 token 的概率。"
    },
    {
@@ -21123,6 +21159,7 @@
     "stem_zh": "在大语言模型中，注意力机制的作用是什么？",
     "answer_zh": "D. 为输入序列中的每个词分配权重。",
     "answer_zh_letters": "D",
+    "explanation_zh": "注意力机制在生成每个输出词元时，依据上下文动态调整不同输入词元的权重，使模型能够关注相关部分。",
     "answer_text_zh": "为输入序列中的每个词分配权重。"
    },
    {
@@ -21179,6 +21216,7 @@
     "stem_zh": "在 transformer 架构中，位置编码（positional encoding）的作用是什么？",
     "answer_zh": "C. 为输入序列中每个 token 的顺序添加信息。",
     "answer_zh_letters": "C",
+    "explanation_zh": "Transformer 不像循环模型那样逐个处理词元，因此位置编码提供序列中各词元的位置信息，帮助模型表示词序。",
     "answer_text_zh": "为输入序列中每个 token 的顺序添加信息。"
    },
    {
@@ -21230,6 +21268,7 @@
     "stem_zh": "哪种技术通过根据预测输出与实际输出之间的误差调整神经网络权重，来训练深度学习模型？",
     "answer_zh": "D. 反向传播（Backpropagation）",
     "answer_zh_letters": "D",
+    "explanation_zh": "反向传播先进行前向预测并计算误差，再将误差反向传播以计算各权重的梯度；优化器据此更新权重，反复迭代以降低误差。",
     "answer_text_zh": "反向传播（Backpropagation）"
    },
    {
@@ -21281,6 +21320,7 @@
     "stem_zh": "在大语言模型 (LLM) 的语境下，什么是基础模型（foundation model）？",
     "answer_zh": "B. 任何在大规模海量数据上训练、旨在充当可适配于各种下游任务的起点的模型。",
     "answer_zh_letters": "B",
+    "explanation_zh": "基础模型是在大量数据上预训练的大规模模型，之后可以针对多种不同任务进行适配或微调。",
     "answer_text_zh": "任何在大规模海量数据上训练、旨在充当可适配于各种下游任务的起点的模型。"
    },
    {
@@ -21332,6 +21372,7 @@
     "stem_zh": "为什么层归一化（layer normalization）在 transformer 架构中很重要？",
     "answer_zh": "C. 通过在各个特征之间调整输入来稳定学习过程。",
     "answer_zh_letters": "C",
+    "explanation_zh": "层归一化对每个词元的特征激活值进行归一化，使数值范围更稳定，有助于梯度在深层网络中传播，从而稳定并加快 Transformer 训练。",
     "answer_text_zh": "通过在各个特征之间调整输入来稳定学习过程。"
    },
    {
@@ -21383,6 +21424,7 @@
     "stem_zh": "为什么在基于 transformer 的模型中需要位置编码？",
     "answer_zh": "B. 表示序列中元素的顺序。",
     "answer_zh_letters": "B",
+    "explanation_zh": "Transformer 可并行处理词元，但不会自动获得词序信息；位置编码加入词元表示，使模型能够利用序列位置。",
     "answer_text_zh": "表示序列中元素的顺序。"
    },
    {
@@ -21434,6 +21476,7 @@
     "stem_zh": "我们通常所说的生成式 AI 指的是什么？",
     "answer_zh": "A. 专注于构建能够生成全新原创数据之模型的人工智能分支。",
     "answer_zh_letters": "A",
+    "explanation_zh": "生成式 AI 指从已有数据中学习模式，并据此生成新内容的人工智能系统。",
     "answer_text_zh": "专注于构建能够生成全新原创数据之模型的人工智能分支。"
    },
    {
@@ -21485,6 +21528,7 @@
     "stem_zh": "以下哪一项是神经网络中使用的激活函数？",
     "answer_zh": "A. Sigmoid 函数",
     "answer_zh_letters": "A",
+    "explanation_zh": "激活函数为神经网络引入非线性，使网络能够学习复杂关系。Sigmoid 是一种激活函数，将输入映射到零与一之间。",
     "answer_text_zh": "Sigmoid 函数"
    },
    {
@@ -21536,6 +21580,7 @@
     "stem_zh": "在 ML 应用中，哪一种机器学习算法常用于基于已有数据创建新数据？",
     "answer_zh": "C. 生成对抗网络（GAN）",
     "answer_zh_letters": "C",
+    "explanation_zh": "生成对抗网络（GAN）是一类生成式模型，旨在生成与已有数据相似的新数据。",
     "answer_text_zh": "生成对抗网络（GAN）"
    },
    {
@@ -35224,6 +35269,8 @@
     "stem_zh": "为需要执行数学计算、网络搜索和 API 调用的智能体设计工具集成时，哪种架构模式最具可扩展性和可维护性？",
     "answer_zh": "B. 基于微服务的工具架构，配备标准化接口",
     "answer_zh_letters": "B",
+    "explanation_zh": "社区讨论指出，将工具作为微服务可把工具逻辑与智能体决策解耦；使用 OpenAPI 或 JSON Schema 等标准接口，可以新增工具而不必重写智能体核心。",
+    "explanation": "Community discussion notes that treating tools as microservices decouples tool logic from agent decisions. Standard interfaces such as OpenAPI or JSON Schema allow new tools to be added without rewriting the agent's core.",
     "answer_text_zh": "基于微服务的工具架构，配备标准化接口"
    },
    {
@@ -35386,6 +35433,7 @@
     "stem_zh": "在设计同时包含串行和并行任务执行的复杂智能体化工作流时，哪种编排模式提供的灵活性最高？",
     "answer_zh": "A. 基于图的工作流编排，并包含条件分支",
     "answer_zh_letters": "A",
+    "explanation_zh": "图式编排将智能体或工具表示为节点，用边控制执行流；有状态执行、循环和条件分支可以组合串行与并行任务，也可以支持人工审批。",
     "answer_text_zh": "基于图的工作流编排，并包含条件分支"
    },
    {
@@ -35677,6 +35725,7 @@
     "stem_zh": "一位 AI 工程师正在评估一个基于 NVIDIA 智能体化框架构建、但表现不佳的多智能体工作负载。哪种分析方法最能有效发现智能体协调与通信模式中的优化机会？",
     "answer_zh": "D. 使用可观测性功能追踪智能体交互模式，测量通信开销，识别冗余操作，并分析任务分发效率。",
     "answer_zh_letters": "D",
+    "explanation_zh": "社区评论建议跟踪智能体之间的交互，以识别循环、传递给下一个智能体的低质量上下文，以及协调问题。",
     "answer_text_zh": "使用可观测性功能追踪智能体交互模式，测量通信开销，识别冗余操作，并分析任务分发效率。"
    },
    {
@@ -35728,6 +35777,8 @@
     "stem_zh": "你正在设计一个虚拟助手，通过外部 API 帮助用户查询天气更新。在测试过程中，该智能体经常调用错误的工具，常常臆造端点或返回错误的格式。你怀疑提示词结构可能是这些失败的根因。哪种提示词设计最能支持该智能体一致地调用工具？",
     "answer_zh": "D. 使用结构化的提示词模板，并提供 few-shot 工具使用示例",
     "answer_zh_letters": "D",
+    "explanation_zh": "参考答案为结构化提示词模板和工具使用示例。原讨论评论谈的是智能体交互跟踪，与本题的提示词设计问题不直接对应，不能作为解析。",
+    "explanation": "The published answer recommends a structured prompt template with tool-use examples. The available discussion concerns agent interaction tracing and does not directly explain this prompt-design question.",
     "answer_text_zh": "使用结构化的提示词模板，并提供 few-shot 工具使用示例"
    },
    {
@@ -36055,6 +36106,8 @@
     "stem_zh": "一个金融服务的智能体化 AI 正在用于自动化客户初始开户流程。该智能体执行流程既高效又准确，但对其对话的检查发现，它经常使用过于正式、复杂的措辞，令客户困惑。哪类评估最适合解决该问题？",
     "answer_zh": "C. 持续收集用户反馈，重点收集对智能体沟通风格的主观评价",
     "answer_zh_letters": "C",
+    "explanation_zh": "社区讨论认为，既然任务执行准确而高效，问题主要在沟通语气和措辞，应持续收集用户对沟通风格的主观反馈。",
+    "explanation": "Community discussion notes that task execution is accurate and efficient, while the issue is tone and wording. Ongoing user feedback can gather subjective assessments of the agent's communication style.",
     "answer_text_zh": "持续收集用户反馈，重点收集对智能体沟通风格的主观评价"
    },
    {
@@ -36116,6 +36169,7 @@
     "stem_zh": "你部署的法律助手表现良好，但偶尔会重复使用错误的法律术语。哪种调优方法最能提升事实可靠性？",
     "answer_zh": "D. 在生成过程中加入使用外部工具的事实核查步骤",
     "answer_zh_letters": "D",
+    "explanation_zh": "社区评论建议在生成过程中使用外部工具增加事实核查步骤，以减少法律助手反复使用错误术语。",
     "answer_text_zh": "在生成过程中加入使用外部工具的事实核查步骤"
    },
    {
@@ -40484,6 +40538,8 @@
     "stem_zh": "某系统工程师需要设置 vGPU 调度行为，使所有 GPU 平等共享调度，并采用默认的时间片长度。应使用哪条命令？",
     "answer_zh": "A. esxcli system module parameters set -m nvidia -p “NVreg_RegistryDwords=RmPVMRL=0x00”",
     "answer_zh_letters": "A",
+    "explanation_zh": "参考答案与社区评论对参数值存在分歧；评论还指出选项可能有笔误。请核对官方文档和实际软件版本，不能仅凭该题确定命令。",
+    "explanation": "The published answer and community comments disagree on the parameter value, and a comment notes a possible typo. Verify the command against the official documentation and software version.",
     "answer_text_zh": "esxcli system module parameters set -m nvidia -p “NVreg_RegistryDwords=RmPVMRL=0x00”"
    },
    {
@@ -40535,6 +40591,7 @@
     "stem_zh": "在持续多天的 NeMo 老化测试期间，间歇性出现“GPU fell off bus”错误。哪种诊断方法可以隔离硬件故障？",
     "answer_zh": "A. 在老化测试的同时运行 DCGM 诊断，监控 GPU 健康指标",
     "answer_zh_letters": "A",
+    "explanation_zh": "社区评论建议并行运行 DCGM 诊断，以捕获 Xid 错误和可能导致 GPU 从总线掉线的硬件故障。",
     "answer_text_zh": "在老化测试的同时运行 DCGM 诊断，监控 GPU 健康指标"
    },
    {
@@ -40586,6 +40643,7 @@
     "stem_zh": "某工程师需要核对 BlueField-3 DPU 的 BMC 上所有组件（ATF、BSP、NIC、UEFI）当前的固件版本。哪条 Redfish API 命令可提供此信息？",
     "answer_zh": "C. curl –k –u root:<password> –X GET https://<DPU-BMC-IP>/redfish/v1/UpdateService/FirmwareInventory",
     "answer_zh_letters": "C",
+    "explanation_zh": "Redfish 的 FirmwareInventory 端点列出 BMC 管理的组件固件版本，包括 ATF、BSP、NIC 和 UEFI。",
     "answer_text_zh": "curl –k –u root:<password> –X GET https://<DPU-BMC-IP>/redfish/v1/UpdateService/FirmwareInventory"
    },
    {
@@ -40637,6 +40695,7 @@
     "stem_zh": "某工程师需要在单节点 8 GPU 的配置上验证 NVLink 隔离。哪种 NCCL 测试配置可以压测交换机二分带宽？",
     "answer_zh": "B. 使用 all_reduce_perf –b 8 –e 16G –f2 –g 8，并设置 NCCL_TESTS_SPLIT= “AND 0x1”",
     "answer_zh_letters": "B",
+    "explanation_zh": "社区评论称 AND 0x1 分组将 GPU 分成子组，使流量穿过 NVSwitch 网络，从而压测二分带宽。",
     "answer_text_zh": "使用 all_reduce_perf –b 8 –e 16G –f2 –g 8，并设置 NCCL_TESTS_SPLIT= “AND 0x1”"
    },
    {
@@ -40693,6 +40752,7 @@
     "stem_zh": "你在部署后检查中验证 NVIDIA GPU 加速数据中心的运行环境。哪一项操作对于确认供电和散热足以支撑 NVIDIA DGX H100 系统稳定运行至关重要？",
     "answer_zh": "C. 确认每台 DGX 系统都连接到冗余且额定参数合适的 PDU，并且所有电源均报告标称输入。",
     "answer_zh_letters": "C",
+    "explanation_zh": "社区评论建议检查冗余且额定参数合适的 PDU，以及电源输入是否正常，以确认 DGX 系统的供电条件。",
     "answer_text_zh": "确认每台 DGX 系统都连接到冗余且额定参数合适的 PDU，并且所有电源均报告标称输入。"
    },
    {
@@ -40744,6 +40804,8 @@
     "stem_zh": "某工程师需要验证 DGX 集群中 400G DAC 线缆的信号完整性。哪项 CVT 指标最能识别出需要更换的临界线缆？",
     "answer_zh": "A. 在不超过 6 小时的监测窗口内，有效 BER > 1.5E-254。",
     "answer_zh_letters": "A",
+    "explanation_zh": "原题和社区评论给出的 BER 数值值得核实；请对照当前官方 CVT 文档确认阈值及其适用的监测窗口。",
+    "explanation": "The BER value in the question and community comment should be checked against current official CVT documentation, including the applicable monitoring window.",
     "answer_text_zh": "在不超过 6 小时的监测窗口内，有效 BER > 1.5E-254。"
    },
    {
@@ -40795,6 +40857,7 @@
     "stem_zh": "用户在启用 Secure Boot 的系统上运行 GPU 加速容器时遇到“permission denied”错误。如何解决？",
     "answer_zh": "C. 注册 MOK 并为 NVIDIA 内核模块签名。",
     "answer_zh_letters": "C",
+    "explanation_zh": "启用 Secure Boot 时，NVIDIA 内核模块需要签名，并登记 MOK，以便内核加载这些模块。",
     "answer_text_zh": "注册 MOK 并为 NVIDIA 内核模块签名。"
    },
    {
@@ -40846,6 +40909,7 @@
     "stem_zh": "某 InfiniBand 管理员需要对添加到网络结构中的新设备进行性能基准测试。应使用哪个工具检查延迟？",
     "answer_zh": "B. ib_write_lat",
     "answer_zh_letters": "B",
+    "explanation_zh": "ib_write_lat 用于测量 InfiniBand 设备之间的 RDMA 写入延迟，可用于性能基准测试。",
     "answer_text_zh": "ib_write_lat"
    },
    {
@@ -45645,6 +45709,7 @@
     "stem_zh": "作为大型 AI 研究集群的网络管理员，您负责确保在互连数百个计算节点的 InfiniBand 东西向网络结构上实现顺畅的数据流。您会使用哪个工具来跟踪并发现该 InfiniBand 东西向网络结构上节点之间的网络路径？",
     "answer_zh": "B. ibpathverify",
     "answer_zh_letters": "B",
+    "explanation_zh": "社区评论指出，ibpathverify 用于跟踪节点之间的路径。",
     "answer_text_zh": "ibpathverify"
    },
    {
@@ -45696,6 +45761,7 @@
     "stem_zh": "您最近在数据中心部署了 NVIDIA Spectrum-X 以优化 AI 工作负载。您需要验证性能提升并创建用于后续对比的基线。在此 Spectrum-X 环境中，创建性能基线结果最适合使用哪个工具？",
     "answer_zh": "A. CloudAI Benchmark",
     "answer_zh_letters": "A",
+    "explanation_zh": "NetQ 提供遥测、历史性能数据和网络可见性，可用于记录吞吐量、延迟、丢包、链路利用率及拥塞等基线指标。",
     "answer_text_zh": "CloudAI Benchmark"
    },
    {
@@ -45786,6 +45852,8 @@
     "stem_zh": "在使用 NVIDIA GPU 的 AI 集群中，NicClusterPolicy 自定义资源中的哪个配置参数对于实现跨节点的高速 GPU 间通信至关重要？",
     "answer_zh": "A. OFED Driver",
     "answer_zh_letters": "A",
+    "explanation_zh": "参考答案为 OFED 驱动。原社区评论未给出完整解释，请查阅当前 Network Operator 文档。",
+    "explanation": "The published answer is the OFED driver. The available community comment is incomplete; consult the current Network Operator documentation.",
     "answer_text_zh": "OFED Driver"
    },
    {
@@ -45837,6 +45905,7 @@
     "stem_zh": "在 Spectrum-X 网络中，您会使用哪个工具来收集遥测数据？",
     "answer_zh": "C. NVIEW",
     "answer_zh_letters": "C",
+    "explanation_zh": "社区评论指出，NVIDIA NetQ 是面向以太网网络结构的遥测、运维和验证工具，包括运行 Cumulus Linux 或 SONiC 的 Spectrum-X 环境。",
     "answer_text_zh": "NVIEW"
    },
    {
@@ -46077,6 +46146,7 @@
     "stem_zh": "您正在使用 InfiniBand 网络和 NVIDIA GPU 优化多节点 AI 训练集群。您需要在各节点之间实现高效的集合通信操作。NVIDIA 集合通信库 (NCCL) 的哪项功能可在多子网 InfiniBand 环境中获得优化性能？",
     "answer_zh": "A. 对 IB Router 的支持。",
     "answer_zh_letters": "A",
+    "explanation_zh": "社区评论指出，跨 InfiniBand 子网通信需要路由器功能。",
     "answer_text_zh": "对 IB Router 的支持。"
    },
    {
@@ -46128,6 +46198,7 @@
     "stem_zh": "在 BlueField DPU 的哪种模式下，DPU 上的 ARM 系统控制 NIC 数据平面，但同时允许从主机访问 DPU OS？",
     "answer_zh": "D. DPU 模式",
     "answer_zh_letters": "D",
+    "explanation_zh": "社区评论称，在标准的主机可信 DPU 模式下，BlueField 的 ARM 系统控制 NIC 资源和数据路径，同时允许外部主机及其管理员访问管理功能和 DPU 操作系统。",
     "answer_text_zh": "DPU 模式"
    },
    {
@@ -46218,6 +46289,7 @@
     "stem_zh": "使用 Unified Fabric Manager (UFM) 设计多租户东西向 (E/W) 网络结构时，应采用哪种方法？",
     "answer_zh": "C. Partition / Pkey",
     "answer_zh_letters": "C",
+    "explanation_zh": "社区评论指出，UFM 可使用 InfiniBand 分区及 Partition Key（PKey）隔离流量、划分多租户边界并控制东西向通信。",
     "answer_text_zh": "Partition / Pkey"
    },
    {
@@ -46320,6 +46392,8 @@
     "stem_zh": "在 Cumulus 交换机上配置 RoCE 应使用哪条命令？",
     "answer_zh": "A. nv set qos roce enable on",
     "answer_zh_letters": "A",
+    "explanation_zh": "社区评论给出的较新版本命令与题目参考答案不同；命令可能随 Cumulus Linux 版本变化，部署时应核对对应版本的官方文档。",
+    "explanation": "A community comment gives a different command for a newer release than the published answer. Commands may vary by Cumulus Linux version; check the documentation for the deployed version.",
     "answer_text_zh": "nv set qos roce enable on"
    },
    {
@@ -46519,6 +46593,7 @@
     "stem_zh": "您需要在 Cumulus Linux 中配置 bond，应使用哪条命令？",
     "answer_zh": "A. nv set interface bond1 bond mode lacp",
     "answer_zh_letters": "A",
+    "explanation_zh": "社区评论给出 NVUE 示例：用 nv set interface bond1 bond mode lacp 设置 LACP 模式，用 nv set interface bond1 bond member swp1-4 添加成员端口；实际语法应以所用版本文档为准。",
     "answer_text_zh": "nv set interface bond1 bond mode lacp"
    },
    {
@@ -46574,6 +46649,7 @@
     "stem_zh": "在 NVIDIA AIR 中创建仿真时，使用哪种语法定义 spine-01 的 1 号端口与 gpu-leaf-01 的 41 号端口之间的链路？",
     "answer_zh": "B. “spine-01”:“swp01” -- “gpu-leaf-01”:“swp41”",
     "answer_zh_letters": "B",
+    "explanation_zh": "社区评论指出，NVIDIA AIR 的 DOT 拓扑文件使用双连字符连接链路端点，例如将 spine-01 的 swp01 与 gpu-leaf-01 的 swp41 相连。",
     "answer_text_zh": "“spine-01”:“swp01” -- “gpu-leaf-01”:“swp41”"
    },
    {
@@ -51656,6 +51732,7 @@
     "stem_zh": "某组织只需要基本的网络监控和验证工具。他们应该使用哪个 UFM 平台？",
     "answer_zh": "D. UFM Pro",
     "answer_zh_letters": "D",
+    "explanation_zh": "社区评论认为，UFM Pro 更适合只需要基本网络监控和验证的场景；UFM Telemetry 侧重采集和流式传输更丰富的实时遥测与工作负载数据。具体功能应以当前产品文档为准。",
     "answer_text_zh": "UFM Pro"
    },
    {

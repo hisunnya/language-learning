@@ -169,8 +169,8 @@
       0
      ],
      "multi": false,
-     "e": "NVIDIA Merlin is a framework for building, training, and deploying large-scale recommender systems with optimized GPU-accelerated feature engineering and inference.",
-     "eZh": "参考答案：A（CUDA）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "e": "CUDA is NVIDIA's parallel computing platform and programming model, and a foundation for GPU-accelerated computing. The CUDA Toolkit provides development tools and optimizations for deep learning, machine learning, and high-performance computing.",
+     "eZh": "CUDA 是 NVIDIA 的并行计算平台和编程模型，是 GPU 加速计算的基础；CUDA Toolkit 为深度学习、机器学习和高性能计算提供开发工具和优化。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/9526add3396c1a6b064fb5704a508a4e954818/"
@@ -255,7 +255,7 @@
      ],
      "multi": false,
      "e": "B - is wrong, GPU has higher bandwidth memory HBM, GDDR C - WRONG - Number of Cores in GPU are much higher than CPU. D - Non sense.",
-     "eZh": "参考答案：A（GPU 针对并行任务优化，而 CPU 针对串行任务优化。）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "社区评论指出，GPU 通常使用高带宽显存，且 GPU 的核心数量通常高于 CPU；它认为其他选项不正确。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/6ee93ced68928b9a34107c60d42e2134954821/"
@@ -442,7 +442,7 @@
      ],
      "multi": false,
      "e": "Correct answer: B. Deep learning ✅ Deep learning uses large amounts of data to train complex neural networks with multiple layers, enabling them to learn intricate patterns and representations. - A. Machine learning — The broader field of algorithms that learn from data. - B. Deep learning — Uses multi-layer neural networks, often trained on large datasets. - C. Inferencing — Uses a trained model to make predictions or generate outputs from new data.",
-     "eZh": "参考答案：B（深度学习）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "深度学习使用多层神经网络，通常以大量数据训练，以学习复杂的模式和表示。机器学习是更广泛的领域；推理则是用训练好的模型对新数据生成预测或输出。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/b40a7b7a9558134ad27a65656b5d92c8954828/"
@@ -470,7 +470,7 @@
      ],
      "multi": false,
      "e": "AI > ML > DL . DL is subset of ML is subset of AI — Deep Learning sits inside Machine Learning, which sits inside AI.",
-     "eZh": "参考答案：D（深度学习是机器学习的子集，而机器学习是 AI 的子集。）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "深度学习是机器学习的一个子领域，机器学习又是人工智能的一个子领域。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/7d3e80be03cc7bbe354a61f64070722f954829/"
@@ -524,7 +524,7 @@
      ],
      "multi": false,
      "e": "✅ Correct answer: C. Advances in hardware, availability of large datasets, and improvements in training algorithms. Three major factors have driven significant breakthroughs in deep learning: 1. Advances in hardware: GPUs and specialized accelerators enable parallel computation and faster neural network training. 2. Availability of large datasets: More training data helps deep neural networks learn complex patterns and generalize better. 3. Improvements in training algorithms: Better optimization techniques, activation functions, and neural network architectures improve training efficiency and accuracy. Why not the other options? - A: Fast internet connections are useful for data transfer but are not a primary driver of deep learning breakthroughs. - B: The Bag of Words algorithm is a traditional text representation technique, not a major general driver of deep learning progress. - D: Smartphones and social media contribute to data generation, but this option misses the broader hardware and training algorithm advances.",
-     "eZh": "参考答案：C（硬件的进步、大型数据集的可用性以及训练算法的改进。）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "深度学习的重要进展得益于硬件发展、大规模数据集和训练算法的改进。GPU 等加速器支持并行计算，大量数据有助于学习复杂模式，优化方法和网络架构改进则有助于训练效率和准确率。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/ae2c779ac32c576203c2f09fb04997ba954831/"
@@ -575,8 +575,8 @@
       0
      ],
      "multi": false,
-     "e": "NVIDIA DRIVE Orin is a powerful, scalable System-on-Chip (SoC) platform designed as the central \"brain\" for software-defined vehicles, handling everything from autonomous driving (Level 2+ to full autonomy) to infotainment and digital cockpits, boasting an Ampere GPU, Arm CPUs, and Deep Learning Accelerators for high-performance AI, meeting strict automotive safety (ASIL-D) standards, and centralizing complex vehicle functions. It's a key component in advanced automotive systems, enabling rich graphics, AI, and central computing for next-generation cars.",
-     "eZh": "参考答案：A（NVIDIA H100 GPU）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "e": "The published answer is H100. Another community comment describes the DRIVE Orin in-vehicle computing platform, but does not explain why H100 is selected for training.",
+     "eZh": "题目的参考答案为 H100。社区中另有介绍 DRIVE Orin 车载平台的评论，但该评论主要描述车辆端的计算平台，并未解释为什么选择 H100 进行训练。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/a48e028f0b8e664796683ed2917eac85954833/"
@@ -602,7 +602,7 @@
      ],
      "multi": false,
      "e": "Multi-node training lets you split a model that exceeds a single node’s GPU memory across many GPUs, using tensor, pipeline, or other model parallelism. It also cuts training time by spreading huge datasets across nodes.",
-     "eZh": "参考答案：A（模型过大，无法装入 GPU 显存）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "多节点训练可以通过张量并行、流水线并行等方式，将超出单节点 GPU 显存容量的模型分布到多个 GPU；也可以将大型数据集分配到多个节点，缩短训练时间。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/1b8d323fe7152da34f7037b5706964a5954834/"
@@ -628,7 +628,7 @@
      ],
      "multi": false,
      "e": "A network with high loss rate, can’t beneficial from ROCE, will choose C",
-     "eZh": "参考答案：C（由于 CPU 利用率过高而无法充分利用可用带宽的网络。）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "社区评论认为高丢包率的网络不利于 RoCE，但没有提供更详细的说明。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/991172717977f5583029a83f6f1600fc954835/"
@@ -656,7 +656,7 @@
      ],
      "multi": false,
      "e": "Correct answer: D. Low latency, high bandwidth, and CPU offloads. ✅ Why? NVIDIA InfiniBand networking is designed for high-performance computing (HPC) and distributed AI workloads. - Low latency — Minimises delays in communication between nodes. - High bandwidth — Enables rapid transfer of large volumes of data between GPUs and servers. - CPU offloads — RDMA and network adapter hardware reduce CPU involvement in data transfers.",
-     "eZh": "参考答案：D（低延迟、高带宽和 CPU 卸载。）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "InfiniBand 面向高性能计算和分布式 AI：低延迟减少节点通信等待，高带宽加快数据传输，RDMA 和网络适配器卸载则减少 CPU 对数据传输的参与。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/4bb2822a7ba56d88b9870a526dd1d7e8954836/"
@@ -684,7 +684,7 @@
      ],
      "multi": false,
      "e": "While C definetely could be the right answer, I think A could be also considered. It depends on the perspective. Security wise -- data security and sovereignty is the key point. Cost wise -- A is the right choice. I think both options are key when deciding to set the infrastructure layount on-prem.",
-     "eZh": "参考答案：C（确保数据安全与数据主权）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "社区评论认为，本地部署在安全视角下可以强调数据安全和主权；从成本视角看，也可能考虑其他选项，具体取决于实际需求。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/5527439b55d2bc6eca49c2e5de08a1db954837/"
@@ -790,7 +790,7 @@
      ],
      "multi": false,
      "e": "The answer is C. 4. In an AI cluster, you typically have four separate “fabrics”: Scale-Up Fabric Connects the GPUs within a single node (e.g., NVLink/NVSwitch). Scale-Out Fabric Links GPUs across nodes for distributed training (e.g., RoCE or InfiniBand). Front-End Fabric Carries storage traffic, application I/O, and in-band cluster management. Management Network Handles out-of-band tasks, such as provisioning, health checks, and firmware updates.",
-     "eZh": "参考答案：C（4）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "社区评论将 AI 集群网络分为四类：节点内 GPU 互连的 scale-up 网络、连接节点的 scale-out 网络、承载存储和应用输入输出的前端网络，以及带外配置和健康检查所用的管理网络。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/43682014458ce90dae161d5f0c7fb2ce954841/"
@@ -816,7 +816,7 @@
      ],
      "multi": false,
      "e": "The key word in the question is IN-BAND, as per the below from the Nvidia Spec sheet, the answer would be 0. Network (storage and in-band management) card 2 x NVIDIA® ConnectX®-7 Dual Port Ethernet Cards Each card provides the following speeds: Ethernet (default): 400GbE, 200GbE, 100GbE, 50GbE, 40GbE, 25GbE, and 10GbE InfiniBand: Up to 400Gbps",
-     "eZh": "参考答案：C（0）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "社区讨论将高速 ConnectX-7 接口用于带内网络，将 BMC 的 1 GbE 管理端口用于带外管理，因此认为题目所问的 1 GbE 带内连接数为零。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/8884ecae72be8ad42c98c61cfeb014b3954842/"
@@ -870,7 +870,7 @@
      ],
      "multi": false,
      "e": "A Power Usage Effectiveness (PUE) value of 1.2 is the best choice among the options because it is the closest to 1.0, which means the data center uses very little extra energy for systems like cooling and lighting.",
-     "eZh": "参考答案：A（PUE 为 1.2）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "在给定选项中，PUE 1.2 最接近理想值 1.0，表示用于制冷、照明等辅助系统的额外能耗相对较少。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/b06374108e3111485c054cf7b49bd70d954844/"
@@ -895,8 +895,8 @@
       2
      ],
      "multi": false,
-     "e": "Omniverse",
-     "eZh": "参考答案：C（配备基于 RTX 的 GPU 的 NVIDIA 认证服务器。）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "e": "The published answer is an NVIDIA-Certified Server with RTX GPUs. The community comment only mentions Omniverse and does not explain that answer; check both against the intended deployment.",
+     "eZh": "参考答案为配备 RTX GPU 的 NVIDIA 认证服务器；社区评论只提到 Omniverse，没有解释该答案，两者需要结合具体部署方案核对。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/e4b7d531edececcdcc14cb19dde5b5f6954845/"
@@ -924,7 +924,7 @@
      ],
      "multi": false,
      "e": "NVIDIA GPUDirect RDMA (Remote Direct Memory Access) allows GPUs to communicate directly with each other across nodes without involving the CPU or operating system. This results in: Lower latency for data transfers Reduced bandwidth overhead Improved scalability in multi-node AI training environments It’s especially beneficial in distributed deep learning, HPC, and real-time AI inference setups.",
-     "eZh": "参考答案：B（它降低了 GPU 之间远程内存访问的延迟和带宽开销。）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "GPUDirect RDMA 支持设备之间的直接内存访问，减少数据传输对 CPU 和操作系统的依赖，从而有助于降低延迟并提高多节点工作负载的可扩展性。",
      "src": "discussion",
      "url": "",
      "discussion": ""
@@ -952,7 +952,7 @@
      ],
      "multi": false,
      "e": "Decides where a workload runs CPU, memory, GPU Affinity / anti-affinity Taints & tolerations Resource availability This is exactly what NVIDIA relies on for: GPU Operator AI / ML workloads Multi-node training & inference",
-     "eZh": "参考答案：B（它具备先进的调度能力，可将作业分配到可用资源。）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "Kubernetes 调度器根据 CPU、内存、GPU 等资源、亲和性、污点与容忍度以及资源可用情况，决定工作负载运行的位置。",
      "src": "discussion",
      "url": "",
      "discussion": ""
@@ -980,7 +980,7 @@
      ],
      "multi": false,
      "e": "BCM for sure - \"It manages and automates end-to-end operations for mixed, hardware-agnostic environments — from a few nodes to hundreds of thousands — across edge, data center, and multi- or hybrid-cloud deployments.\"",
-     "eZh": "参考答案：D（NVIDIA Base Command Manager）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "社区评论指出，Bright Cluster Manager 可自动化管理跨边缘、数据中心以及多云或混合云环境的基础设施运营。",
      "src": "discussion",
      "url": "",
      "discussion": ""
@@ -1005,8 +1005,8 @@
       0
      ],
      "multi": false,
-     "e": "Partitions are defined using pre-configured profiles, each designating a specific number of streaming multiprocessors (SMs) and memory slices. The most common configurations for the 80GB H100 include: 7 Instances: 7 1g.10gb profiles, using 1 SM and 10GB of memory each. 4 Instances: 4 1g.20gb profiles, using 1 SM and 20GB of memory each. 3 Instances: 3 2g.20gb profiles, using 2 SMs and 20GB of memory each. 2 Instances: 2 3g.40gb profiles, using 3 SMs and 40GB of memory each. 1 Instance: 1 7g.80gb profile, using all 7 SMs and 80GB of memory. So, to to answer the question, max is 7.",
-     "eZh": "参考答案：A（7）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "e": "H100 supports partitioning a GPU using predefined MIG profiles. The maximum supported configuration creates seven GPU instances; compute and memory resources depend on the chosen profiles.",
+     "eZh": "H100 支持使用预设 MIG 配置划分 GPU；该题讨论指出，支持的配置最多可创建七个 GPU 实例。各实例的计算和显存资源由所选配置决定。",
      "src": "discussion",
      "url": "",
      "discussion": ""
@@ -1032,7 +1032,7 @@
      ],
      "multi": false,
      "e": "Training is heavy: it processes huge datasets over many passes, often on large GPU clusters. Inference applies the finished model to new input in a single forward pass, so one GPU or a small server can often serve it. NVIDIA's own framing is that inference doesn't need all the infrastructure of the training phase.",
-     "eZh": "参考答案：A（推理所需的硬件量更少。）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "训练通常需要多次处理大型数据集，可能使用大型 GPU 集群；推理则将训练好的模型应用于新输入，通常执行一次前向计算，所需基础设施可小于训练。",
      "src": "discussion",
      "url": "",
      "discussion": ""
@@ -1060,7 +1060,7 @@
      ],
      "multi": false,
      "e": "The NVIDIA GPU Operator uses the operator framework within Kubernetes to automate the management of all NVIDIA software components needed to provision GPU.",
-     "eZh": "参考答案：D（它简化了 NVIDIA GPU 软件组件的管理与部署。）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "NVIDIA GPU Operator 利用 Kubernetes 的 Operator 框架，自动管理启用 GPU 所需的 NVIDIA 软件组件。",
      "src": "discussion",
      "url": "",
      "discussion": ""
@@ -1086,7 +1086,7 @@
      ],
      "multi": false,
      "e": "NGC (NVIDIA GPU Cloud) is a container registry and hub that provides pre-built, pre-optimized software containers and applications specifically designed and tuned for GPUs.",
-     "eZh": "参考答案：C（它提供一套精选的 GPU 优化软件。）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "NGC 是 NVIDIA 提供容器和应用的注册表及资源中心，提供预构建、预优化并针对 GPU 调整的软件。",
      "src": "discussion",
      "url": "",
      "discussion": ""
@@ -1112,7 +1112,7 @@
      ],
      "multi": false,
      "e": "A. It uses RDMA to eliminate CPU bottlenecks. (Note: your option lists \"ROMA\" — this is almost certainly a typo for RDMA, Remote Direct Memory Access, which is the actual underlying technology.)",
-     "eZh": "参考答案：A（它使用 ROMA 消除 CPU 瓶颈。）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "社区评论指出，GPUDirect 使用 RDMA 支持直接数据传输，以减轻 CPU 瓶颈；评论还提示题目中的 ROMA 可能是 RDMA 的笔误。",
      "src": "discussion",
      "url": "",
      "discussion": ""
@@ -1137,8 +1137,8 @@
       2
      ],
      "multi": false,
-     "e": "There is nothing called DPU direct; it's GPU direct and its the bridge that lets the DPU stream data straight into GPU memory.",
-     "eZh": "参考答案：C（GPUDirect）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "e": "Community discussion identifies GPUDirect as a way to establish a direct data path between storage and GPU memory, reducing transfers through the host CPU and system memory.",
+     "eZh": "社区讨论指出，GPUDirect 可为存储与 GPU 显存之间建立直接数据路径，从而减少通过主机 CPU 和系统内存中转。",
      "src": "discussion",
      "url": "",
      "discussion": ""
@@ -1164,7 +1164,7 @@
      ],
      "multi": false,
      "e": "OFFLOAD → Take infrastructure work from CPU ↓ ACCELERATE → Make infrastructure processing faster ↓ CONVERGE → Bring networking + storage + security together",
-     "eZh": "参考答案：A（卸载、加速、融合）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "社区讨论概括了三项特性：卸载（把基础设施工作从 CPU 转移出去）、加速（加快基础设施处理）和融合（整合网络、存储和安全功能）。",
      "src": "discussion",
      "url": "",
      "discussion": ""
@@ -1189,8 +1189,8 @@
       0
      ],
      "multi": false,
-     "e": "it should be 1",
-     "eZh": "参考答案：A（1）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "e": "The published answer is 1. The community comment also gives only a number and does not explain its reasoning.",
+     "eZh": "参考答案为 1；社区评论也只给出了数字，没有说明依据。",
      "src": "discussion",
      "url": "",
      "discussion": ""
@@ -1217,8 +1217,8 @@
       0
      ],
      "multi": false,
-     "e": "7 Multi-Instance GPUs.",
-     "eZh": "参考答案：A（7）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "e": "The published answer is 7. The community comment also gives only a number. The instance limit depends on the GPU model and supported MIG profiles.",
+     "eZh": "参考答案为 7；社区评论也只给出了数字。实例上限取决于 GPU 型号和所支持的 MIG 配置。",
      "src": "discussion",
      "url": "",
      "discussion": ""
@@ -1246,7 +1246,7 @@
      ],
      "multi": false,
      "e": "NVIDIA AI Factories are purpose-built AI infrastructure environments that integrate compute, networking, storage, and AI software to support the entire AI lifecycle. Their capabilities include: - Data processing: Preparing and managing datasets. - AI model training: Training and fine-tuning AI models. - Inference: Running trained models to generate predictions and outputs. - Scalability: Supporting enterprise AI workloads across multiple GPUs and servers. Remember: AI Factory = Data → Training → Fine-Tuning → Inference → AI Outputs",
-     "eZh": "参考答案：C（通过集成数据处理与 AI 模型训练来优化机器学习工作负载。）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "AI Factory 将计算、网络、存储和 AI 软件整合，以支持数据处理、模型训练与微调、推理，以及跨多个 GPU 和服务器的扩展。",
      "src": "discussion",
      "url": "",
      "discussion": ""
@@ -12944,7 +12944,7 @@
      ],
      "multi": false,
      "e": "Word2vec is a technique developed by Google that uses shallow neural networks to learn vector representations (embeddings) of words, capturing their semantic relationships based on context in large text corpora.",
-     "eZh": "参考答案：C（用于从文本数据生成词嵌入的一种深度学习算法。）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "Word2vec 使用浅层神经网络，从大规模文本语料的上下文中学习词向量，使向量能够表示词语之间的语义关系。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/18e732959fe99eda8467e79485395777948067/"
@@ -12972,7 +12972,7 @@
      ],
      "multi": false,
      "e": "An autoregressive language model generates text by predicting the next token (word, subword, or character) based on all the tokens that came before it. For example: Input: \"The capital of France is\" The model predicts the probability distribution for the next token, such as: Paris → 90% Lyon → 5% Marseille → 3% Others → 2% It then selects or samples the next token and repeats the process.",
-     "eZh": "参考答案：A（给定前面的 token，预测文本中下一个 token 的概率。）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "自回归语言模型根据此前的词元预测下一个词元的概率分布，再选取或采样下一个词元，并重复这一过程；词元可以是词、子词或字符。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/c2c85a189534cf7f54c0f9cde4531e7e948068/"
@@ -13000,7 +13000,7 @@
      ],
      "multi": false,
      "e": "The attention mechanism allows a model to focus on the most relevant parts of the input when generating each output token. Instead of treating all words equally, attention dynamically weighs different tokens based on their importance in context.",
-     "eZh": "参考答案：D（为输入序列中的每个词分配权重。）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "注意力机制在生成每个输出词元时，依据上下文动态调整不同输入词元的权重，使模型能够关注相关部分。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/97126de12bf51d9cb2982ada2feeab3a948069/"
@@ -13028,7 +13028,7 @@
      ],
      "multi": false,
      "e": "In the transformer architecture, positional encoding is essential because, unlike recurrent models, transformers do not process tokens sequentially. Positional encoding provides information about the position of each token in the sequence, allowing the model to capture the order of words.",
-     "eZh": "参考答案：C（为输入序列中每个 token 的顺序添加信息。）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "Transformer 不像循环模型那样逐个处理词元，因此位置编码提供序列中各词元的位置信息，帮助模型表示词序。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/d72482236cfb1783cf752bf50ac5db3e948070/"
@@ -13056,7 +13056,7 @@
      ],
      "multi": false,
      "e": "Backpropagation is the algorithm used to train neural networks by: Making a prediction (forward pass). Calculating the error between the predicted output and the actual output. Propagating the error backward through the network. Computing gradients for each weight. Updating the weights (typically using Gradient Descent or an optimizer such as Adam) to reduce the error. This process is repeated over many training iterations until the model learns to make accurate predictions.",
-     "eZh": "参考答案：D（反向传播（Backpropagation））。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "反向传播先进行前向预测并计算误差，再将误差反向传播以计算各权重的梯度；优化器据此更新权重，反复迭代以降低误差。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/cf766d70a2bbde58b2b8cd361cf68884948071/"
@@ -13084,7 +13084,7 @@
      ],
      "multi": false,
      "e": "A foundation model is a large-scale model that is pre-trained on massive amounts of data and can then be adapted or fine-tuned for many different tasks.",
-     "eZh": "参考答案：B（任何在大规模海量数据上训练、旨在充当可适配于各种下游任务的起点的模型。）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "基础模型是在大量数据上预训练的大规模模型，之后可以针对多种不同任务进行适配或微调。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/f2a205a2eecc23371b4f0c21cf044d94948072/"
@@ -13112,7 +13112,7 @@
      ],
      "multi": false,
      "e": "Layer Normalization helps stabilize and speed up the training of Transformer models by normalizing the activations across the features of each token. This keeps values within a consistent range, reducing training instability and helping gradients flow more effectively through deep networks.",
-     "eZh": "参考答案：C（通过在各个特征之间调整输入来稳定学习过程。）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "层归一化对每个词元的特征激活值进行归一化，使数值范围更稳定，有助于梯度在深层网络中传播，从而稳定并加快 Transformer 训练。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/54d03bd03ab6da1358eced191ad60431948073/"
@@ -13140,7 +13140,7 @@
      ],
      "multi": false,
      "e": "Transformers process all tokens in parallel and do not inherently understand the order of words in a sequence. Positional encoding is added to token embeddings so the model knows the position of each token and can interpret the sequence correctly.",
-     "eZh": "参考答案：B（表示序列中元素的顺序。）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "Transformer 可并行处理词元，但不会自动获得词序信息；位置编码加入词元表示，使模型能够利用序列位置。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/08574de0f53cf00a2b379b697df3a511948074/"
@@ -13168,7 +13168,7 @@
      ],
      "multi": false,
      "e": "Generative AI refers to AI systems that can create new content based on patterns learned from existing data.",
-     "eZh": "参考答案：A（专注于构建能够生成全新原创数据之模型的人工智能分支。）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "生成式 AI 指从已有数据中学习模式，并据此生成新内容的人工智能系统。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/0bb092cfb7a4fab59aeb13163b105905948075/"
@@ -13196,7 +13196,7 @@
      ],
      "multi": false,
      "e": "An activation function introduces non-linearity into a neural network, allowing it to learn complex patterns and relationships in data. The Sigmoid function is a classic activation function that maps any input value to a range between 0 and 1.",
-     "eZh": "参考答案：A（Sigmoid 函数）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "激活函数为神经网络引入非线性，使网络能够学习复杂关系。Sigmoid 是一种激活函数，将输入映射到零与一之间。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/77d98b1e2368ffd328255118ab93bb5f948076/"
@@ -13224,7 +13224,7 @@
      ],
      "multi": false,
      "e": "A Generative Adversarial Network (GAN) is a type of generative AI model designed to create new data that resembles existing data.",
-     "eZh": "参考答案：C（生成对抗网络（GAN））。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "生成对抗网络（GAN）是一类生成式模型，旨在生成与已有数据相似的新数据。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/28b1722eb05fa5c2b84c4ee10d1f0213948077/"
@@ -19855,8 +19855,8 @@
       1
      ],
      "multi": false,
-     "e": "Dehsabdfkjbakfjbksjbdfjkbsakjdfbkjsabdfkjbsakdjfbskjdbfkjsbdfkjbsadjkfbksabkj sjkad fjksa dfkj skjdf kjs adfj",
-     "eZh": "参考答案：B（基于微服务的工具架构，配备标准化接口）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "e": "Community discussion notes that treating tools as microservices decouples tool logic from agent decisions. Standard interfaces such as OpenAPI or JSON Schema allow new tools to be added without rewriting the agent's core.",
+     "eZh": "社区讨论指出，将工具作为微服务可把工具逻辑与智能体决策解耦；使用 OpenAPI 或 JSON Schema 等标准接口，可以新增工具而不必重写智能体核心。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/7333d070ff44c5b339929f2c80487b27980482/"
@@ -19967,7 +19967,7 @@
      ],
      "multi": false,
      "e": "When designing complex agentic workflows, linear pipelines (or prompt chains) are considered insufficient because they struggle to handle ambiguity and errors effectively . Instead, graph-based workflow orchestration offers the greatest flexibility by modeling the workflow as a directed graph where nodes represent functions—like agents or tools—and edges dictate the flow of logic . This paradigm, popularized by frameworks like LangGraph, supports stateful graph execution, continuous loops, and conditional branching . By utilizing conditional edges, the system can dynamically evaluate its shared state to decide the next best action, such as executing a tool, pausing for human-in-the-loop approval, or finishing the task entirely",
-     "eZh": "参考答案：A（基于图的工作流编排，并包含条件分支）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "图式编排将智能体或工具表示为节点，用边控制执行流；有状态执行、循环和条件分支可以组合串行与并行任务，也可以支持人工审批。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/506a24c00fbe3cbc5097be6bb577c6c4980486/"
@@ -20167,7 +20167,7 @@
      ],
      "multi": false,
      "e": "Trace agent interaction patterns: This allows you to see the \"chain of thought\" across the entire system, identifying where an agent might be stuck in a loop or providing low-quality context to the next agent.",
-     "eZh": "参考答案：D（使用可观测性功能追踪智能体交互模式，测量通信开销，识别冗余操作，并分析任务分发效率。）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "社区评论建议跟踪智能体之间的交互，以识别循环、传递给下一个智能体的低质量上下文，以及协调问题。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/ffd1ec7a9e4b599ce3e67c6ff87f5794980493/"
@@ -20194,8 +20194,8 @@
       3
      ],
      "multi": false,
-     "e": "Trace agent interaction patterns: This allows you to see the \"chain of thought\" across the entire system, identifying where an agent might be stuck in a loop or providing low-quality context to the next agent.",
-     "eZh": "参考答案：D（使用结构化的提示词模板，并提供 few-shot 工具使用示例）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "e": "The published answer recommends a structured prompt template with tool-use examples. The available discussion concerns agent interaction tracing and does not directly explain this prompt-design question.",
+     "eZh": "参考答案为结构化提示词模板和工具使用示例。原讨论评论谈的是智能体交互跟踪，与本题的提示词设计问题不直接对应，不能作为解析。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/c28ad2bd89af7b7605eec48ef058469b980494/"
@@ -20417,8 +20417,8 @@
       2
      ],
      "multi": false,
-     "e": "The agent is successful only the tone is the problem in the output.",
-     "eZh": "参考答案：C（持续收集用户反馈，重点收集对智能体沟通风格的主观评价）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "e": "Community discussion notes that task execution is accurate and efficient, while the issue is tone and wording. Ongoing user feedback can gather subjective assessments of the agent's communication style.",
+     "eZh": "社区讨论认为，既然任务执行准确而高效，问题主要在沟通语气和措辞，应持续收集用户对沟通风格的主观反馈。",
      "src": "discussion",
      "url": "",
      "discussion": ""
@@ -20446,7 +20446,7 @@
      ],
      "multi": false,
      "e": "In a legal environment, where precision is non-negotiable, the best way to handle the repetition of incorrect terminology is to implement a Verification and Fact-Checking layer. The most suitable approach is D. Add fact-checking steps using external tools during generation.",
-     "eZh": "参考答案：D（在生成过程中加入使用外部工具的事实核查步骤）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "社区评论建议在生成过程中使用外部工具增加事实核查步骤，以减少法律助手反复使用错误术语。",
      "src": "discussion",
      "url": "",
      "discussion": ""
@@ -22317,8 +22317,8 @@
       0
      ],
      "multi": false,
-     "e": "It is surely not A. Even for B, there seems to be a typo - It should have been \"RmPVMRL=0x01\" and NOT \"RmPVMRL=0x@1\". Option B would be the right answer with this typo fixed.",
-     "eZh": "参考答案：A（esxcli system module parameters set -m nvidia -p “NVreg_RegistryDwords=RmPVMRL=0x00”）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "e": "The published answer and community comments disagree on the parameter value, and a comment notes a possible typo. Verify the command against the official documentation and software version.",
+     "eZh": "参考答案与社区评论对参数值存在分歧；评论还指出选项可能有笔误。请核对官方文档和实际软件版本，不能仅凭该题确定命令。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/2eb0fb2fbf916189786745552565a83d1005645/"
@@ -22346,7 +22346,7 @@
      ],
      "multi": false,
      "e": "DCGM diagnostics run concurrently to catch Xid errors and hardware-level GPU faults that cause bus drop-offs.",
-     "eZh": "参考答案：A（在老化测试的同时运行 DCGM 诊断，监控 GPU 健康指标）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "社区评论建议并行运行 DCGM 诊断，以捕获 Xid 错误和可能导致 GPU 从总线掉线的硬件故障。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/b2e7d80e2e6f2f8e0595169e2696d02c1005646/"
@@ -22374,7 +22374,7 @@
      ],
      "multi": false,
      "e": "The Redfish FirmwareInventory endpoint lists versions of all BMC-managed components (ATF, BSP, NIC, UEFI).",
-     "eZh": "参考答案：C（curl –k –u root:<password> –X GET https://<DPU-BMC-IP>/redfish/v1/UpdateService/FirmwareInventory）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "Redfish 的 FirmwareInventory 端点列出 BMC 管理的组件固件版本，包括 ATF、BSP、NIC 和 UEFI。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/1c15fc7f11424509b1d2e54da63ad8851005647/"
@@ -22402,7 +22402,7 @@
      ],
      "multi": false,
      "e": "The AND 0x1 split partitions GPUs into subgroups that force traffic across the NVSwitch fabric, stressing bisection bandwidth.",
-     "eZh": "参考答案：B（使用 all_reduce_perf –b 8 –e 16G –f2 –g 8，并设置 NCCL_TESTS_SPLIT= “AND 0x1”）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "社区评论称 AND 0x1 分组将 GPU 分成子组，使流量穿过 NVSwitch 网络，从而压测二分带宽。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/35e56e0f9ee0ece240b461da42eadd511005648/"
@@ -22430,7 +22430,7 @@
      ],
      "multi": false,
      "e": "Verifying redundant, properly rated PDUs and nominal PSU input confirms the power/cooling infrastructure meets DGX H100 requirements for stable operation.",
-     "eZh": "参考答案：C（确认每台 DGX 系统都连接到冗余且额定参数合适的 PDU，并且所有电源均报告标称输入。）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "社区评论建议检查冗余且额定参数合适的 PDU，以及电源输入是否正常，以确认 DGX 系统的供电条件。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/07e128cac4de568d0b69c4f502bff5a51005649/"
@@ -22457,8 +22457,8 @@
       0
      ],
      "multi": false,
-     "e": "An effective BER threshold above 1.5E-254 within a short monitoring window flags marginal DAC cables for replacement.",
-     "eZh": "参考答案：A（在不超过 6 小时的监测窗口内，有效 BER > 1.5E-254。）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "e": "The BER value in the question and community comment should be checked against current official CVT documentation, including the applicable monitoring window.",
+     "eZh": "原题和社区评论给出的 BER 数值值得核实；请对照当前官方 CVT 文档确认阈值及其适用的监测窗口。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/dafb1c3a84c7cb23b956cc877ad847b21005650/"
@@ -22486,7 +22486,7 @@
      ],
      "multi": false,
      "e": "With Secure Boot enabled, NVIDIA kernel modules must be signed and the MOK enrolled for the kernel to load them, resolving the permission errors.",
-     "eZh": "参考答案：C（注册 MOK 并为 NVIDIA 内核模块签名。）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "启用 Secure Boot 时，NVIDIA 内核模块需要签名，并登记 MOK，以便内核加载这些模块。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/309f38b162de409e0a555d237123c4571005651/"
@@ -22514,7 +22514,7 @@
      ],
      "multi": false,
      "e": "ib_write_lat measures RDMA write latency between InfiniBand devices for performance benchmarking.",
-     "eZh": "参考答案：B（ib_write_lat）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "ib_write_lat 用于测量 InfiniBand 设备之间的 RDMA 写入延迟，可用于性能基准测试。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/cdc5148afcc95f6329959ccedaec9a1e1005652/"
@@ -25060,7 +25060,7 @@
      ],
      "multi": false,
      "e": "tracing the node belongs to ibpathverify",
-     "eZh": "参考答案：B（ibpathverify）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "社区评论指出，ibpathverify 用于跟踪节点之间的路径。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/45efbd98cb29523dd0cfe4f8e2fb63ae997452/"
@@ -25088,7 +25088,7 @@
      ],
      "multi": false,
      "e": "NetQ provides telemetry, historical performance data, and visibility across the Spectrum-X Ethernet fabric, allowing you to capture baseline metrics such as throughput, latency, packet drops, link utilization, and congestion.",
-     "eZh": "参考答案：A（CloudAI Benchmark）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "NetQ 提供遥测、历史性能数据和网络可见性，可用于记录吞吐量、延迟、丢包、链路利用率及拥塞等基线指标。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/ab87ed1233a0fa1a439d85fd1c55e06d997453/"
@@ -25143,8 +25143,8 @@
       0
      ],
      "multi": false,
-     "e": "In the NVIDIA Network Operator, the NicClusterPolicy custom resource (CR) manages all networking sub-components on worker nodes. The crucial parameter for high-speed GPU-to-GPU inter-node communication",
-     "eZh": "参考答案：A（OFED Driver）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "e": "The published answer is the OFED driver. The available community comment is incomplete; consult the current Network Operator documentation.",
+     "eZh": "参考答案为 OFED 驱动。原社区评论未给出完整解释，请查阅当前 Network Operator 文档。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/c494d12e2ed3f41c53becec19fa93dcd997455/"
@@ -25172,7 +25172,7 @@
      ],
      "multi": false,
      "e": "NVIDIA NetQ is the primary telemetry, operations, and validation toolset used for Ethernet-based network fabrics, including NVIDIA Spectrum-X platforms running Cumulus Linux or SONiC",
-     "eZh": "参考答案：C（NVIEW）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "社区评论指出，NVIDIA NetQ 是面向以太网网络结构的遥测、运维和验证工具，包括运行 Cumulus Linux 或 SONiC 的 Spectrum-X 环境。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/fac9e97b4514f3b002a62383a823a46f997456/"
@@ -25339,7 +25339,7 @@
      ],
      "multi": false,
      "e": "To cross subnet, you always need Router functionality.",
-     "eZh": "参考答案：A（对 IB Router 的支持。）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "社区评论指出，跨 InfiniBand 子网通信需要路由器功能。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/1405b809d0bd74fd23cb671f9c6bd74d997462/"
@@ -25367,7 +25367,7 @@
      ],
      "multi": false,
      "e": "In standard DPU Mode (Host-trusted), the ARM system on the BlueField DPU controls the NIC resources and data path while still allowing the external host and host administrator access to manage functions and the DPU OS.",
-     "eZh": "参考答案：D（DPU 模式）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "社区评论称，在标准的主机可信 DPU 模式下，BlueField 的 ARM 系统控制 NIC 资源和数据路径，同时允许外部主机及其管理员访问管理功能和 DPU 操作系统。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/9b8b7f6b9bbf49d5d27bc6ca412b597a997463/"
@@ -25423,7 +25423,7 @@
      ],
      "multi": false,
      "e": "InfiniBand partitions (using Partition Keys, or Pkeys) are the native mechanism used by UFM to isolate traffic, secure multi-tenant boundaries, and control East/West communication across InfiniBand fabric",
-     "eZh": "参考答案：C（Partition / Pkey）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "社区评论指出，UFM 可使用 InfiniBand 分区及 Partition Key（PKey）隔离流量、划分多租户边界并控制东西向通信。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/45e3622d327e686067d9fc68a54c4885997465/"
@@ -25481,8 +25481,8 @@
       0
      ],
      "multi": false,
-     "e": "No answer. If you test in the new Cumulus release, it should be : nv set qos roce state enable",
-     "eZh": "参考答案：A（nv set qos roce enable on）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "e": "A community comment gives a different command for a newer release than the published answer. Commands may vary by Cumulus Linux version; check the documentation for the deployed version.",
+     "eZh": "社区评论给出的较新版本命令与题目参考答案不同；命令可能随 Cumulus Linux 版本变化，部署时应核对对应版本的官方文档。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/cdab02c860c4086199ae44e405fe9eb0997467/"
@@ -25618,7 +25618,7 @@
      ],
      "multi": false,
      "e": "To configure a bond in modern Cumulus Linux using the NVIDIA User Experience (NVUE) CLI, you use commands such as nv set interface bond mode lacp or nv set interface bond member .NVUE Bond CommandsSet LACP mode: nv set interface bond1 bond mode lacpAssign member ports: nv set interface bond1 bond member swp1-4",
-     "eZh": "参考答案：A（nv set interface bond1 bond mode lacp）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "社区评论给出 NVUE 示例：用 nv set interface bond1 bond mode lacp 设置 LACP 模式，用 nv set interface bond1 bond member swp1-4 添加成员端口；实际语法应以所用版本文档为准。",
      "src": "discussion",
      "url": "",
      "discussion": ""
@@ -25646,7 +25646,7 @@
      ],
      "multi": false,
      "e": "To define a link in an NVIDIA AIR DOT topology file, use the double-dash connector format: \"spine-01\":\"swp01\" -- \"gpu-leaf-01\":\"swp41\"",
-     "eZh": "参考答案：B（“spine-01”:“swp01” -- “gpu-leaf-01”:“swp41”）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "社区评论指出，NVIDIA AIR 的 DOT 拓扑文件使用双连字符连接链路端点，例如将 spine-01 的 swp01 与 gpu-leaf-01 的 swp41 相连。",
      "src": "discussion",
      "url": "",
      "discussion": ""
@@ -27782,7 +27782,7 @@
      ],
      "multi": false,
      "e": "D is the correct answer. B. UFM Telemetry is not correct because, while it does provide network validation and basic network monitoring, its primary focus is on capturing and streaming rich, real-time telemetry data and workload information for analysis rather than on direct operational tools or easy validation suited for straightforward monitoring-only use cases. UFM Pro, on the other hand, is specifically designed to meet the needs of organizations requiring only basic network monitoring and validation without additional data streaming, advanced analytics, or integration features found in higher-tier platforms like UFM Telemetry, Enterprise, or Cyber-AI.",
-     "eZh": "参考答案：D（UFM Pro）。原题未附中文解析，可在「来源」里看社区讨论。",
+     "eZh": "社区评论认为，UFM Pro 更适合只需要基本网络监控和验证的场景；UFM Telemetry 侧重采集和流式传输更丰富的实时遥测与工作负载数据。具体功能应以当前产品文档为准。",
      "src": "discussion",
      "url": "",
      "discussion": ""

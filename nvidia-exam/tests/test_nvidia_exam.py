@@ -446,9 +446,22 @@ class TestBankData(unittest.TestCase):
     def test_selected_explanations_are_translated_without_inventing_missing_ones(self) -> None:
         exam = next(e for e in self.exams if e["code"] == "NCA-AIIO")
         questions = {q["id"]: q for q in exam["questions"]}
-        for number in (1, 2, 5, 10, 11, 12):
+        for number in (1, 2, 3, 5, 10, 11, 12, 27, 34):
             self.assertNotIn("原题未附中文解析", questions[number]["eZh"])
         self.assertIn("原题未附中文解析", questions[4]["eZh"])
+        self.assertIn("CUDA", questions[3]["e"])
+        self.assertNotIn("Merlin", questions[3]["e"])
+        self.assertIn("does not explain", questions[30]["e"])
+        self.assertNotIn("1 SM", questions[34]["e"])
+
+    def test_disputed_or_unrelated_comments_are_not_presented_as_explanations(self) -> None:
+        exams = {exam["code"]: {q["id"]: q for q in exam["questions"]}
+                 for exam in self.exams}
+        self.assertIn("不直接对应", exams["NCP-AAI"][13]["eZh"])
+        self.assertIn("does not directly explain", exams["NCP-AAI"][13]["e"])
+        self.assertIn("存在分歧", exams["NCP-AII"][1]["eZh"])
+        self.assertIn("disagree", exams["NCP-AII"][1]["e"])
+        self.assertIn("核实", exams["NCP-AII"][6]["eZh"])
 
     def test_the_collected_bank_is_big_enough(self) -> None:
         """采集到的题目量（1224 道）不能因为整理脚本出错而缩水。"""
