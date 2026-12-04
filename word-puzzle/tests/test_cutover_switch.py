@@ -124,7 +124,7 @@ server {
 """
 
 LAN_CONF = """server {
-    listen 10.1.1.100:8082;
+    listen 192.168.1.100:8082;
     server_name _;
 
     root /srv/word-puzzle-family/site/hub;
@@ -135,7 +135,7 @@ LAN_CONF = """server {
 HOST_CONF = """server {
     listen 80;
     listen [::]:80;
-    server_name 10.1.1.93;
+    server_name 192.168.1.93;
 
     location / { proxy_pass http://lexica_site; }
 }
@@ -196,12 +196,12 @@ class SwitchCase(unittest.TestCase):
         (self.conf_dir / "word-puzzle-family.conf").write_text(FAMILY_CONF, encoding="utf-8")
         (self.conf_dir / "word-puzzle-family-lan.conf").write_text(LAN_CONF, encoding="utf-8")
 
-        done = self.run_script("--url", "https://lexica.cn/", "--on")
+        done = self.run_script("--url", "https://example.com/", "--on")
         self.assertEqual(done.returncode, 0, done.stderr)
 
         cutover = (self.conf_dir / "lingua-grove.conf").read_text(encoding="utf-8")
         self.assertIn("listen 127.0.0.1:8081;", cutover)
-        self.assertIn("listen 10.1.1.100:8082;", cutover, "内网入口也要显示提示页")
+        self.assertIn("listen 192.168.1.100:8082;", cutover, "内网入口也要显示提示页")
         self.assertIn("return 503", cutover)
         self.assertIn("root %s;" % self.page_dir, cutover)
         self.assertFalse((self.conf_dir / "word-puzzle-family.conf").exists())
@@ -209,7 +209,7 @@ class SwitchCase(unittest.TestCase):
 
         page = (self.page_dir / "index.html").read_text(encoding="utf-8")
         self.assertIn('data-redirect-enabled="true"', page)
-        self.assertIn("https://lexica.cn/", page)
+        self.assertIn("https://example.com/", page)
 
         backup = self.latest_backup()
         self.assertEqual(sorted(p.name for p in backup.iterdir()),
@@ -243,12 +243,12 @@ class SwitchCase(unittest.TestCase):
                            ("word-puzzle-family-lan.conf", LAN_CONF)):
             (self.conf_dir / name).write_text(body, encoding="utf-8")
 
-        done = self.run_script("--url", "https://lexica.cn/", "--on")
+        done = self.run_script("--url", "https://example.com/", "--on")
         self.assertEqual(done.returncode, 0, done.stderr)
         cutover = (self.conf_dir / "lingua-grove.conf").read_text(encoding="utf-8")
         self.assertIn("listen 80;", cutover)
         self.assertIn("listen [::]:80;", cutover)
-        self.assertIn("server_name 10.1.1.93;", cutover)
+        self.assertIn("server_name 192.168.1.93;", cutover)
 
         back = self.run_script("--off")
         self.assertEqual(back.returncode, 0, back.stderr)
@@ -261,7 +261,7 @@ class SwitchCase(unittest.TestCase):
         (self.conf_dir / "word-puzzle-family.conf").write_text(FAMILY_CONF, encoding="utf-8")
         (self.conf_dir / "word-puzzle-family-lan.conf").write_text(LAN_CONF, encoding="utf-8")
 
-        done = self.run_script("--url", "https://lexica.cn/", "--on", nginx_t_fails=True)
+        done = self.run_script("--url", "https://example.com/", "--on", nginx_t_fails=True)
         self.assertNotEqual(done.returncode, 0)
         self.assertEqual((self.conf_dir / "word-puzzle-family.conf").read_text(encoding="utf-8"), FAMILY_CONF)
         self.assertEqual((self.conf_dir / "word-puzzle-family-lan.conf").read_text(encoding="utf-8"), LAN_CONF)
@@ -273,9 +273,9 @@ class SwitchCase(unittest.TestCase):
     def test_it_refuses_without_a_target_url_or_any_site_config(self):
         (self.conf_dir / "word-puzzle-family.conf").write_text(FAMILY_CONF, encoding="utf-8")
         self.assertNotEqual(self.run_script("--on").returncode, 0)
-        self.assertNotEqual(self.run_script("--url", "http://lexica.cn/", "--on").returncode, 0)
+        self.assertNotEqual(self.run_script("--url", "http://example.com/", "--on").returncode, 0)
         (self.conf_dir / "word-puzzle-family.conf").unlink()
-        self.assertNotEqual(self.run_script("--url", "https://lexica.cn/", "--on").returncode, 0)
+        self.assertNotEqual(self.run_script("--url", "https://example.com/", "--on").returncode, 0)
 
 
 if __name__ == "__main__":

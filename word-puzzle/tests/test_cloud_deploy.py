@@ -453,7 +453,7 @@ class TestGuide(unittest.TestCase):
         for needle in ("install.sh", "harden.sh", "enable-tls.sh",
                        "LocalForward", "~/.ssh/config",
                        "备案", "流量穿透", "快照", "WP_ACME_STAGING",
-                       "migrate-data.sh", "sync-from-home.sh", "rehearse", "cutover --yes", "自动把快照放回去"):
+                       "sync-from-home.sh", "sync-home-to-cloud.sh", "不要再次运行", "云端是唯一权威"):
             self.assertIn(needle, self.TEXT)
 
     def test_the_guide_says_the_tunnel_comes_from_the_ssh_config(self):
