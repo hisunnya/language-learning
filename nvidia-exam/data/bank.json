@@ -169,8 +169,8 @@
       0
      ],
      "multi": false,
-     "e": "CUDA is NVIDIA's parallel computing platform and programming model, and a foundation for GPU-accelerated computing. The CUDA Toolkit provides development tools and optimizations for deep learning, machine learning, and high-performance computing.",
-     "eZh": "CUDA 是 NVIDIA 的并行计算平台和编程模型，是 GPU 加速计算的基础；CUDA Toolkit 为深度学习、机器学习和高性能计算提供开发工具和优化。",
+     "e": "NVIDIA Merlin is a framework for building, training, and deploying large-scale recommender systems with optimized GPU-accelerated feature engineering and inference.",
+     "eZh": "NVIDIA Merlin 是一个用于构建、训练和部署大规模推荐系统的框架，提供经过优化的 GPU 加速特征工程和推理。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/9526add3396c1a6b064fb5704a508a4e954818/"
@@ -575,8 +575,8 @@
       0
      ],
      "multi": false,
-     "e": "The published answer is H100. Another community comment describes the DRIVE Orin in-vehicle computing platform, but does not explain why H100 is selected for training.",
-     "eZh": "题目的参考答案为 H100。社区中另有介绍 DRIVE Orin 车载平台的评论，但该评论主要描述车辆端的计算平台，并未解释为什么选择 H100 进行训练。",
+     "e": "NVIDIA DRIVE Orin is a powerful, scalable System-on-Chip (SoC) platform designed as the central \"brain\" for software-defined vehicles, handling everything from autonomous driving (Level 2+ to full autonomy) to infotainment and digital cockpits, boasting an Ampere GPU, Arm CPUs, and Deep Learning Accelerators for high-performance AI, meeting strict automotive safety (ASIL-D) standards, and centralizing complex vehicle functions. It's a key component in advanced automotive systems, enabling rich graphics, AI, and central computing for next-generation cars.",
+     "eZh": "NVIDIA DRIVE Orin 是一款强大且可扩展的片上系统（SoC）平台，设计为软件定义汽车的中央“大脑”，可处理从自动驾驶（L2+ 至完全自动驾驶）到信息娱乐和数字座舱的各种任务。它配备 Ampere GPU、Arm CPU 和深度学习加速器，用于高性能 AI，符合严格的汽车安全标准（ASIL-D），并集中处理复杂的车辆功能。它是先进汽车系统的重要组件，为下一代汽车提供丰富图形、AI 和中央计算能力。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/a48e028f0b8e664796683ed2917eac85954833/"
@@ -895,8 +895,8 @@
       2
      ],
      "multi": false,
-     "e": "The published answer is an NVIDIA-Certified Server with RTX GPUs. The community comment only mentions Omniverse and does not explain that answer; check both against the intended deployment.",
-     "eZh": "参考答案为配备 RTX GPU 的 NVIDIA 认证服务器；社区评论只提到 Omniverse，没有解释该答案，两者需要结合具体部署方案核对。",
+     "e": "Omniverse",
+     "eZh": "Omniverse",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/e4b7d531edececcdcc14cb19dde5b5f6954845/"
@@ -1005,8 +1005,8 @@
       0
      ],
      "multi": false,
-     "e": "H100 supports partitioning a GPU using predefined MIG profiles. The maximum supported configuration creates seven GPU instances; compute and memory resources depend on the chosen profiles.",
-     "eZh": "H100 支持使用预设 MIG 配置划分 GPU；该题讨论指出，支持的配置最多可创建七个 GPU 实例。各实例的计算和显存资源由所选配置决定。",
+     "e": "Partitions are defined using pre-configured profiles, each designating a specific number of streaming multiprocessors (SMs) and memory slices. The most common configurations for the 80GB H100 include: 7 Instances: 7 1g.10gb profiles, using 1 SM and 10GB of memory each. 4 Instances: 4 1g.20gb profiles, using 1 SM and 20GB of memory each. 3 Instances: 3 2g.20gb profiles, using 2 SMs and 20GB of memory each. 2 Instances: 2 3g.40gb profiles, using 3 SMs and 40GB of memory each. 1 Instance: 1 7g.80gb profile, using all 7 SMs and 80GB of memory. So, to to answer the question, max is 7.",
+     "eZh": "分区使用预设配置定义，每种配置指定一定数量的流式多处理器（SM）和显存切片。80GB H100 的常见配置包括：7 个实例：7 个 1g.10gb 配置，每个使用 1 个 SM 和 10GB 显存；4 个实例：4 个 1g.20gb 配置，每个使用 1 个 SM 和 20GB 显存；3 个实例：3 个 2g.20gb 配置，每个使用 2 个 SM 和 20GB 显存；2 个实例：2 个 3g.40gb 配置，每个使用 3 个 SM 和 40GB 显存；1 个实例：1 个 7g.80gb 配置，使用全部 7 个 SM 和 80GB 显存。因此，问题的答案是最多 7 个。",
      "src": "discussion",
      "url": "",
      "discussion": ""
@@ -1137,8 +1137,8 @@
       2
      ],
      "multi": false,
-     "e": "Community discussion identifies GPUDirect as a way to establish a direct data path between storage and GPU memory, reducing transfers through the host CPU and system memory.",
-     "eZh": "社区讨论指出，GPUDirect 可为存储与 GPU 显存之间建立直接数据路径，从而减少通过主机 CPU 和系统内存中转。",
+     "e": "There is nothing called DPU direct; it's GPU direct and its the bridge that lets the DPU stream data straight into GPU memory.",
+     "eZh": "没有叫作 DPU direct 的东西；它是 GPU direct，作为桥梁让 DPU 将数据直接传输到 GPU 显存。",
      "src": "discussion",
      "url": "",
      "discussion": ""
@@ -1189,8 +1189,8 @@
       0
      ],
      "multi": false,
-     "e": "The published answer is 1. The community comment also gives only a number and does not explain its reasoning.",
-     "eZh": "参考答案为 1；社区评论也只给出了数字，没有说明依据。",
+     "e": "it should be 1",
+     "eZh": "应该是 1。",
      "src": "discussion",
      "url": "",
      "discussion": ""
@@ -1217,8 +1217,8 @@
       0
      ],
      "multi": false,
-     "e": "The published answer is 7. The community comment also gives only a number. The instance limit depends on the GPU model and supported MIG profiles.",
-     "eZh": "参考答案为 7；社区评论也只给出了数字。实例上限取决于 GPU 型号和所支持的 MIG 配置。",
+     "e": "7 Multi-Instance GPUs.",
+     "eZh": "7 个多实例 GPU。",
      "src": "discussion",
      "url": "",
      "discussion": ""
@@ -19855,8 +19855,8 @@
       1
      ],
      "multi": false,
-     "e": "Community discussion notes that treating tools as microservices decouples tool logic from agent decisions. Standard interfaces such as OpenAPI or JSON Schema allow new tools to be added without rewriting the agent's core.",
-     "eZh": "社区讨论指出，将工具作为微服务可把工具逻辑与智能体决策解耦；使用 OpenAPI 或 JSON Schema 等标准接口，可以新增工具而不必重写智能体核心。",
+     "e": "Dehsabdfkjbakfjbksjbdfjkbsakjdfbkjsabdfkjbsakdjfbskjdbfkjsbdfkjbsadjkfbksabkj sjkad fjksa dfkj skjdf kjs adfj",
+     "eZh": "原评论是一串无意义的字母，无法翻译：Dehsabdfkjbakfjbksjbdfjkbsakjdfbkjsabdfkjbsakdjfbskjdbfkjsbdfkjbsadjkfbksabkj sjkad fjksa dfkj skjdf kjs adfj",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/7333d070ff44c5b339929f2c80487b27980482/"
@@ -20194,8 +20194,8 @@
       3
      ],
      "multi": false,
-     "e": "The published answer recommends a structured prompt template with tool-use examples. The available discussion concerns agent interaction tracing and does not directly explain this prompt-design question.",
-     "eZh": "参考答案为结构化提示词模板和工具使用示例。原讨论评论谈的是智能体交互跟踪，与本题的提示词设计问题不直接对应，不能作为解析。",
+     "e": "Trace agent interaction patterns: This allows you to see the \"chain of thought\" across the entire system, identifying where an agent might be stuck in a loop or providing low-quality context to the next agent.",
+     "eZh": "追踪智能体的交互模式：这样可以查看整个系统中的“思维链”，找出智能体可能陷入循环或向下一个智能体提供低质量上下文的位置。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/c28ad2bd89af7b7605eec48ef058469b980494/"
@@ -20417,8 +20417,8 @@
       2
      ],
      "multi": false,
-     "e": "Community discussion notes that task execution is accurate and efficient, while the issue is tone and wording. Ongoing user feedback can gather subjective assessments of the agent's communication style.",
-     "eZh": "社区讨论认为，既然任务执行准确而高效，问题主要在沟通语气和措辞，应持续收集用户对沟通风格的主观反馈。",
+     "e": "The agent is successful only the tone is the problem in the output.",
+     "eZh": "智能体是成功的，唯一的问题是输出的语气。",
      "src": "discussion",
      "url": "",
      "discussion": ""
@@ -22317,8 +22317,8 @@
       0
      ],
      "multi": false,
-     "e": "The published answer and community comments disagree on the parameter value, and a comment notes a possible typo. Verify the command against the official documentation and software version.",
-     "eZh": "参考答案与社区评论对参数值存在分歧；评论还指出选项可能有笔误。请核对官方文档和实际软件版本，不能仅凭该题确定命令。",
+     "e": "It is surely not A. Even for B, there seems to be a typo - It should have been \"RmPVMRL=0x01\" and NOT \"RmPVMRL=0x@1\". Option B would be the right answer with this typo fixed.",
+     "eZh": "肯定不是 A。即便是 B，似乎也有笔误：应为“RmPVMRL=0x01”，而不是“RmPVMRL=0x@1”。修正这一笔误后，B 才是正确答案。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/2eb0fb2fbf916189786745552565a83d1005645/"
@@ -22457,8 +22457,8 @@
       0
      ],
      "multi": false,
-     "e": "The BER value in the question and community comment should be checked against current official CVT documentation, including the applicable monitoring window.",
-     "eZh": "原题和社区评论给出的 BER 数值值得核实；请对照当前官方 CVT 文档确认阈值及其适用的监测窗口。",
+     "e": "An effective BER threshold above 1.5E-254 within a short monitoring window flags marginal DAC cables for replacement.",
+     "eZh": "在较短监测窗口内，有效 BER 阈值高于 1.5E-254 表示临界 DAC 线缆需要更换。",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/dafb1c3a84c7cb23b956cc877ad847b21005650/"
@@ -25143,8 +25143,8 @@
       0
      ],
      "multi": false,
-     "e": "The published answer is the OFED driver. The available community comment is incomplete; consult the current Network Operator documentation.",
-     "eZh": "参考答案为 OFED 驱动。原社区评论未给出完整解释，请查阅当前 Network Operator 文档。",
+     "e": "In the NVIDIA Network Operator, the NicClusterPolicy custom resource (CR) manages all networking sub-components on worker nodes. The crucial parameter for high-speed GPU-to-GPU inter-node communication",
+     "eZh": "在 NVIDIA Network Operator 中，NicClusterPolicy 自定义资源（CR）管理工作节点上的所有网络子组件。用于高速跨节点 GPU 间通信的关键参数",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/c494d12e2ed3f41c53becec19fa93dcd997455/"
@@ -25481,8 +25481,8 @@
       0
      ],
      "multi": false,
-     "e": "A community comment gives a different command for a newer release than the published answer. Commands may vary by Cumulus Linux version; check the documentation for the deployed version.",
-     "eZh": "社区评论给出的较新版本命令与题目参考答案不同；命令可能随 Cumulus Linux 版本变化，部署时应核对对应版本的官方文档。",
+     "e": "No answer. If you test in the new Cumulus release, it should be : nv set qos roce state enable",
+     "eZh": "没有答案。如果在新版 Cumulus 中测试，应为：nv set qos roce state enable",
      "src": "examtopics",
      "url": "",
      "discussion": "https://www.examtopics.com/comments/cdab02c860c4086199ae44e405fe9eb0997467/"

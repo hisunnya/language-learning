@@ -449,19 +449,19 @@ class TestBankData(unittest.TestCase):
         for number in (1, 2, 3, 5, 10, 11, 12, 27, 34):
             self.assertNotIn("原题未附中文解析", questions[number]["eZh"])
         self.assertIn("原题未附中文解析", questions[4]["eZh"])
-        self.assertIn("CUDA", questions[3]["e"])
-        self.assertNotIn("Merlin", questions[3]["e"])
-        self.assertIn("does not explain", questions[30]["e"])
-        self.assertNotIn("1 SM", questions[34]["e"])
+        self.assertIn("Merlin", questions[3]["e"])
+        self.assertIn("Merlin", questions[3]["eZh"])
+        self.assertEqual("Omniverse", questions[30]["e"])
+        self.assertEqual("Omniverse", questions[30]["eZh"])
 
-    def test_disputed_or_unrelated_comments_are_not_presented_as_explanations(self) -> None:
+    def test_translations_preserve_original_community_comments(self) -> None:
         exams = {exam["code"]: {q["id"]: q for q in exam["questions"]}
                  for exam in self.exams}
-        self.assertIn("不直接对应", exams["NCP-AAI"][13]["eZh"])
-        self.assertIn("does not directly explain", exams["NCP-AAI"][13]["e"])
-        self.assertIn("存在分歧", exams["NCP-AII"][1]["eZh"])
-        self.assertIn("disagree", exams["NCP-AII"][1]["e"])
-        self.assertIn("核实", exams["NCP-AII"][6]["eZh"])
+        self.assertIn("Trace agent interaction patterns", exams["NCP-AAI"][13]["e"])
+        self.assertIn("追踪智能体的交互模式", exams["NCP-AAI"][13]["eZh"])
+        self.assertIn("RmPVMRL=0x@1", exams["NCP-AII"][1]["e"])
+        self.assertIn("RmPVMRL=0x@1", exams["NCP-AII"][1]["eZh"])
+        self.assertIn("1.5E-254", exams["NCP-AII"][6]["eZh"])
 
     def test_the_collected_bank_is_big_enough(self) -> None:
         """采集到的题目量（1224 道）不能因为整理脚本出错而缩水。"""

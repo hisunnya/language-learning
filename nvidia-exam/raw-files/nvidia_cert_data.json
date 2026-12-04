@@ -176,8 +176,7 @@
     "stem_zh": "哪款 NVIDIA 并行计算平台和编程模型允许开发者使用主流语言编程，并通过扩展来表达并行性？",
     "answer_zh": "A. CUDA",
     "answer_zh_letters": "A",
-    "explanation_zh": "CUDA 是 NVIDIA 的并行计算平台和编程模型，是 GPU 加速计算的基础；CUDA Toolkit 为深度学习、机器学习和高性能计算提供开发工具和优化。",
-    "explanation": "CUDA is NVIDIA's parallel computing platform and programming model, and a foundation for GPU-accelerated computing. The CUDA Toolkit provides development tools and optimizations for deep learning, machine learning, and high-performance computing.",
+    "explanation_zh": "NVIDIA Merlin 是一个用于构建、训练和部署大规模推荐系统的框架，提供经过优化的 GPU 加速特征工程和推理。",
     "answer_text_zh": "CUDA"
    },
    {
@@ -918,8 +917,7 @@
     "stem_zh": "为自动驾驶汽车训练神经网络时应使用哪种 GPU？",
     "answer_zh": "A. NVIDIA H100 GPU",
     "answer_zh_letters": "A",
-    "explanation_zh": "题目的参考答案为 H100。社区中另有介绍 DRIVE Orin 车载平台的评论，但该评论主要描述车辆端的计算平台，并未解释为什么选择 H100 进行训练。",
-    "explanation": "The published answer is H100. Another community comment describes the DRIVE Orin in-vehicle computing platform, but does not explain why H100 is selected for training.",
+    "explanation_zh": "NVIDIA DRIVE Orin 是一款强大且可扩展的片上系统（SoC）平台，设计为软件定义汽车的中央“大脑”，可处理从自动驾驶（L2+ 至完全自动驾驶）到信息娱乐和数字座舱的各种任务。它配备 Ampere GPU、Arm CPU 和深度学习加速器，用于高性能 AI，符合严格的汽车安全标准（ASIL-D），并集中处理复杂的车辆功能。它是先进汽车系统的重要组件，为下一代汽车提供丰富图形、AI 和中央计算能力。",
     "answer_text_zh": "NVIDIA H100 GPU"
    },
    {
@@ -1553,8 +1551,7 @@
     "stem_zh": "为支持团队内的实时协作与渲染，应推荐哪种解决方案？",
     "answer_zh": "C. 配备基于 RTX 的 GPU 的 NVIDIA 认证服务器。",
     "answer_zh_letters": "C",
-    "explanation_zh": "参考答案为配备 RTX GPU 的 NVIDIA 认证服务器；社区评论只提到 Omniverse，没有解释该答案，两者需要结合具体部署方案核对。",
-    "explanation": "The published answer is an NVIDIA-Certified Server with RTX GPUs. The community comment only mentions Omniverse and does not explain that answer; check both against the intended deployment.",
+    "explanation_zh": "Omniverse",
     "answer_text_zh": "配备基于 RTX 的 GPU 的 NVIDIA 认证服务器。"
    },
    {
@@ -1829,8 +1826,7 @@
     "stem_zh": "一块 H100 GPU 最多可提供多少个 MIG 实例？",
     "answer_zh": "A. 7",
     "answer_zh_letters": "A",
-    "explanation_zh": "H100 支持使用预设 MIG 配置划分 GPU；该题讨论指出，支持的配置最多可创建七个 GPU 实例。各实例的计算和显存资源由所选配置决定。",
-    "explanation": "H100 supports partitioning a GPU using predefined MIG profiles. The maximum supported configuration creates seven GPU instances; compute and memory resources depend on the chosen profiles.",
+    "explanation_zh": "分区使用预设配置定义，每种配置指定一定数量的流式多处理器（SM）和显存切片。80GB H100 的常见配置包括：7 个实例：7 个 1g.10gb 配置，每个使用 1 个 SM 和 10GB 显存；4 个实例：4 个 1g.20gb 配置，每个使用 1 个 SM 和 20GB 显存；3 个实例：3 个 2g.20gb 配置，每个使用 2 个 SM 和 20GB 显存；2 个实例：2 个 3g.40gb 配置，每个使用 3 个 SM 和 40GB 显存；1 个实例：1 个 7g.80gb 配置，使用全部 7 个 SM 和 80GB 显存。因此，问题的答案是最多 7 个。",
     "answer_text_zh": "7"
    },
    {
@@ -2128,8 +2124,7 @@
     "stem_zh": "DPU 中使用什么来增强存储性能？",
     "answer_zh": "C. GPUDirect",
     "answer_zh_letters": "C",
-    "explanation_zh": "社区讨论指出，GPUDirect 可为存储与 GPU 显存之间建立直接数据路径，从而减少通过主机 CPU 和系统内存中转。",
-    "explanation": "Community discussion identifies GPUDirect as a way to establish a direct data path between storage and GPU memory, reducing transfers through the host CPU and system memory.",
+    "explanation_zh": "没有叫作 DPU direct 的东西；它是 GPU direct，作为桥梁让 DPU 将数据直接传输到 GPU 显存。",
     "answer_text_zh": "GPUDirect"
    },
    {
@@ -2245,8 +2240,7 @@
     "stem_zh": "DGX H100 系统中有多少个带外网络管理连接？",
     "answer_zh": "A. 1",
     "answer_zh_letters": "A",
-    "explanation_zh": "参考答案为 1；社区评论也只给出了数字，没有说明依据。",
-    "explanation": "The published answer is 1. The community comment also gives only a number and does not explain its reasoning.",
+    "explanation_zh": "应该是 1。",
     "answer_text_zh": "1"
    },
    {
@@ -2307,8 +2301,7 @@
     "stem_zh": "使用 NVIDIA MIG (Multi-Instance GPU) 最多可以将 GPU 划分为多少个实例？",
     "answer_zh": "A. 7",
     "answer_zh_letters": "A",
-    "explanation_zh": "参考答案为 7；社区评论也只给出了数字。实例上限取决于 GPU 型号和所支持的 MIG 配置。",
-    "explanation": "The published answer is 7. The community comment also gives only a number. The instance limit depends on the GPU model and supported MIG profiles.",
+    "explanation_zh": "7 个多实例 GPU。",
     "answer_text_zh": "7"
    },
    {
@@ -35269,8 +35262,7 @@
     "stem_zh": "为需要执行数学计算、网络搜索和 API 调用的智能体设计工具集成时，哪种架构模式最具可扩展性和可维护性？",
     "answer_zh": "B. 基于微服务的工具架构，配备标准化接口",
     "answer_zh_letters": "B",
-    "explanation_zh": "社区讨论指出，将工具作为微服务可把工具逻辑与智能体决策解耦；使用 OpenAPI 或 JSON Schema 等标准接口，可以新增工具而不必重写智能体核心。",
-    "explanation": "Community discussion notes that treating tools as microservices decouples tool logic from agent decisions. Standard interfaces such as OpenAPI or JSON Schema allow new tools to be added without rewriting the agent's core.",
+    "explanation_zh": "原评论是一串无意义的字母，无法翻译：Dehsabdfkjbakfjbksjbdfjkbsakjdfbkjsabdfkjbsakdjfbskjdbfkjsbdfkjbsadjkfbksabkj sjkad fjksa dfkj skjdf kjs adfj",
     "answer_text_zh": "基于微服务的工具架构，配备标准化接口"
    },
    {
@@ -35777,8 +35769,7 @@
     "stem_zh": "你正在设计一个虚拟助手，通过外部 API 帮助用户查询天气更新。在测试过程中，该智能体经常调用错误的工具，常常臆造端点或返回错误的格式。你怀疑提示词结构可能是这些失败的根因。哪种提示词设计最能支持该智能体一致地调用工具？",
     "answer_zh": "D. 使用结构化的提示词模板，并提供 few-shot 工具使用示例",
     "answer_zh_letters": "D",
-    "explanation_zh": "参考答案为结构化提示词模板和工具使用示例。原讨论评论谈的是智能体交互跟踪，与本题的提示词设计问题不直接对应，不能作为解析。",
-    "explanation": "The published answer recommends a structured prompt template with tool-use examples. The available discussion concerns agent interaction tracing and does not directly explain this prompt-design question.",
+    "explanation_zh": "追踪智能体的交互模式：这样可以查看整个系统中的“思维链”，找出智能体可能陷入循环或向下一个智能体提供低质量上下文的位置。",
     "answer_text_zh": "使用结构化的提示词模板，并提供 few-shot 工具使用示例"
    },
    {
@@ -36106,8 +36097,7 @@
     "stem_zh": "一个金融服务的智能体化 AI 正在用于自动化客户初始开户流程。该智能体执行流程既高效又准确，但对其对话的检查发现，它经常使用过于正式、复杂的措辞，令客户困惑。哪类评估最适合解决该问题？",
     "answer_zh": "C. 持续收集用户反馈，重点收集对智能体沟通风格的主观评价",
     "answer_zh_letters": "C",
-    "explanation_zh": "社区讨论认为，既然任务执行准确而高效，问题主要在沟通语气和措辞，应持续收集用户对沟通风格的主观反馈。",
-    "explanation": "Community discussion notes that task execution is accurate and efficient, while the issue is tone and wording. Ongoing user feedback can gather subjective assessments of the agent's communication style.",
+    "explanation_zh": "智能体是成功的，唯一的问题是输出的语气。",
     "answer_text_zh": "持续收集用户反馈，重点收集对智能体沟通风格的主观评价"
    },
    {
@@ -40538,8 +40528,7 @@
     "stem_zh": "某系统工程师需要设置 vGPU 调度行为，使所有 GPU 平等共享调度，并采用默认的时间片长度。应使用哪条命令？",
     "answer_zh": "A. esxcli system module parameters set -m nvidia -p “NVreg_RegistryDwords=RmPVMRL=0x00”",
     "answer_zh_letters": "A",
-    "explanation_zh": "参考答案与社区评论对参数值存在分歧；评论还指出选项可能有笔误。请核对官方文档和实际软件版本，不能仅凭该题确定命令。",
-    "explanation": "The published answer and community comments disagree on the parameter value, and a comment notes a possible typo. Verify the command against the official documentation and software version.",
+    "explanation_zh": "肯定不是 A。即便是 B，似乎也有笔误：应为“RmPVMRL=0x01”，而不是“RmPVMRL=0x@1”。修正这一笔误后，B 才是正确答案。",
     "answer_text_zh": "esxcli system module parameters set -m nvidia -p “NVreg_RegistryDwords=RmPVMRL=0x00”"
    },
    {
@@ -40804,8 +40793,7 @@
     "stem_zh": "某工程师需要验证 DGX 集群中 400G DAC 线缆的信号完整性。哪项 CVT 指标最能识别出需要更换的临界线缆？",
     "answer_zh": "A. 在不超过 6 小时的监测窗口内，有效 BER > 1.5E-254。",
     "answer_zh_letters": "A",
-    "explanation_zh": "原题和社区评论给出的 BER 数值值得核实；请对照当前官方 CVT 文档确认阈值及其适用的监测窗口。",
-    "explanation": "The BER value in the question and community comment should be checked against current official CVT documentation, including the applicable monitoring window.",
+    "explanation_zh": "在较短监测窗口内，有效 BER 阈值高于 1.5E-254 表示临界 DAC 线缆需要更换。",
     "answer_text_zh": "在不超过 6 小时的监测窗口内，有效 BER > 1.5E-254。"
    },
    {
@@ -45852,8 +45840,7 @@
     "stem_zh": "在使用 NVIDIA GPU 的 AI 集群中，NicClusterPolicy 自定义资源中的哪个配置参数对于实现跨节点的高速 GPU 间通信至关重要？",
     "answer_zh": "A. OFED Driver",
     "answer_zh_letters": "A",
-    "explanation_zh": "参考答案为 OFED 驱动。原社区评论未给出完整解释，请查阅当前 Network Operator 文档。",
-    "explanation": "The published answer is the OFED driver. The available community comment is incomplete; consult the current Network Operator documentation.",
+    "explanation_zh": "在 NVIDIA Network Operator 中，NicClusterPolicy 自定义资源（CR）管理工作节点上的所有网络子组件。用于高速跨节点 GPU 间通信的关键参数",
     "answer_text_zh": "OFED Driver"
    },
    {
@@ -46392,8 +46379,7 @@
     "stem_zh": "在 Cumulus 交换机上配置 RoCE 应使用哪条命令？",
     "answer_zh": "A. nv set qos roce enable on",
     "answer_zh_letters": "A",
-    "explanation_zh": "社区评论给出的较新版本命令与题目参考答案不同；命令可能随 Cumulus Linux 版本变化，部署时应核对对应版本的官方文档。",
-    "explanation": "A community comment gives a different command for a newer release than the published answer. Commands may vary by Cumulus Linux version; check the documentation for the deployed version.",
+    "explanation_zh": "没有答案。如果在新版 Cumulus 中测试，应为：nv set qos roce state enable",
     "answer_text_zh": "nv set qos roce enable on"
    },
    {
