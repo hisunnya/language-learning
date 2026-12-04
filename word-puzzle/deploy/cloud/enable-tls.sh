@@ -1,16 +1,18 @@
 #!/usr/bin/env bash
 # 给云服务器的公网入口签 Let's Encrypt 证书并打开 HTTPS（备案通过、域名已经解析到本机之后运行）。
 #
-#   sudo env WP_DOMAIN=<域名> WP_ACME_EMAIL=<邮箱> bash word-puzzle/deploy/cloud/enable-tls.sh
+#   sudo env WP_DOMAIN=<主域名> WP_EXTRA_DOMAINS="其他域名 ..." WP_ACME_EMAIL=<邮箱> bash word-puzzle/deploy/cloud/enable-tls.sh
 #
 # 用 HTTP-01（webroot）验证：要求 80 端口能从公网被访问到——腾讯云防火墙放行 80，且域名已备案（未备案的域名
 # 在国内机房的 80/443 会被运营商拦截，验证会失败，这时请先等备案）。证书由 certbot 的定时器自动续期，
 # 续期成功后重载 nginx。WP_ACME_EMAIL 不写就不留邮箱（收不到到期提醒，但自动续期照常）。
 # 先用 WP_ACME_STAGING=1 试跑可以不占用 Let's Encrypt 的正式额度。
+# 多个域名都须解析到本机并通过 HTTP-01；通配符证书需要 DNS-01，此脚本不支持。
 set -euo pipefail
 
 CLOUD_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DOMAIN="${WP_DOMAIN:-}"
+EXTRA_DOMAINS="${WP_EXTRA_DOMAINS:-}"
 EMAIL="${WP_ACME_EMAIL:-}"
 WEBROOT="${WP_ACME_WEBROOT:-/var/www/letsencrypt}"
 
@@ -18,7 +20,17 @@ say() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 die() { printf '\033[1;31m[x]\033[0m %s\n' "$*" >&2; exit 1; }
 
 [[ $(id -u) -eq 0 ]] || die "请用 sudo 运行"
-[[ "$DOMAIN" =~ ^[A-Za-z0-9.-]+$ ]] || die "请用 WP_DOMAIN 指定域名"
+DOMAIN_PATTERN='^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+$'
+[[ "$DOMAIN" =~ $DOMAIN_PATTERN ]] || die "请用 WP_DOMAIN 指定域名"
+DOMAINS=("$DOMAIN")
+[[ "$EXTRA_DOMAINS" != *$'\n'* && "$EXTRA_DOMAINS" != *$'\r'* ]] || die "WP_EXTRA_DOMAINS 不能包含换行"
+if [[ -n "${EXTRA_DOMAINS//[[:space:]]/}" ]]; then
+  read -r -a EXTRA_NAMES <<< "$EXTRA_DOMAINS"
+  for name in "${EXTRA_NAMES[@]}"; do
+    [[ "$name" =~ $DOMAIN_PATTERN ]] || die "WP_EXTRA_DOMAINS 中域名格式无效：$name"
+    DOMAINS+=("$name")
+  done
+fi
 [[ -z "$EMAIL" || "$EMAIL" =~ ^[^[:space:]@]+@[^[:space:]@]+$ ]] || die "WP_ACME_EMAIL 格式无效"
 
 say "安装 certbot"
@@ -33,9 +45,10 @@ rm -f "$WEBROOT/.well-known/acme-challenge/lexica-probe"
 [[ "$code" == "200" ]] || die "本机访问验证目录返回 ${code}，应为 200：看 nginx -t 和 $WEBROOT 的权限"
 
 say "申请证书"
-args=(certonly --webroot -w "$WEBROOT" -d "$DOMAIN" --agree-tos --non-interactive)
+args=(certonly --webroot -w "$WEBROOT" --cert-name "$DOMAIN" --agree-tos --non-interactive)
+for name in "${DOMAINS[@]}"; do args+=(-d "$name"); done
 if [[ -n "$EMAIL" ]]; then args+=(-m "$EMAIL"); else args+=(--register-unsafely-without-email); fi
-if [[ "${WP_ACME_STAGING:-}" == "1" ]]; then args+=(--staging --cert-name "$DOMAIN"); echo "    （试跑：用测试环境签的证书不被浏览器信任）"; fi
+if [[ "${WP_ACME_STAGING:-}" == "1" ]]; then args+=(--staging); echo "    （试跑：用测试环境签的证书不被浏览器信任）"; fi
 certbot "${args[@]}" || die "申请失败：域名是否已解析到这台机器？80 端口是否放行？是否已备案？（日志：/var/log/letsencrypt/letsencrypt.log）"
 
 say "续期成功后自动重载 nginx"

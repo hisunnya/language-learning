@@ -362,8 +362,8 @@ in `deploy.local.env`, deploy-all packs `word-puzzle hub topic-app/topic-app ham
 tarball, `pct push`es it into the container, unpacks it next to the old checkout, swaps it in and runs
 `word-puzzle/deploy/family/install.sh` there (dependencies, code sync, systemd units, nginx config, health check).
 It then updates the host's forwarding (`hub/deploy/install.sh`). The database is never touched by a deploy; schema
-changes are migrations in `server/db.py` (`PRAGMA user_version`, now 5) that run at backend start. After production
-is updated, synchronize the same code and production data to the private cloud copy as described below.
+changes are migrations in `server/db.py` (`PRAGMA user_version`, now 5) that run at backend start.
+The cloud trial is independent; do not copy production data into it during the trial.
 
 The older host-level layout (`/srv/word-puzzle`, `/var/www/<module>`, `word-puzzle/deploy/install.sh`) is the retired
 home edition. Its installers still exist and deploy-all still runs them on the host when `LEXICA_CTID` is not set,
@@ -378,22 +378,22 @@ but nothing public is served from there any more.
 - A full handover overview (architecture, how to test and deploy, private files, open items) is
   `docs/交接说明.md`.
 
-### 5.3 Environments: workstation, development VM, PVE03 production, private cloud copy
+### 5.3 Environments: workstation, development VM, PVE03 production, cloud trial
 
 | Environment | Where | Used for |
 |---|---|---|
 | Workstation + development VM (6.2.1) | macOS, Ubuntu arm64 | development, tests, and deployment rehearsal |
 | **Test** | development VM (6.2.1) | test the actual deployment scripts before production |
 | **Production** | home PVE03 (6.2) | real student edition, reached through the existing Tailscale Funnel |
-| **Private copy** | cloud server (6.4) | matching copy of production code and data; not publicly exposed |
+| **Cloud trial** | cloud server (6.4) | independent, writable public trial with its own database |
 
-`word-puzzle/deploy/cloud/` manages the private cloud copy (`部署说明.md` there is the runbook):
+`word-puzzle/deploy/cloud/` manages the cloud trial (`部署说明.md` there is the runbook):
 `install.sh` reuses `deploy/family/install.sh` (with `WP_CLOUD=1`) for the backend, database, systemd units,
 `harden.sh` limits SSH to keys and installs fail2ban. The existing Tailscale Funnel on PVE03 remains the production
-entrance. The cloud copy must stay private: do not open public HTTP/HTTPS access, enable public TLS, or perform a
-production cutover until the owner explicitly changes this instruction. `sync-from-home.sh` copies the production
-database to the cloud while leaving the production service running; the `cutover` mode is not authorized by the current
-operating arrangement. Live databases are only opened by the service account, never by root (a root-owned `-shm` next
+entrance. The owner has authorized public HTTPS and independent writes on the cloud, but not a production cutover.
+Do not run `sync-from-home.sh rehearse --apply` or `cutover` during the trial: either would replace the cloud database.
+The owner must explicitly approve the later cutover after reviewing and backing up both datasets.
+Live databases are only opened by the service account, never by root (a root-owned `-shm` next
 to a WAL database stops the service from opening it).
 
 - The domain and server address are private values (6): `AGENTS.local.md`, never a tracked file.
@@ -401,17 +401,14 @@ to a WAL database stops the service from opening it).
   illegal proxying and shuts such instances down), and never put the database back on a home machine.
 - Code is copied from the workstation to the cloud with a tarball, not pulled from GitHub there (6.4).
 
-**The cloud server is kept in step with PVE03 production**. Both hold matching code and data, but the cloud copy is
-private and is not a public failover target until the owner explicitly changes the arrangement. After each production
-update:
+**The cloud trial and PVE03 production have independent databases.** Their passwords, permissions and records can
+diverge. A future database replacement would overwrite trial data; do not merge or replace them implicitly.
+To update cloud code:
 
 1. **Code**: pack the same tarball PVE03 receives (`word-puzzle hub topic-app/topic-app ham-exam
    chemistry physics math nvidia-exam backends`) and `scp` it to the cloud, then run `deploy/cloud/install.sh` there.
    The cloud's own `deploy-all` script does not exist — the cloud is deployed from the workstation.
-2. **Data**: run `sync-from-home.sh rehearse --apply` to copy the production database to the cloud; the PVE03 service
-   keeps running. This contains real student data and must remain private.
-3. **Check**: verify the copy through the approved private access path without opening public web ports. Do not use
-   `cutover` unless the owner explicitly changes the deployment arrangement.
+2. **Check**: verify HTTPS and authentication without exposing student data in logs or reports.
 
 **Every commit ships a new `deploy-all-<YYYYMMDD_HHMMSS>.sh`.** Rename the
 previous one with `git mv` to the new timestamp (never keep two side by side),
@@ -488,11 +485,10 @@ reachable over SSH with passwordless `sudo`, so `sudo bash deploy-all-<timestamp
 (with its own `deploy.local.env`) runs there for real before applying the same release to production. Never grant
 passwordless `sudo` on the production host.
 
-### 6.4 The private cloud copy (mainland China)
+### 6.4 The cloud trial (mainland China)
 
 Unlike the home network (6.1), a server in a mainland data centre does **not** reach everything directly. This server
-currently holds a private copy of production code and data; it is not publicly exposed and is not the active production
-site:
+is authorized for an independent public trial; it is not the active production site:
 
 - **GitHub is slow and unreliable** (a single request took about 8 s when measured): push code from the workstation
   or the development VM, never `git pull` on the server.
@@ -500,17 +496,15 @@ site:
 - **Edge TTS works from there** (measured: `en-US-AriaNeural`, about 2–3 s for the first synthesis of a word, about 13 KB
   per clip, then served from the cache). Edge Neural TTS stays mandatory (7); espeak-ng remains the fallback only.
 - The instance is a lightweight-server plan whose bandwidth peak is a ceiling, not a promise. Traffic is not limited.
-- Do not open public HTTP/HTTPS or enable TLS on this copy until the owner explicitly authorizes it. SSH access remains
-  key-only (`harden.sh`).
+- Public HTTPS is authorized for the trial. SSH access remains key-only (`harden.sh`).
 - Backups: the daily database backup lands in a directory on the same machine, so it protects against mistakes, not
-  against losing the machine. Keep the production database synchronized here using the existing production-to-cloud
-  sync process.
+  against losing the machine. Do not overwrite trial data with production data until the owner approves cutover.
 
 ### 6.3 Where the work happens
 
 Development happens on a macOS workstation and on the development VM (6.2.1). Test and rehearse deployment on the
-development VM, then deploy to PVE03 production (6.2) while retaining Tailscale Funnel. Synchronize the released code
-and data to the private cloud copy (6.4). A change verified only on the workstation or development VM has **not** been
+development VM, then deploy to PVE03 production (6.2) while retaining Tailscale Funnel. The cloud trial is deployed
+separately and its data stays independent (6.4). A change verified only on the workstation or development VM has **not** been
 verified in production — say so.
 
 ---

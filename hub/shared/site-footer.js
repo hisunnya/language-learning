@@ -11,7 +11,7 @@
   'use strict';
 
   var SITE = {
-    icp: 'ICP备00000号',                       /* 拿到真号码后改成完整的，例如「京ICP备12345678号」 */
+    icp: '冀ICP备2026054329号',
     icpUrl: 'https://beian.miit.gov.cn/',
     police: '',                                /* 公安备案号（例如「京公网安备 11010502000000号」），没有就留空，不显示 */
     policeUrl: 'https://beian.mps.gov.cn/#/query/webSearch',

@@ -196,6 +196,44 @@ class TestRenderNginx(unittest.TestCase):
         self.assertNotIn("127.0.0.1:@", conf)
         self.assertEqual(re.findall(r"@[A-Z_]+@", conf), [], "占位符没有替换干净")
 
+    def test_additional_domains_are_served_with_the_primary_certificate(self):
+        self.add_certificate()
+        names = "www.example.test connect.example.test"
+        done = self.render(WP_EXTRA_DOMAINS=names)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(self.conf().count("server_name %s %s;" % (DOMAIN, names)), 2)
+        self.assertIn("return 301 https://%s$request_uri;" % DOMAIN, self.conf())
+
+    def test_invalid_additional_domains_are_rejected_before_rendering(self):
+        for bad in ("*.example.test", "ok.example.test;bad", "bad..example.test",
+                    "ok.example.test\nbad.example.test"):
+            done = self.render(WP_EXTRA_DOMAINS=bad)
+            self.assertNotEqual(done.returncode, 0, bad)
+            self.assertFalse((self.conf_dir / "lexica-cloud.conf").exists())
+
+    def test_certbot_receives_all_requested_names(self):
+        shims = Path(self.tmp.name) / "bin"
+        args_file = Path(self.tmp.name) / "certbot-args"
+        scripts = {
+            "id": "echo 0",
+            "apt-get": "exit 0",
+            "curl": "printf 200",
+            "certbot": 'printf "%s\\n" "$@" > "$TEST_CERTBOT_ARGS"; exit 1',
+        }
+        for name, body in scripts.items():
+            path = shims / name
+            path.write_text("#!/bin/sh\n%s\n" % body, encoding="utf-8")
+            path.chmod(0o755)
+        env = dict(self.env, WP_EXTRA_DOMAINS="www.example.test connect.example.test",
+                   TEST_CERTBOT_ARGS=str(args_file))
+        done = subprocess.run(["bash", str(CLOUD / "enable-tls.sh")], env=env,
+                              capture_output=True, text=True)
+        self.assertNotEqual(done.returncode, 0, "模拟的 certbot 应当失败")
+        args = args_file.read_text(encoding="utf-8").splitlines()
+        self.assertEqual([args[i + 1] for i, arg in enumerate(args) if arg == "-d"],
+                         [DOMAIN, "www.example.test", "connect.example.test"])
+        self.assertEqual(args[args.index("--cert-name") + 1], DOMAIN)
+
     def test_the_site_part_comes_from_the_family_config_so_both_stay_in_step(self):
         self.add_certificate()
         self.render()

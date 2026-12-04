@@ -4,11 +4,12 @@
 # 站点内容（location、限速、请求体上限、隐藏文件拦截）全部取自已经装好的 family 配置，只换监听和头，
 # 这样两处不会各改各的。证书文件存在 → 生成 HTTPS 入口；不存在 → 80 端口只放行证书验证。
 #
-#   WP_DOMAIN=<域名>  必填
+#   WP_DOMAIN=<主域名>  必填；WP_EXTRA_DOMAINS="其他域名 ..." 可选
 #   WP_FAMILY_INSTALL_DIR（默认 /srv/word-puzzle-family）、WP_FAMILY_PORT（默认 8766）
 set -euo pipefail
 
 DOMAIN="${WP_DOMAIN:-}"
+EXTRA_DOMAINS="${WP_EXTRA_DOMAINS:-}"
 INSTALL_DIR="${WP_FAMILY_INSTALL_DIR:-/srv/word-puzzle-family}"
 PORT="${WP_FAMILY_PORT:-8766}"
 WEBROOT="${WP_ACME_WEBROOT:-/var/www/letsencrypt}"
@@ -22,7 +23,17 @@ CONF_FILE="$CONF_DIR/lexica-cloud.conf"
 
 die() { printf '\033[1;31m[x]\033[0m %s\n' "$*" >&2; exit 1; }
 
-[[ "$DOMAIN" =~ ^[A-Za-z0-9.-]+$ ]] || die "WP_DOMAIN 缺失或格式无效"
+DOMAIN_PATTERN='^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+$'
+[[ "$DOMAIN" =~ $DOMAIN_PATTERN ]] || die "WP_DOMAIN 缺失或格式无效"
+DOMAINS=("$DOMAIN")
+[[ "$EXTRA_DOMAINS" != *$'\n'* && "$EXTRA_DOMAINS" != *$'\r'* ]] || die "WP_EXTRA_DOMAINS 不能包含换行"
+if [[ -n "${EXTRA_DOMAINS//[[:space:]]/}" ]]; then
+  read -r -a EXTRA_NAMES <<< "$EXTRA_DOMAINS"
+  for name in "${EXTRA_NAMES[@]}"; do
+    [[ "$name" =~ $DOMAIN_PATTERN ]] || die "WP_EXTRA_DOMAINS 中域名格式无效：$name"
+    DOMAINS+=("$name")
+  done
+fi
 [[ -f "$FAMILY_CONF" && -f "$FAMILY_PROXY" ]] || die "找不到 family 的 nginx 配置：先运行 deploy/cloud/install.sh"
 
 install -d "$WEBROOT" "$CONF_DIR"
@@ -55,7 +66,7 @@ trap 'rm -f "$TMP"' EXIT
   echo "# 80：证书验证；有证书就跳转到 https，没有证书就什么也不给（网站不走明文）。"
   echo "server {"
   echo "    listen 80;"
-  echo "    server_name $DOMAIN;"
+  echo "    server_name ${DOMAINS[*]};"
   echo "    location ^~ /.well-known/acme-challenge/ {"
   echo "        root $WEBROOT;"
   echo "        default_type text/plain;"
@@ -87,7 +98,7 @@ trap 'rm -f "$TMP"' EXIT
     export SSL_BLOCK
     sed -n '/^server {/,$p' "$FAMILY_CONF" \
       | awk '/^    listen 127\.0\.0\.1:@NGINX_PORT@;/ { print ENVIRON["SSL_BLOCK"]; next } { print }' \
-      | sed -e "s|^    server_name _;|    server_name $DOMAIN;|" \
+      | sed -e "s|^    server_name _;|    server_name ${DOMAINS[*]};|" \
             -e "s|@PROXY_INC@|$CLOUD_PROXY|g" \
             -e "s|@INSTALL_DIR@|$INSTALL_DIR|g" \
             -e "s|@PORT@|$PORT|g" \
