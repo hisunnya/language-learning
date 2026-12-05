@@ -52,12 +52,17 @@
 - `certbot renew --cert-name <证书名> --dry-run` 已通过全部三个域名的模拟续期，
   验证使用测试 CA，未替换正式证书。
 
-## 三、已部署但不可用：仅 443 的 RustDesk
+## 三、仅 443 的 RustDesk
 
-> **2026-12-04 客户端实测发现阻塞：** OSS 1.1.16 不支持通过 WebSocket 注册设备。
+> **2026-12-04 客户端实测发现根因：** OSS 1.1.16 不支持通过 WebSocket 注册设备。
 > macOS 客户端虽能建立 WSS，却收到 `NOT_SUPPORT` 并断开，设备未注册；
-> 因此当前部署**不能用于仅 443 的客户端远控**。下面的中继协议测试不包含设备注册，
-> 不能代表完整方案可用。不要以重配客户端或看到 101 / Ready 代替验收。
+> 因此原部署不能用于仅 443 的客户端远控。不要以重配客户端或看到 101 / Ready 代替验收。
+>
+> 同日云端已切换为社区维护的 [Patina 0.1.2](https://github.com/gleruzh/patina/releases/tag/v0.1.2)
+> ID 服务，保留官方 1.1.16 中继。隔离测试中，两台只访问 443 的 Linux 官方客户端已成功显示桌面并传递鼠标；
+> 云端公网的同一 IP 双设备注册、路由、断线重连及身份冲突协议检查也已通过。
+> 随后 Windows 启动 RustDesk 服务后，主人确认 Windows 与 macOS 可以双向连接；
+> 画面、输入及稳定性仍需进一步验收。
 
 以前的“开放 21115 / 21116 / 21117”方案已被本次需求取代，**不得据此开放端口**。
 
@@ -83,11 +88,14 @@ ACME 验证请求   ── HTTP        ── 验证令牌
 
 ### 3.1 版本与隔离
 
-- 使用官方 **RustDesk Server OSS 1.1.16** 的 amd64 二进制，开发 VM 使用同版 arm64。
-  工作站下载官方发布的 zip，再经 SSH 上传；安装器内固定两种架构的 SHA-256，并在写入前校验。
+- 中继 `hbbr` 使用官方 **RustDesk Server OSS 1.1.16**；ID 服务 `hbbs` 使用
+  **Patina 0.1.2**，一个非官方的 AGPL-3.0 开源分支。工作站从其固定摘要的发布镜像提取对应架构的
+  `hbbs`，再和官方 zip 一起经 SSH 上传；安装器逐一校验两种架构的 SHA-256。
+  Patina 源码和许可证见其[发布页面](https://github.com/gleruzh/patina/releases/tag/v0.1.2)。
 - [`install-rustdesk.sh`](../word-puzzle/deploy/cloud/install-rustdesk.sh) 安装独立的
   `rustdesk-hbbs`、`rustdesk-hbbr` 服务，使用无登录权限的 `rustdesk` 系统账号。
-  二进制在 `/opt/rustdesk-server/1.1.16`，数据和密钥在 `/var/lib/rustdesk-server`；
+  官方二进制在 `/opt/rustdesk-server/1.1.16`，Patina 在 `/opt/rustdesk-server/patina-0.1.2`，
+  数据和密钥在 `/var/lib/rustdesk-server`；
   数据目录 0700、私钥 0600，均不在 Web 目录。
 - 两服务共享 systemd `PrivateNetwork` 网络命名空间，原生端口只存在于该隔离网络。
   宿主机仅有 `127.0.0.1:21118`、`127.0.0.1:21119` 两个 socket，
@@ -102,7 +110,7 @@ ACME 验证请求   ── HTTP        ── 验证令牌
 ### 3.2 持久 WSS 配置
 
 [`rustdesk-wss.inc`](../word-puzzle/deploy/cloud/rustdesk-wss.inc) 只代理两个精确路径，
-覆盖 `X-Real-IP`、`X-Forwarded-For`，清空客户端的 `Forwarded` 和 `X-Forwarded-Host`。
+覆盖 `X-Real-IP`、`X-Real-Port`、`X-Forwarded-For`，清空客户端的 `Forwarded` 和 `X-Forwarded-Host`。
 不转发网页，不提供 Web 控制台或管理 API。
 
 `/etc/nginx/lexica-rustdesk-domain` 保存唯一启用的域名；
@@ -113,10 +121,15 @@ ACME 验证请求   ── HTTP        ── 验证令牌
 已有证书和无网页入口的服务器，可按以下顺序部署（真实变量从私有记录获取）：
 
 ```bash
-# 在工作站从官方 release 下载对应架构的 zip 后，经 scp 上传；不要在云端拉 GitHub。
+# 在工作站下载对应架构的官方 zip，并从固定镜像提取 Patina hbbs：
+docker pull --platform linux/amd64 ghcr.io/gleruzh/patina@sha256:d1365b188dac3ad6f7d4ec1ea147955cba644128773355348ad2c4fd5e09b28c
+docker create --name patina-extract --platform linux/amd64 ghcr.io/gleruzh/patina@sha256:d1365b188dac3ad6f7d4ec1ea147955cba644128773355348ad2c4fd5e09b28c
+docker cp patina-extract:/usr/local/bin/hbbs ./patina-hbbs
+docker rm -v patina-extract
+# 将两个文件经 scp 上传；不要在云端拉 GitHub。arm64 测试机改用 linux/arm64。
 # 以下在服务器以 root 执行，先备份 nginx 配置、渲染器及已有 RustDesk 数据。
-RD_DOMAIN="$REMOTE_DOMAIN" RD_TOTAL_MBPS=20 RD_SINGLE_MBPS=10 \
-  bash word-puzzle/deploy/cloud/install-rustdesk.sh /path/to/rustdesk-server-linux-amd64.zip
+RD_DOMAIN="$REMOTE_DOMAIN" RD_TOTAL_MBPS=100 RD_SINGLE_MBPS=20 \
+  bash word-puzzle/deploy/cloud/install-rustdesk.sh /path/to/rustdesk-server-linux-amd64.zip /path/to/patina-hbbs
 WP_DOMAIN="$SITE_DOMAIN" WP_EXTRA_DOMAINS="$ALL_EXTRA_DOMAINS" \
   bash word-puzzle/deploy/cloud/render-nginx.sh
 python3 word-puzzle/tools/check_rustdesk.py --host "$REMOTE_DOMAIN" \
@@ -128,10 +141,11 @@ python3 word-puzzle/tools/check_rustdesk.py --host "$REMOTE_DOMAIN" \
 
 ### 3.3 带宽与告警
 
-主人确认服务器峰值为 200 Mbit/s，本次中继限制为**总计 20 Mbit/s、单会话 10 Mbit/s**。
+主人确认服务器峰值为 200 Mbit/s，锐驰型不限流量（2026-12-05 确认）。
+中继限制为**总计 100 Mbit/s、单会话 20 Mbit/s**（2026-12-05 由 20/10 上调：实测三个会话加词境网站合计仅约 0.06 MB/s，200 Mbit/s 峰值余量充足，提高单会话画质上限）。
 上游参数使用 1024² bit/s，安装器把十进制 Mbit/s 换算后写入 `/etc/rustdesk/server.env`；
 `LIMIT_SPEED` 也设为单会话限额，避免上游默认降级限速反而高于所设上限。
-这是双向有效载荷的合计上限，不是每个方向各有 10 Mbit/s，也不包含全部 TLS/TCP 开销。
+这是双向有效载荷的合计上限，不是每个方向各有 20 Mbit/s，也不包含全部 TLS/TCP 开销。
 
 `rustdesk-monitor.timer` 每分钟检查实际广播地址、实际限额及两个 WebSocket 后端；
 隔离回环计数用于估算中继速率，达到总限额 80% 写 warning，检查失败写 error 并退出失败。
@@ -143,10 +157,14 @@ journalctl -u rustdesk-monitor --since today
 journalctl -u rustdesk-monitor -p warning --since today
 ```
 
-10 Mbit/s 不能保证高动态 4K / 32 位色深 / 60 Hz。远控传输的是压缩视频，不是原始像素流；
+20 Mbit/s 不能保证高动态 4K / 32 位色深 / 60 Hz。远控传输的是压缩视频，不是原始像素流；
 静态桌面可能足够，实际画质和帧率仍需用两端编码能力和真实画面测试。
 
 ### 3.4 本次验证结果
+
+以下速率数字是 2026-12-04 在**旧限额（总计 20 / 单会话 10 Mbit/s）**下的实测记录，
+仅作当时的验收证据；现行限额已于 2026-12-05 上调为总计 100 / 单会话 20 Mbit/s，
+旧数字不是限制，不得据此判断带宽余量或拒绝部署。
 
 [`check_rustdesk.py`](../word-puzzle/tools/check_rustdesk.py) 使用 Python 标准库实际发送
 TLS、WebSocket 和 RustDesk protobuf 消息，无新增运行依赖：
@@ -168,17 +186,25 @@ TLS、WebSocket 和 RustDesk protobuf 消息，无新增运行依赖：
   `/word-puzzle/api/auth/me` 按现有设计是 200、`user: null`，不是保护失效。
 - 网站后端 PID 和启动时间未变，原网站回环 nginx 配置及 SSH 配置校验和未变；
   没有打开、复制或修改网站数据库。
+- Patina 切换后，云端部署回归测试 37 项通过；工作站经公网 443 通过正确／错误密钥、
+  双向中继及重新配对检查。两台模拟设备同 IP 注册、分别接收连接请求、身份冲突拒绝、
+  断线重连和 40 秒保活均通过；这些不是实际桌面验收。
+- 切换后监控检查成功，主站返回 200、匿名访问受保护词库 API 返回 401；宿主机的
+  21118 / 21119 仍只监听回环，原生端口没有公网监听。切换没有重启网站或操作网站数据库。
+- 主人确认 Windows 能连接 macOS；Windows 启动 RustDesk 服务后，macOS 也能连接 Windows。
+  云端确认 Windows ID 已注册；未将此当作画面、输入或稳定性验收。
 
 ### 3.5 后续客户端验收
 
-macOS 已安装 1.5.3，配置 WSS 并实测设备注册失败；Windows 设备也未在云端 ID 库注册。
-此前服务端协议测试遗漏真实设备注册。没有通过远程图像、键鼠输入、4K/60Hz 或四种系统兼容性验收。
+切换前 macOS 1.5.3 实测设备注册失败，Windows 设备也未在云端 ID 库注册。
+切换后 Linux 客户端的远程图像和鼠标已在隔离环境验证，生产 Windows / macOS 已确认双向连接，
+但远程图像、键鼠输入、4K/60Hz 和四种系统兼容性尚未验收。
 官方客户端 1.5.3 的源码含 `allow-websocket=Y`，其域名模式根据 `api-server` 是否以
 `https` 开头选择 WSS；因此不能只填 ID 域名便断言会使用 TLS。
 候选配置为：ID 服务器填远控域名、Relay 填同域名、公钥从服务器公钥文件取得，
 启用 `allow-websocket=Y`，API 地址填 `https://<远控域名>` 以选择 WSS。
 这里的 API 地址仅用于客户端传输选择，本 OSS 入口没有账户 API，不能用于官网登录。
-这些只是后续实测起点，不是已验证的各平台操作步骤。
+这些是客户端实测起点，不是已验证的各平台操作步骤。
 
 后续必须在 Windows 11、Windows Server、macOS、Ubuntu 实机确认设置生效，
 跨网建立真实远控会话，验证图像、输入、断线重连、错误密钥、稳定性与资源占用。
@@ -186,8 +212,7 @@ macOS 已安装 1.5.3，配置 WSS 并实测设备注册失败；Windows 设备�
 
 OSS 1.1.16 的 `handle_tcp` 对 `RegisterPk` 返回 `NOT_SUPPORT`，设备发现及控制消息
 还依赖 UDP 路由；只删除这一拒绝分支并不足以实现 WSS。若研究免费修复，须同时设计
-注册、保活、断线清理、同一来源多设备的路由及中继协商，保留原有身份冲突校验，
-并在开发 VM 完成真实客户端跨网验收和安全审查后才考虑生产部署。
+注册、保活、断线清理、同一来源多设备的路由及中继协商，保留原有身份冲突校验。
 上游源码采用 AGPL-3.0，修改并通过网络提供服务时须核对对应源码提供义务。
 上游曾有 [WebSocket 注册与可达性方案](https://github.com/rustdesk/rustdesk-server/pull/657)，
 未合并，维护者关闭时说明这属于 Pro 功能；其中使用来源 IP 与端口 0 识别连接，
@@ -196,6 +221,11 @@ OSS 1.1.16 的 `handle_tcp` 对 `RegisterPk` 返回 `NOT_SUPPORT`，设备发现
 ## 四、证书与回滚
 
 - 80 的 ACME 令牌入口不是内容网页，不提供目录列表；保留它避免影响包含多个域名的现有证书续期。
+- Patina 切换前已单独备份 RustDesk 数据、密钥、环境文件、服务单元、监控程序和 WSS 片段；
+  位置见私有部署记录。若要回退到原官方 ID 服务，恢复其中的 `/etc/rustdesk`、RustDesk
+  systemd 单元、监控程序和 nginx WSS 片段，执行 `systemctl daemon-reload`，重启
+  `rustdesk-hbbs` 并启动 `rustdesk-hbbr` 与两个 socket，再经 `nginx -t` 后重载 nginx。
+  保留现有数据和密钥，不需要恢复网站数据库；回退后仅 443 的设备注册会再次失效。
 - 本次变更前已备份 nginx 配置、代理头配置和被替换的渲染器；真实备份位置放在私有部署记录。
 - 若恢复到变更前：恢复备份中的渲染器与 nginx 配置，移除本次新增的无网页域名配置文件，
   执行 `nginx -t` 成功后重载。这样会重新显示原主页，须由主人明确决定，不能自动用于日常部署。

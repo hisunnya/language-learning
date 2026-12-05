@@ -1,22 +1,23 @@
 #!/usr/bin/env bash
-# 先在工作站下载官方 zip，校验后传入；不改网站、DNS、SSH、防火墙或安全组。
+# 工作站准备官方 zip 和 Patina hbbs，校验后传入；不改网站、DNS、SSH、防火墙或安全组。
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 die() { echo "[x] $*" >&2; exit 1; }
 [[ "$(id -u)" -eq 0 ]] || die "请以 root 运行"
 DOMAIN="${RD_DOMAIN:-}"
 [[ "$DOMAIN" =~ ^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$ ]] || die "RD_DOMAIN 缺失或格式无效"
-[[ $# -eq 1 && -f "$1" ]] || die "参数应为官方服务端 1.1.16 zip 文件"
+[[ $# -eq 2 && -f "$1" && -f "$2" ]] || die "参数应为官方服务端 1.1.16 zip 和 Patina 0.1.2 hbbs"
 command -v python3 >/dev/null
 [[ -x /usr/lib/systemd/systemd-socket-proxyd ]] || die "缺少 systemd-socket-proxyd"
 case "$(uname -m)" in
-  x86_64) ARCH=amd64; SHA=0565c41affe6c3f409b0bddfaf5a24ccbf3f64f5f8e3fec250b69a0d5f6bdbcf ;;
-  aarch64) ARCH=arm64v8; SHA=6a4ae3c5ca257a4278ded72fd17eb2ca4eeb0356a5425e63a3e7fcb0ec6c155c ;;
+  x86_64) ARCH=amd64; SHA=0565c41affe6c3f409b0bddfaf5a24ccbf3f64f5f8e3fec250b69a0d5f6bdbcf; HBBS_SHA=388b2b79eedb7ec7b13019dba1c226319c3ff3f3464fe33f12c2baf5f331cd31 ;;
+  aarch64) ARCH=arm64v8; SHA=6a4ae3c5ca257a4278ded72fd17eb2ca4eeb0356a5425e63a3e7fcb0ec6c155c; HBBS_SHA=8a56f8c3a6d13466528d5b0352a19024a4227975ac4fb57b94a1fdbb222c1d94 ;;
   *) die "只验证了 amd64 和 arm64" ;;
 esac
 printf '%s  %s\n' "$SHA" "$1" | sha256sum -c -
-TOTAL="${RD_TOTAL_MBPS:-20}"
-SINGLE="${RD_SINGLE_MBPS:-10}"
+printf '%s  %s\n' "$HBBS_SHA" "$2" | sha256sum -c -
+TOTAL="${RD_TOTAL_MBPS:-100}"
+SINGLE="${RD_SINGLE_MBPS:-20}"
 LIMITS="$(python3 - "$TOTAL" "$SINGLE" <<'PY'
 import math
 import sys
@@ -33,7 +34,7 @@ if ! getent passwd rustdesk >/dev/null; then
   useradd --system --user-group --home-dir /var/lib/rustdesk-server --shell /usr/sbin/nologin rustdesk
 fi
 install -d -m 0700 -o rustdesk -g rustdesk /var/lib/rustdesk-server
-install -d -m 0755 /opt/rustdesk-server/1.1.16 /etc/rustdesk
+install -d -m 0755 /opt/rustdesk-server/1.1.16 /opt/rustdesk-server/patina-0.1.2 /etc/rustdesk
 python3 - "$1" "$ARCH" <<'PY'
 from pathlib import Path
 import sys
@@ -49,8 +50,13 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
             path.write_bytes(data)
         path.chmod(0o755)
 PY
+if [[ -e /opt/rustdesk-server/patina-0.1.2/hbbs ]]; then
+  cmp -s "$2" /opt/rustdesk-server/patina-0.1.2/hbbs || die "已有 Patina 二进制与校验版本不一致"
+else
+  install -m 0755 "$2" /opt/rustdesk-server/patina-0.1.2/hbbs
+fi
 umask 077
-printf 'RD_RELAY=%s:21117\nALWAYS_USE_RELAY=Y\n%s\n' "$DOMAIN" "$LIMITS" > /etc/rustdesk/server.env
+printf 'RD_RELAY=%s:21117\nALWAYS_USE_RELAY=Y\nWS_REGISTER=Y\n%s\n' "$DOMAIN" "$LIMITS" > /etc/rustdesk/server.env
 # hbbs 启动时要求中继域名可解析；仅在它的挂载命名空间映射到同机 hbbr，不改系统或公网 DNS。
 printf '127.0.0.1 localhost %s\n::1 localhost\n' "$DOMAIN" > /etc/rustdesk/hosts
 chmod 0644 /etc/rustdesk/hosts
@@ -64,7 +70,7 @@ User=rustdesk
 Group=rustdesk
 WorkingDirectory=/var/lib/rustdesk-server
 EnvironmentFile=/etc/rustdesk/server.env
-ExecStart=/opt/rustdesk-server/1.1.16/hbbs -k _ -r ${RD_RELAY}
+ExecStart=/opt/rustdesk-server/patina-0.1.2/hbbs -k _ -r ${RD_RELAY}
 Restart=on-failure
 RestartSec=3
 UMask=0077

@@ -9,6 +9,7 @@ location = /ws/id {
     proxy_set_header Connection upgrade;
     proxy_set_header Host $server_name;
     proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Real-Port $remote_port;
     proxy_set_header X-Forwarded-For $remote_addr;
     proxy_set_header X-Forwarded-Proto https;
     proxy_set_header Forwarded "";
@@ -29,6 +30,7 @@ location = /ws/relay {
     proxy_set_header Connection upgrade;
     proxy_set_header Host $server_name;
     proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Real-Port $remote_port;
     proxy_set_header X-Forwarded-For $remote_addr;
     proxy_set_header X-Forwarded-Proto https;
     proxy_set_header Forwarded "";

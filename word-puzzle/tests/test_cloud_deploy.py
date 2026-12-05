@@ -323,6 +323,20 @@ class TestRenderNginx(unittest.TestCase):
         self.assertNotEqual(self.render(**env).returncode, 0)
         self.assertEqual(self.conf(), before)
 
+    def test_rustdesk_wss_uses_proxy_observed_client_port(self):
+        proxy = read("rustdesk-wss.inc")
+        for path in ("/ws/id", "/ws/relay"):
+            block = proxy.split("location = " + path + " {", 1)[1].split("\n}", 1)[0]
+            self.assertIn("proxy_set_header X-Real-Port $remote_port;", block)
+            self.assertNotIn("$http_x_real_port", block)
+
+    def test_rustdesk_installer_enables_ws_registration_with_pinned_server(self):
+        installer = read("install-rustdesk.sh")
+        self.assertIn("WS_REGISTER=Y", installer)
+        self.assertIn('printf \'%s  %s\\n\' "$HBBS_SHA" "$2" | sha256sum -c -', installer)
+        self.assertIn("ExecStart=/opt/rustdesk-server/patina-0.1.2/hbbs", installer)
+        self.assertIn("ExecStart=/opt/rustdesk-server/1.1.16/hbbr", installer)
+
     def test_the_site_part_comes_from_the_family_config_so_both_stay_in_step(self):
         self.add_certificate()
         self.render()
